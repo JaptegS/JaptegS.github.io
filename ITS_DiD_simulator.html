@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITS and DiD simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  teaching tool for a methods lecture; calm, exact, projected on a screen
+   IDEA   the lecture's own figures, but live: drag an assumption and watch the estimate drift
+   PICTURE the chart drawn large, with true vs assumed counterfactual and the bias as a gap
+   COLOUR McGill blue band; blue = exposed group, maroon = comparison, gold = the policy line
+   TYPE   Fira Sans throughout, as in the course slides
+   LAYOUT tabs under the band; figures row, chart left + controls right; phone: figures, chart, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1624);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#0b4f9c,#0b3f7e);--blue:light-dark(#3a7dc9,#6fa8ec);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#eef3fa,#16233a);--line:light-dark(#d5dde8,#2a3954);--grid:light-dark(#e9edf3,#1d2b44)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px max(5vw,16px) 0}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.sub{margin:6px 0 16px;color:#d6e4f7;max-width:62ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px 8px 0 0;font-weight:500;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=true]{background:var(--bg);color:var(--ink)}
+.tabs a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:18px max(5vw,16px) 32px;max-width:1340px;margin:0 auto}
+.view[hidden]{display:none}
+.q{margin:0 0 12px;font-size:19px;font-weight:500}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.k{background:var(--panel);border-radius:10px;padding:10px 14px}
+.k b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k span{color:var(--mute);font-size:14px}
+.k.bias b{color:var(--maroon)}
+.k.ok b{color:var(--ink)}
+.naive{margin:-2px 0 12px;color:var(--mute);font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+.fig{position:relative;min-height:400px;height:min(56vh,520px);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Fira Sans",system-ui,sans-serif;font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.msg{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--panel);font-size:16px}
+.ctrl{display:grid;gap:14px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.box h2{margin:0 0 8px;font-size:16px;font-weight:700}
+.row{display:grid;gap:2px;margin-bottom:10px}
+.row:last-child{margin-bottom:0}
+.row label{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.row output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.hint{color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:32px;accent-color:var(--navy);margin:0}
+.chk{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--navy)}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:active{transform:translateY(1px)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;color:var(--mute);font-size:14px}
+.key i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+footer{padding:0 max(5vw,16px) 28px;color:var(--mute);font-size:14px;max-width:1340px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{height:380px;min-height:320px}}
+@media(max-width:600px){.figs{gap:6px}.k{padding:8px 10px}.k span{font-size:13px}.q{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.k b{transition:color .2s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ITS and DiD simulator</h1>
+  <p class="sub">Change an assumption and watch what each design estimates. Every design's estimate is only as good as its counterfactual.</p>
+  <nav class="tabs" aria-label="Design"><a href="#its" id="tab-its">Interrupted time series</a><a href="#did" id="tab-did">Difference-in-differences</a></nav>
+</header>
+<main>
+<section class="view" id="v-its">
+  <p class="q">Did legalization (Oct 2018) change youth cannabis hospitalizations? The ITS projects the group's own pre-trend forward.</p>
+  <div class="figs">
+    <div class="k"><span>True effect, 2022 Q1</span><b id="its-true">0</b></div>
+    <div class="k"><span id="its-est-l">ITS estimate</span><b id="its-est">0</b></div>
+    <div class="k bias" id="its-bias-k"><span>Bias (estimate − truth)</span><b id="its-bias">0</b></div>
+  </div>
+  <p class="naive" id="its-naive"></p>
+  <div class="wrap">
+    <div>
+      <div class="fig"><svg id="its-svg" role="img" aria-label="Interrupted time series chart"></svg></div>
+      <div class="key"><span><i style="border-color:var(--blue)"></i>Below MLA (fitted)</span><span><i style="border-color:var(--blue);border-top-style:dashed"></i>ITS counterfactual (projected)</span><span><i style="border-color:var(--mute);border-top-style:dotted"></i>True counterfactual</span><span id="its-key-c"><i style="border-color:var(--maroon)"></i>Above MLA (comparison)</span></div>
+      <p class="msg" id="its-msg"></p>
+    </div>
+    <div class="ctrl">
+      <div class="box"><h2>Presets</h2><div class="pre" id="its-pre"></div></div>
+      <div class="box"><h2>What legalization really did</h2>
+        <div class="row"><label for="its-lev">Immediate level change (β₂) <output id="its-lev-o"></output></label><input type="range" id="its-lev" min="-30" max="30" step="1"></div>
+        <div class="row"><label for="its-slp">Change in slope per quarter (β₃) <output id="its-slp-o"></output></label><input type="range" id="its-slp" min="-8" max="4" step="0.2"></div>
+      </div>
+      <div class="box"><h2>Threats to the ITS</h2>
+        <div class="row"><label for="its-ev">Something else at the same time <output id="its-ev-o"></output></label><input type="range" id="its-ev" min="-40" max="40" step="1"><span class="hint">A level shift that hits everyone at legalization (a coding change, a new product).</span></div>
+        <div class="row"><label for="its-cv">Pre-trend was already bending <output id="its-cv-o"></output></label><input type="range" id="its-cv" min="0" max="10" step="1"><span class="hint">This group only: the trend flattens even without legalization.</span></div>
+        <div class="row"><label for="its-sd">Noise <output id="its-sd-o"></output></label><input type="range" id="its-sd" min="0" max="20" step="1"></div>
+        <label class="chk"><input type="checkbox" id="its-cmp">Add a comparison series (above MLA)</label>
+        <button type="button" id="its-new">New random noise</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-did" hidden>
+  <p class="q">Did legal edibles raise teen cannabis use? DiD borrows the comparison group's change over time.</p>
+  <div class="figs">
+    <div class="k"><span>True effect at t+1</span><b id="did-true">0</b></div>
+    <div class="k"><span>DiD estimate</span><b id="did-est">0</b></div>
+    <div class="k bias" id="did-bias-k"><span>Bias (estimate − truth)</span><b id="did-bias">0</b></div>
+  </div>
+  <p class="naive" id="did-naive"></p>
+  <div class="wrap">
+    <div>
+      <div class="fig"><svg id="did-svg" role="img" aria-label="Difference-in-differences chart"></svg></div>
+      <div class="key"><span><i style="border-color:var(--blue)"></i>Legalizing provinces</span><span><i style="border-color:var(--maroon)"></i>Quebec (comparison)</span><span><i style="border-color:var(--blue);border-top-style:dashed"></i>DiD counterfactual (Quebec's change)</span><span><i style="border-color:var(--mute);border-top-style:dotted"></i>True counterfactual</span></div>
+      <p class="msg" id="did-msg"></p>
+    </div>
+    <div class="ctrl">
+      <div class="box"><h2>Presets</h2><div class="pre" id="did-pre"></div></div>
+      <div class="box"><h2>What the policy really did</h2>
+        <div class="row"><label for="did-eff">True effect <output id="did-eff-o"></output></label><input type="range" id="did-eff" min="-2" max="5" step="0.1"></div>
+      </div>
+      <div class="box"><h2>Threats to the DiD</h2>
+        <div class="row"><label for="did-dl">Extra pre-trend in legalizing provinces <output id="did-dl-o"></output></label><input type="range" id="did-dl" min="-1" max="1" step="0.1"><span class="hint">Per period. 0 = parallel trends.</span></div>
+        <div class="row"><label for="did-sh">Shock to Quebec only, after the policy <output id="did-sh-o"></output></label><input type="range" id="did-sh" min="-3" max="3" step="0.1"><span class="hint">Like Quebec raising its MLA to 21 in 2020.</span></div>
+        <label class="chk"><input type="checkbox" id="did-pre2">Show earlier pre-periods (t−3, t−2)</label>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Illustrative numbers built to resemble Myran et al. (2025) and Mital &amp; Nguyen (2025); not their data. ITS is fitted by segmented OLS on the points shown; DiD is the 2 × 2 from t−1 and t+1.</footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f1 = (v, d = 1) => { const r = Math.abs(v).toFixed(d); return +r === 0 ? (0).toFixed(d) : (v > 0 ? "+" : "−") + r; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let seed = 2217;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+let zT = [], zC = [];
+const reNoise = () => { zT = Array.from({length: 29}, gauss); zC = Array.from({length: 29}, gauss); };
+reNoise();
+
+function ols(X, y) {
+  const p = X[0].length, A = Array.from({length: p}, () => Array(p + 1).fill(0));
+  X.forEach((r, i) => { for (let a = 0; a < p; a++) { for (let b = 0; b < p; b++) A[a][b] += r[a] * r[b]; A[a][p] += r[a] * y[i]; } });
+  for (let c = 0; c < p; c++) {
+    let m = c; for (let r = c + 1; r < p; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+    [A[c], A[m]] = [A[m], A[c]];
+    for (let r = 0; r < p; r++) if (r !== c) { const k = A[r][c] / A[c][c]; for (let j = c; j <= p; j++) A[r][j] -= k * A[c][j]; }
+  }
+  return A.map((r, i) => r[p] / r[i]);
+}
+
+const ITS0 = {lev: 0, slp: -5.6, ev: 0, cv: 0, sd: 8, cmp: false};
+const DID0 = {eff: 2, dl: 0, sh: 0, pre2: true};
+const S = {its: {...ITS0}, did: {...DID0}};
+const itsPresets = [
+  ["Clean ITS", {...ITS0}],
+  ["Something else at the same time", {...ITS0, ev: -30}],
+  ["…with a comparison series", {...ITS0, ev: -30, cmp: true}],
+  ["Trend already bending", {...ITS0, cv: 6}],
+  ["No effect at all", {...ITS0, slp: 0, ev: -30}],
+];
+const didPresets = [
+  ["Parallel trends hold", {...DID0}],
+  ["Treated already rising faster", {...DID0, dl: 0.5}],
+  ["Quebec raises MLA", {...DID0, sh: -1.5}],
+  ["Hidden pre-trend", {...DID0, dl: 0.5, pre2: false}],
+];
+
+function axisSvg(W, H, m, xs, ys, xt, yt, ylab) {
+  let g = "";
+  yt.forEach(v => { const y = ys(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y + 5}" text-anchor="end" fill="var(--mute)">${esc(v)}</text>`; });
+  xt.forEach(([v, s]) => { g += `<text x="${xs(v)}" y="${H - m.b + 22}" text-anchor="middle" fill="var(--mute)">${esc(s)}</text>`; });
+  g += `<text x="${m.l}" y="${m.t - 10}" fill="var(--mute)">${esc(ylab)}</text>`;
+  return g;
+}
+const path = (pts, xs, ys) => pts.map((p, i) => (i ? "L" : "M") + xs(p[0]).toFixed(1) + " " + ys(p[1]).toFixed(1)).join(" ");
+
+function itsModel() {
+  const s = S.its, T0 = 15, T = [...Array(29).keys()];
+  const u = t => 148 + 2.6 * t - s.cv * 0.012 * t * t;
+  const e = t => t >= T0 ? s.ev : 0;
+  const pol = t => t >= T0 ? s.lev + s.slp * (t - T0) : 0;
+  const yT = T.map(t => u(t) + e(t) + pol(t) + s.sd * zT[t]);
+  const yC = T.map(t => 88 + 1.3 * t + e(t) + s.sd * 0.55 * zC[t]);
+  const X = T.map(t => [1, t, t >= T0 ? 1 : 0, Math.max(0, t - T0)]);
+  const bT = ols(X, yT), bC = ols(X, yC);
+  const fit = (b, t) => b[0] + b[1] * t + b[2] * (t >= T0) + b[3] * Math.max(0, t - T0);
+  const cf = (b, t) => b[0] + b[1] * t;
+  const truth = pol(28), estT = bT[2] + 13 * bT[3], estC = bC[2] + 13 * bC[3];
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const naive = mean(yT.slice(T0)) - mean(yT.slice(0, T0));
+  return {T, T0, u, e, yT, yC, bT, bC, fit, cf, truth, estT, naive, est: s.cmp ? estT - estC : estT};
+}
+
+function drawIts() {
+  const s = S.its, M = itsModel(), svg = $("its-svg"), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const m = {l: 52, r: 18, t: 34, b: 34};
+  const all = M.yT.concat(s.cmp ? M.yC : [], M.T.map(t => M.cf(M.bT, t)), M.T.map(t => M.u(t) + M.e(t)));
+  let lo = Math.floor(Math.min(...all) / 20) * 20, hi = Math.ceil(Math.max(...all) / 20) * 20;
+  const xs = t => m.l + (t + 0.5) / 29 * (W - m.l - m.r), ys = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const yt = []; const step = (hi - lo) > 160 ? 40 : 20; for (let v = lo; v <= hi; v += step) yt.push(v);
+  const xt = W < 520 ? [[0, "2015"], [15, "2018 Q4"], [28, "2022"]] : [0, 4, 8, 12, 16, 20, 24, 28].map(t => [t, String(2015 + t / 4)]);
+  let g = `<rect x="${xs(M.T0 - 0.5)}" y="${m.t}" width="${W - m.r - xs(M.T0 - 0.5)}" height="${H - m.t - m.b}" fill="var(--panel)"/>`;
+  g += axisSvg(W, H, m, xs, ys, xt, yt, "Hospitalizations per 100,000");
+  g += `<line x1="${xs(M.T0 - 0.5)}" x2="${xs(M.T0 - 0.5)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gold)" stroke-width="3"/>`;
+  const pre = M.T.filter(t => t < M.T0), post = M.T.filter(t => t >= M.T0), tail = [M.T0 - 1, ...post];
+  g += `<path d="${path(tail.map(t => [t, M.u(t) + M.e(t)]), xs, ys)}" fill="none" stroke="var(--mute)" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  if (s.cmp) {
+    M.yC.forEach((v, t) => g += `<circle cx="${xs(t)}" cy="${ys(v)}" r="4" fill="var(--maroon)" opacity=".75"/>`);
+    g += `<path d="${path(pre.map(t => [t, M.fit(M.bC, t)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="2.6"/><path d="${path(post.map(t => [t, M.fit(M.bC, t)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="2.6"/><path d="${path(tail.map(t => [t, M.cf(M.bC, t)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="2" stroke-dasharray="7 5"/>`;
+  }
+  M.yT.forEach((v, t) => g += `<circle cx="${xs(t)}" cy="${ys(v)}" r="4.5" fill="var(--blue)" opacity=".8"/>`);
+  g += `<path d="${path(pre.map(t => [t, M.fit(M.bT, t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path(post.map(t => [t, M.fit(M.bT, t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path(tail.map(t => [t, M.cf(M.bT, t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="8 6"/>`;
+  g += `<text x="${xs(M.T0 - 0.5) + 6}" y="${m.t + 18}" fill="var(--ink)">Legalization</text>`;
+  svg.innerHTML = g;
+
+  $("its-true").textContent = f1(M.truth, 0);
+  $("its-est").textContent = f1(M.est, 0);
+  $("its-est-l").textContent = s.cmp ? "Controlled ITS estimate" : "ITS estimate";
+  const bias = M.est - M.truth; $("its-bias").textContent = f1(bias, 0);
+  $("its-bias-k").className = "k " + (Math.abs(bias) < 10 ? "ok" : "bias");
+  $("its-key-c").hidden = !s.cmp;
+  let msg;
+  if (s.ev && !s.cmp) msg = `Something else shifted the series at legalization. The ITS can't tell it apart from the policy, so it attributes the shift to legalization (bias ${f1(bias, 0)}). Try adding a comparison series.`;
+  else if (s.ev && s.cmp && !s.cv) msg = "The comparison series lived through the same shift but not the policy. Subtracting its deviation removes the shared shock: the controlled ITS gets close to the truth.";
+  else if (s.cv) msg = `The trend was already bending, but a straight-line projection keeps climbing. The gap between the dashed and dotted lines is pure bias (${f1(bias, 0)}). ${s.cmp ? "A comparison series doesn't fix this: the bend is specific to this group." : "Pre-specifying the trend shape and checking the fit matter."}`;
+  else if (Math.abs(bias) < 10) msg = "The pre-trend would really have continued, so the dashed projection matches the true counterfactual and the ITS recovers the effect, up to noise.";
+  else msg = "With this much noise the trend is estimated imprecisely. Press 'New random noise' a few times: the estimate moves even though nothing else changed.";
+  $("its-msg").textContent = msg;
+  $("its-naive").textContent = `For contrast, a naive before–after comparison of means says ${f1(M.naive, 0)}: it ignores the pre-trend.`;
+}
+
+function didModel() {
+  const s = S.did, X = [0, 1, 2, 3, 4], post = x => x >= 3;
+  const C = x => 17 + 0.4 * x + (post(x) ? s.sh : 0);
+  const Tcf = x => 12.5 + (0.4 + s.dl) * x;
+  const Tr = x => Tcf(x) + (post(x) ? s.eff : 0);
+  const A = Tr(2), B = Tr(3), Cc = C(2), D = C(3);
+  const est = (B - A) - (D - Cc);
+  return {X, C, Tcf, Tr, A, B, Cc, D, est, truth: s.eff, preGap: (Tr(2) - C(2)) - (Tr(0) - C(0))};
+}
+
+function drawDid() {
+  const s = S.did, M = didModel(), svg = $("did-svg"), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const m = {l: 52, r: W < 520 ? 70 : 150, t: 34, b: 34};
+  const shown = s.pre2 ? M.X : M.X.filter(x => x >= 2);
+  const all = shown.flatMap(x => [M.C(x), M.Tr(x), M.Tcf(x), M.A + (M.C(x) - M.Cc)]);
+  const lo = Math.floor(Math.min(...all) - 1), hi = Math.ceil(Math.max(...all) + 1);
+  const x0 = s.pre2 ? 0 : 2;
+  const xs = x => m.l + 30 + (x - x0) / (4 - x0) * (W - m.l - m.r - 60), ys = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const yt = []; const st = hi - lo > 12 ? 4 : 2; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) yt.push(v);
+  const lab = ["t−3", "t−2", "t−1", "t+1", "t+2"];
+  let g = axisSvg(W, H, m, xs, ys, shown.map(x => [x, lab[x]]), yt, "Past-year cannabis use (%)");
+  const xp = (xs(2) + xs(3)) / 2;
+  g += `<line x1="${xp}" x2="${xp}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gold)" stroke-width="3"/>`;
+  const cfA = [2, 3, 4].map(x => [x, M.A + (M.C(x) - M.Cc)]);
+  g += `<path d="${path([2, 3, 4].map(x => [x, M.Tcf(x)]), xs, ys)}" fill="none" stroke="var(--mute)" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  g += `<path d="${path(cfA, xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="8 6"/>`;
+  g += `<path d="${path(shown.map(x => [x, M.C(x)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="3"/>`;
+  g += `<path d="${path(shown.map(x => [x, M.Tr(x)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+  shown.forEach(x => { g += `<circle cx="${xs(x)}" cy="${ys(M.C(x))}" r="6" fill="var(--maroon)"/><circle cx="${xs(x)}" cy="${ys(M.Tr(x))}" r="6" fill="var(--blue)"/>`; });
+  [3, 4].forEach(x => { g += `<circle cx="${xs(x)}" cy="${ys(M.A + (M.C(x) - M.Cc))}" r="5.5" fill="var(--bg)" stroke="var(--blue)" stroke-width="2.4"/>`; });
+  const xb = xs(3) + 14, yE = ys(M.A + (M.D - M.Cc)), yB = ys(M.B), yT = ys(M.Tcf(3));
+  if (Math.abs(yB - yE) > 8) g += `<line x1="${xb}" x2="${xb}" y1="${yE}" y2="${yB}" stroke="var(--ink)" stroke-width="2"/><text x="${xb + 8}" y="${(yE + yB) / 2 + 5}" fill="var(--ink)">DiD ${esc(f1(M.est))}</text>`;
+  if (Math.abs(yT - yE) > 3) g += `<line x1="${xb - 26}" x2="${xb - 26}" y1="${yT}" y2="${yE}" stroke="var(--maroon)" stroke-width="2"/>`;
+  if (Math.abs(yT - yE) > 14) g += `<text x="${xb - 32}" y="${(yT + yE) / 2 + 5}" text-anchor="end" fill="var(--maroon)">bias</text>`;
+  if (W >= 520) { g += `<text x="${xs(4) + 12}" y="${ys(M.C(4)) + 5}" fill="var(--maroon)">Quebec</text><text x="${xs(4) + 12}" y="${ys(M.Tr(4)) + 5}" fill="var(--blue)">Legalizing</text>`; }
+  g += `<text x="${xp + 6}" y="${m.t + 18}" fill="var(--ink)">Edibles legal</text>`;
+  svg.innerHTML = g;
+
+  $("did-true").textContent = f1(M.truth) + " pp";
+  $("did-est").textContent = f1(M.est) + " pp";
+  const bias = M.est - M.truth; $("did-bias").textContent = f1(bias) + " pp";
+  $("did-bias-k").className = "k " + (Math.abs(bias) < 0.05 ? "ok" : "bias");
+  const parts = [];
+  if (Math.abs(s.dl) < 0.05 && Math.abs(s.sh) < 0.05) parts.push("Parallel trends hold: Quebec's change is the right counterfactual, so the dashed and dotted lines coincide and DiD recovers the true effect.");
+  if (Math.abs(s.dl) >= 0.05) {
+    parts.push(`The legalizing provinces were already ${s.dl > 0 ? "rising faster" : "rising more slowly"} than Quebec, so DiD ${s.dl > 0 ? "overestimates" : "underestimates"} the effect by ${Math.abs(s.dl).toFixed(1)} pp per period.`);
+    parts.push(s.pre2 ? `You can see it before the policy: the gap between the groups changed by ${f1(M.preGap)} pp from t−3 to t−1.` : "With only one pre-period, nothing in the data reveals the problem. Tick 'Show earlier pre-periods'.");
+  }
+  if (Math.abs(s.sh) >= 0.05) parts.push(`Something changed only in Quebec after the policy. DiD reads it as the counterfactual, so it ${s.sh < 0 ? "overestimates" : "underestimates"} the effect by ${Math.abs(s.sh).toFixed(1)} pp. No pre-period check can catch this.`);
+  $("did-msg").textContent = parts.join(" ");
+  $("did-naive").textContent = `For contrast, the counterfeit counterfactuals: before–after in the legalizing provinces says ${f1(M.B - M.A)} pp; comparing the two groups after the policy says ${f1(M.B - M.D)} pp.`;
+}
+
+const itsIds = ["lev", "slp", "ev", "cv", "sd"], didIds = ["eff", "dl", "sh"];
+const fmt = {lev: v => f1(v, 0), slp: v => f1(v, 1), ev: v => f1(v, 0), cv: v => v ? v + " / 10" : "none", sd: v => String(v), eff: v => f1(v) + " pp", dl: v => f1(v) + " pp", sh: v => f1(v) + " pp"};
+function syncControls() {
+  itsIds.forEach(k => { $("its-" + k).value = S.its[k]; $("its-" + k + "-o").textContent = fmt[k](+S.its[k]); });
+  $("its-cmp").checked = S.its.cmp;
+  didIds.forEach(k => { $("did-" + k).value = S.did[k]; $("did-" + k + "-o").textContent = fmt[k](+S.did[k]); });
+  $("did-pre2").checked = S.did.pre2;
+}
+const redraw = () => { drawIts(); drawDid(); };
+itsIds.forEach(k => $("its-" + k).addEventListener("input", e => { S.its[k] = +e.target.value; syncControls(); drawIts(); }));
+didIds.forEach(k => $("did-" + k).addEventListener("input", e => { S.did[k] = +e.target.value; syncControls(); drawDid(); }));
+$("its-cmp").addEventListener("change", e => { S.its.cmp = e.target.checked; drawIts(); });
+$("did-pre2").addEventListener("change", e => { S.did.pre2 = e.target.checked; drawDid(); });
+$("its-new").addEventListener("click", () => { reNoise(); drawIts(); });
+function presets(id, list, key, draw) {
+  const box = $(id);
+  list.forEach(([name, val]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.addEventListener("click", () => { S[key] = {...val}; syncControls(); draw(); }); box.appendChild(b); });
+}
+presets("its-pre", itsPresets, "its", drawIts);
+presets("did-pre", didPresets, "did", drawDid);
+
+function route() {
+  const v = location.hash === "#did" ? "did" : "its";
+  $("v-its").hidden = v !== "its"; $("v-did").hidden = v !== "did";
+  $("tab-its").setAttribute("aria-current", v === "its"); $("tab-did").setAttribute("aria-current", v === "did");
+  requestAnimationFrame(redraw);
+}
+window.addEventListener("hashchange", route);
+const roIts = new ResizeObserver(drawIts); roIts.observe($("its-svg"));
+const roDid = new ResizeObserver(drawDid); roDid.observe($("did-svg"));
+new MutationObserver(redraw).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+syncControls(); route();
+}
+</script>
+</body>
+</html>
