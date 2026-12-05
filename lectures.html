@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lectures · Japteg Singh</title>
+<meta name="description" content="Lecture slides, readings and an interactive simulator on quasi-experimental methods by Japteg Singh, McGill University.">
+<meta property="og:title" content="Lectures · Japteg Singh">
+<meta property="og:description" content="Epidemiologist using quasi-experimental methods to study inequalities in health and access to care.">
+<meta property="og:url" content="https://japteg.com/lectures.html">
+<meta property="og:image" content="https://japteg.com/og-image.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='6'%20fill='%2340584B'/%3E%3Cpath%20fill='%23F5F1E8'%20d='M5,10Q10,7,15,11V24Q10,20,5,22ZM27,10Q22,7,17,11V24Q22,20,27,22Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a centred name with a small spaced menu and a hairline, like a journal masthead;
+   below it, one centred reading column. Contact links at the foot of every page. */
+:root {
+  --paper: #e9e7e1;
+  --bar: #46604f;
+  --bar-ink: #f2f4ef;
+  --bar-soft: #d2dbd4;
+  --ink: #181b1f;
+  --soft: #575c58;
+  --hair: #d3d0c8;
+  --accent: #3f6a54;
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121513; --bar: #0f261c; --bar-ink: #eef2ec; --bar-soft: #9fb5a7;
+    --ink: #e9eae7; --soft: #9aa39d; --hair: #2a302c; --accent: #8fc7a8; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121513; --bar: #0f261c; --bar-ink: #eef2ec; --bar-soft: #9fb5a7;
+  --ink: #e9eae7; --soft: #9aa39d; --hair: #2a302c; --accent: #8fc7a8; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: 16.5px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--hair);
+    text-decoration-thickness: 1px; text-underline-offset: 4px;
+    transition: color .15s ease, text-decoration-color .15s ease; }
+a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+.topbar-inner {
+  max-width: 1020px; margin: 0 auto; padding: 40px clamp(22px, 5vw, 48px) 0;
+  text-align: center;
+}
+.topbar { border-top: 5px solid var(--bar); }
+.topbar .name {
+  font-family: var(--font-display); font-weight: 500; font-size: 1.85rem; letter-spacing: .005em;
+  color: var(--ink); text-decoration: none; line-height: 1.15;
+}
+.topbar nav { display: flex; justify-content: center; gap: 30px; margin-top: 14px; }
+.topbar nav a {
+  color: var(--soft); text-decoration: none; font-size: .78rem; font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase; padding: 3px 0;
+}
+.topbar nav a:hover { color: var(--ink); }
+.topbar nav a[aria-current="page"] { color: var(--accent); }
+
+/* Main column */
+main { max-width: 1020px; margin: 0 auto; padding: 56px clamp(22px, 5vw, 48px) 64px; }
+.measure { max-width: 820px; margin: 0 auto; }
+.lede {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.12; letter-spacing: -0.012em;
+  margin: 0 auto 64px; text-wrap: balance; text-align: center; max-width: 720px;
+}
+.lede em { color: var(--accent); }
+h1.page-title {
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 4vw, 2.9rem);
+  line-height: 1.1; margin: 0 0 14px; text-align: center;
+}
+.page-intro { color: var(--soft); margin: 0 auto 56px; text-align: center; max-width: 560px; }
+.page-intro a { color: var(--ink); }
+
+section { margin-bottom: 64px; }
+section h2 {
+  font-family: var(--font-body); font-size: .78rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--soft); margin: 0 0 22px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--hair);
+}
+.prose p { margin: 0 0 18px; }
+.prose p:last-child { margin-bottom: 0; }
+
+.projects { display: grid; gap: 28px; }
+.projects h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; line-height: 1.25; margin: 0 0 6px; }
+.projects p { margin: 0; }
+
+/* Publications */
+.year-group { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 24px; }
+.year-group + .year-group { margin-top: 30px; }
+.year {
+  font-family: var(--font-display); font-size: 1.15rem; color: var(--soft);
+  font-variant-numeric: tabular-nums; padding-top: 2px;
+}
+.entries { display: grid; gap: 26px; }
+.pub .title { font-family: var(--font-display); font-weight: 500; font-size: 1.18rem; line-height: 1.3; margin: 0 0 6px; text-wrap: pretty; }
+.pub .title a { text-decoration: none; }
+.pub .title a:hover { text-decoration: underline; }
+.pub .authors { margin: 0 0 3px; font-size: .9rem; color: var(--soft); }
+.pub .authors b { color: var(--ink); font-weight: 600; }
+.pub .venue { margin: 0; font-size: .9rem; color: var(--soft); }
+.pub .venue i { color: var(--ink); }
+.pub .actions { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-size: .78rem; font-weight: 500; letter-spacing: .02em; text-decoration: none;
+  border: 1px solid var(--hair); border-radius: 999px; padding: 2px 11px; color: var(--accent);
+}
+.chip:hover { border-color: var(--accent); text-decoration: none; }
+.status {
+  font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent);
+}
+
+.talks { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.talks li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 24px; }
+.talks .when { color: var(--soft); font-variant-numeric: tabular-nums; font-family: var(--font-display); font-size: 1.05rem; }
+.talks .t { font-weight: 500; }
+.talks .w { display: block; color: var(--soft); font-size: .9rem; }
+
+footer {
+  color: var(--soft); font-size: .88rem; border-top: 1px solid var(--hair); padding-top: 20px; margin-top: 24px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+}
+footer .links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+footer .links a { color: var(--soft); text-decoration: none; overflow-wrap: anywhere; }
+footer .links a:hover { color: var(--accent); }
+
+/* Photo, centred between the menu and the headline */
+.headshot { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; display: block;
+  margin: 0 auto 28px; box-shadow: 0 0 0 1px var(--hair); }
+/* Education and awards lists */
+.simple { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.simple li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 24px; }
+.simple .when { font-family: var(--font-display); font-size: 1.05rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.simple .t { font-weight: 500; }
+.simple .w { display: block; color: var(--soft); font-size: .9rem; }
+@media (max-width: 520px) { .simple li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Click-to-open sections */
+.fold > summary { list-style: none; cursor: pointer; position: relative; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { margin-bottom: 0; padding-right: 32px; }
+.fold > summary::after {
+  content: "+"; position: absolute; right: 2px; top: -6px;
+  font-family: var(--font-body); font-size: 1.35rem; font-weight: 400; color: var(--soft);
+  transition: transform .2s ease, color .15s ease;
+}
+.fold[open] > summary::after { transform: rotate(45deg); color: var(--accent); }
+.fold > summary:hover h2, .fold > summary:hover::after { color: var(--accent); }
+.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.fold[open] > summary { margin-bottom: 22px; }
+#about, #education, #awards, #experience { margin-bottom: 36px; }
+.pubs-link { margin: 44px 0 40px; }
+
+/* Lectures */
+.wip { margin: 0 auto 48px; max-width: 520px; font-size: .92rem; color: var(--soft); text-align: center; }
+.wip b { display: block; margin-bottom: 4px; color: var(--accent); font-weight: 600; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+.lecture details.fold { margin-top: 18px; }
+.lecture h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 1.25; margin: 0 0 4px; }
+.lecture .meta { margin: 0 0 12px; font-size: .9rem; color: var(--soft); }
+.lecture .desc { margin: 0 0 16px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; }
+.btn { font-size: .85rem; font-weight: 500; text-decoration: none; border: 1px solid var(--accent); color: var(--accent);
+  border-radius: 999px; padding: 6px 16px; }
+.btn.primary { background: var(--accent); color: var(--paper); }
+.btn:hover { text-decoration: none; filter: brightness(1.1); }
+.learn { margin: 0; padding-left: 20px; }
+.learn li { margin: 0 0 6px; }
+.sub-h { font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); margin: 26px 0 12px; }
+.refs { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.refs li { padding-left: 18px; text-indent: -18px; font-size: .93rem; }
+.refs a { white-space: nowrap; }
+
+@media (max-width: 600px) { .headshot { width: 116px; height: 116px; margin-bottom: 22px; } }
+
+@media (max-width: 600px) {
+}
+
+@media (max-width: 600px) {
+  .topbar-inner { padding: 28px 20px 0; }
+  .topbar nav { gap: 22px; }
+  main { padding: 44px 20px 48px; }
+  .lede { margin-bottom: 44px; }
+}
+@media (max-width: 520px) {
+  .year-group, .talks li { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > .measure > * { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+  main > .measure > *:nth-child(2) { animation-delay: .06s; }
+  main > .measure > *:nth-child(3) { animation-delay: .12s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="name" href="index.html">Japteg Singh</a>
+    <nav aria-label="Pages">
+      <a href="index.html">About</a>
+      <a href="publications.html">Publications</a>
+      <a href="lectures.html" aria-current="page">Lectures</a>
+      <a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="measure">
+      <h1 class="page-title">Lectures</h1>
+      <p class="wip"><b>Work in progress</b>I'm still refining these materials. Corrections and suggestions are welcome by <a href="mailto:japteg.singh@mail.mcgill.ca">email</a>.</p>
+
+      <section id="its-did">
+        <h2>Quasi-experimental methods</h2>
+        <article class="lecture">
+          <h3>Interrupted time series and difference-in-differences</h3>
+          <p class="meta">Canadian cannabis policy as a natural experiment · 36 slides</p>
+          <p class="desc">How two of the most common policy-evaluation designs build a counterfactual, what each one assumes, and how to probe those assumptions, using two recent studies of cannabis legalization in Canada. Ends with a preview of regression discontinuity.</p>
+          <div class="btns">
+            <a class="btn primary" href="its-did-lecture.pdf" target="_blank" rel="noopener" data-goatcounter-click="/its-did-lecture.pdf" data-goatcounter-title="ITS and DiD slides (PDF)">Slides (PDF)</a>
+            <a class="btn" href="ITS_DiD_simulator.html" target="_blank" rel="noopener">Interactive simulator ↗</a>
+          </div>
+          <details class="fold">
+            <summary><h2 style="font-size:.72rem">What you'll learn</h2></summary>
+            <ol class="learn">
+              <li>Explain how ITS and DiD each build a counterfactual, and when to use each.</li>
+              <li>Fit and interpret a segmented regression and a DiD regression in R.</li>
+              <li>Name the key assumptions of each design, and how to probe them with data.</li>
+              <li>See each design applied to a real Canadian cannabis question.</li>
+              <li>Recognize when a cutoff makes a regression discontinuity design possible.</li>
+            </ol>
+            <p style="margin:14px 0 0;font-size:.93rem">Then try the <a href="ITS_DiD_simulator.html" target="_blank" rel="noopener">simulator</a>: break one assumption at a time and watch the estimate drift away from the truth.</p>
+          </details>
+          <details class="fold">
+            <summary><h2 style="font-size:.72rem">References and readings</h2></summary>
+            <p class="sub-h" style="margin-top:0">Core readings</p>
+            <ul class="refs">
+          <li>Lopez Bernal J, Cummins S, Gasparrini A. Interrupted time series regression for the evaluation of public health interventions: a tutorial. <i>Int J Epidemiol</i>. 2017;46(1):348–355. <a href="https://doi.org/10.1093/ije/dyw098" target="_blank" rel="noopener">doi ↗</a></li>
+          <li>Gertler PJ, Martinez S, Premand P, Rawlings LB, Vermeersch CMJ. <i>Impact Evaluation in Practice</i>. 2nd ed. World Bank; 2016. Chapter 7: Difference-in-differences. <a href="https://openknowledge.worldbank.org/handle/10986/25030" target="_blank" rel="noopener">Free book ↗</a></li>
+          <li>Baker A, Callaway B, Cunningham S, Goodman-Bacon A, Sant’Anna PHC. Difference-in-differences designs: a practitioner’s guide. arXiv:2503.13323; 2025. <a href="https://arxiv.org/abs/2503.13323" target="_blank" rel="noopener">arXiv ↗</a></li>
+          <li>Myran DT, Talarico R, Pacula RL, et al. Minimum legal age of nonmedical cannabis purchase laws and cannabis-related hospitalizations in Canada, 2015 to 2022. <i>Am J Public Health</i>. 2025;115(7):1166–1174. <a href="https://doi.org/10.2105/AJPH.2025.308090" target="_blank" rel="noopener">doi ↗</a></li>
+          <li>Mital S, Nguyen HV. Legalizing youth-friendly cannabis edibles and extracts and adolescent cannabis use. <i>JAMA Netw Open</i>. 2025;8(4):e255819. <a href="https://doi.org/10.1001/jamanetworkopen.2025.5819" target="_blank" rel="noopener">doi ↗</a></li>
+          <li>Carpenter C, Dobkin C. The effect of alcohol consumption on mortality: regression discontinuity evidence from the minimum drinking age. <i>Am Econ J Appl Econ</i>. 2009;1(1):164–182. <a href="https://doi.org/10.1257/app.1.1.164" target="_blank" rel="noopener">doi ↗</a></li>
+            </ul>
+            <p class="sub-h">Further reading</p>
+            <ul class="refs">
+          <li>Hudson J, Fielding S, Ramsay CR. Methodology and reporting characteristics of studies using interrupted time series design in healthcare. <i>BMC Med Res Methodol</i>. 2019;19:137. <a href="https://doi.org/10.1186/s12874-019-0777-x" target="_blank" rel="noopener">doi ↗</a></li>
+          <li>Turner SL, Karahalios A, Forbes AB, Taljaard M, Grimshaw JM, McKenzie JE. Comparison of six statistical methods for interrupted time series studies: empirical evaluation of 190 published series. <i>BMC Med Res Methodol</i>. 2021;21:134. <a href="https://doi.org/10.1186/s12874-021-01306-w" target="_blank" rel="noopener">doi ↗</a></li>
+          <li>Bertrand M, Duflo E, Mullainathan S. How much should we trust differences-in-differences estimates? <i>Q J Econ</i>. 2004;119(1):249–275. <a href="https://doi.org/10.1162/003355304772839588" target="_blank" rel="noopener">doi ↗</a></li>
+          <li>Callaway B, Sant’Anna PHC. Difference-in-differences with multiple time periods. <i>J Econom</i>. 2021;225(2):200–230. <a href="https://doi.org/10.1016/j.jeconom.2020.12.001" target="_blank" rel="noopener">doi ↗</a></li>
+          <li>Columbia Mailman School of Public Health. Difference-in-difference estimation. Population Health Methods. <a href="https://www.publichealth.columbia.edu/research/population-health-methods/difference-difference-estimation" target="_blank" rel="noopener">Website ↗</a></li>
+          <li>Torres-Reyna O. Differences-in-differences (v. 6.3): Stata and R examples. Princeton University.</li>
+          <li>Goulding K. Differences-in-differences estimation in R and Stata. 2011. <a href="https://thetarzan.wordpress.com/" target="_blank" rel="noopener">Blog ↗</a></li>
+            </ul>
+          </details>
+        </article>
+      </section>
+
+    <footer>
+      <div class="links">
+        <a href="mailto:japteg.singh@mail.mcgill.ca">japteg.singh@mail.mcgill.ca</a>
+        <a href="https://scholar.google.com/citations?user=2znlkowAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://orcid.org/0000-0002-8203-0574" target="_blank" rel="noopener">ORCID</a>
+        <a href="https://www.linkedin.com/in/japteg/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a>
+      </div>
+      <span>© 2026 Japteg Singh</span>
+    </footer>
+  </div>
+</main>
+<script data-goatcounter="https://japteg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
