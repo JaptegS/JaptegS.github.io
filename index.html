@@ -202,7 +202,7 @@ footer .links a:hover { color: var(--accent); }
 .fold > summary:hover h2, .fold > summary:hover::after { color: var(--accent); }
 .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 .fold[open] > summary { margin-bottom: 22px; }
-#education, #awards { margin-bottom: 36px; }
+#about, #education, #awards, #experience { margin-bottom: 36px; }
 .pubs-link { margin: 44px 0 40px; }
 
 @media (max-width: 600px) { .headshot { width: 116px; height: 116px; margin-bottom: 22px; } }
@@ -244,8 +244,8 @@ footer .links a:hover { color: var(--accent); }
       <p class="lede">Epidemiologist studying <em>inequalities</em> in health and access to care.</p>
 
       <section id="about">
-        <div>
-        <h2>About</h2>
+        <details class="fold">
+        <summary><h2>About</h2></summary>
         <div class="prose">
   <p>I'm an epidemiologist and PhD candidate at McGill University, working with <a href="https://sites.google.com/view/erin-strumpf" target="_blank" rel="noopener">Professor Erin Strumpf</a>. I study why some people get the preventive care they need and others don't, especially how where you were born and where you live in Canada shape access to care like cancer screening.</p>
 
@@ -253,17 +253,17 @@ footer .links a:hover { color: var(--accent); }
 
   <p>I also represent students on the board of the Canadian Society for Epidemiology and Biostatistics, where I contribute to its equity, diversity and inclusion working group.</p>
 </div>
-        </div>
-</section>
+        </details>
+      </section>
 
 
       <section id="education">
         <details class="fold">
         <summary><h2>Education</h2></summary>
         <ul class="simple">
-          <li><span class="when">2023–</span><span><span class="t">PhD, Epidemiology</span><span class="w">McGill University</span></span></li>
-          <li><span class="when">2021</span><span><span class="t">Master of Public Health</span><span class="w">McMaster University</span></span></li>
-          <li><span class="when">2017</span><span><span class="t">MSc, Global Health</span><span class="w">McMaster University</span></span></li>
+          <li><span class="when">2023–</span><span><span class="t">PhD, Epidemiology</span><span class="w">McGill University, Montréal, QC</span></span></li>
+          <li><span class="when">2021</span><span><span class="t">Master of Public Health</span><span class="w">McMaster University, Hamilton, ON</span></span></li>
+          <li><span class="when">2017</span><span><span class="t">MSc, Global Health</span><span class="w">McMaster University, Hamilton, ON</span></span></li>
         </ul>
         </details>
       </section>
@@ -275,6 +275,19 @@ footer .links a:hover { color: var(--accent); }
           <li><span class="when">2026</span><span><span class="t">Doctoral Research Award</span><span class="w">Fonds de recherche du Québec</span></span></li>
           <li><span class="when">2025</span><span><span class="t">Heather Munroe-Blum Studentship for Social Epidemiology</span><span class="w">Faculty of Medicine and Health Sciences, McGill University</span></span></li>
           <li><span class="when">2025</span><span><span class="t">Internal Studentship</span><span class="w">McGill University</span></span></li>
+        </ul>
+        </details>
+      </section>
+
+      <section id="experience">
+        <details class="fold">
+        <summary><h2>Work experience</h2></summary>
+        <ul class="simple">
+          <li><span class="when">2024–25</span><span><span class="t">Statistician</span><span class="w">School of Nursing, McMaster University</span></span></li>
+          <li><span class="when">2024–25</span><span><span class="t">Epidemiologist</span><span class="w">Public Health Agency of Canada</span></span></li>
+          <li><span class="when">2022–23</span><span><span class="t">Epidemiologist</span><span class="w">Niagara Region Public Health</span></span></li>
+          <li><span class="when">2020–22</span><span><span class="t">Program Evaluator</span><span class="w">Niagara Region Public Health</span></span></li>
+          <li><span class="when">2019–20</span><span><span class="t">Evaluation Coordinator</span><span class="w">Ontario HIV Treatment Network</span></span></li>
         </ul>
         </details>
       </section>
