@@ -7,97 +7,63 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE  teaching tool for a methods lecture: plain words first, jargon second
-   IDEA   one switch per assumption; break it and see the estimate miss the truth
-   PICTURE the chart, with the bias drawn as a shaded gap between the design's guess and the truth
-   COLOUR McGill blue band; blue = treated, maroon = comparison/bias, gold = policy line, green = assumption holds
-   TYPE   Fira Sans throughout, as in the course slides
-   LAYOUT tabs; chart + verdict left, assumption cards right; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1624);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#0b4f9c,#0b3f7e);--blue:light-dark(#3a7dc9,#6fa8ec);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#eef3fa,#16233a);--line:light-dark(#d5dde8,#2a3954);--grid:light-dark(#e9edf3,#1d2b44);--okc:light-dark(#1f5f3f,#7fd1a5);--okbg:light-dark(#e3f2ea,#14301f);--badc:light-dark(#9b2b5a,#f19ab9);--badbg:light-dark(#f7e4ec,#3a1626);--fixc:light-dark(#6a5200,#f0cf6a);--fixbg:light-dark(#fbf1cf,#352b0c)}
+/* VOICE  teaching tool: few words, the chart does the explaining
+   IDEA   drag the chart and flip one problem at a time; watch the bias appear as a shaded gap
+   PICTURE one large chart with lines labelled directly, a story line underneath, a big bias number beside it
+   COLOUR McGill blue band; blue = treated, maroon = comparison/bias, gold = policy line
+   TYPE   Fira Sans, as in the course slides */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1624);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#0b4f9c,#0b3f7e);--blue:light-dark(#3a7dc9,#6fa8ec);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#eef3fa,#16233a);--line:light-dark(#d5dde8,#2a3954);--grid:light-dark(#e9edf3,#1d2b44);--okc:light-dark(#1f5f3f,#7fd1a5);--okbg:light-dark(#e3f2ea,#14301f);--badbg:light-dark(#f7e4ec,#3a1626);--fixc:light-dark(#6a5200,#f0cf6a);--fixbg:light-dark(#fbf1cf,#352b0c)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--navy);color:#fff;padding:22px max(5vw,16px) 0}
-h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
-.sub{margin:6px 0 16px;color:#d6e4f7;max-width:72ch}
+header{background:var(--navy);color:#fff;padding:18px max(5vw,16px) 0}
+h1{margin:0;font-size:clamp(26px,3.6vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.sub{margin:4px 0 14px;color:#d6e4f7}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px 8px 0 0;font-weight:500;min-height:44px;display:flex;align-items:center}
 .tabs a[aria-current=true]{background:var(--bg);color:var(--ink)}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-main{padding:20px max(5vw,16px) 32px;max-width:1340px;margin:0 auto}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:18px max(5vw,16px) 28px;max-width:1300px;margin:0 auto}
 .view[hidden]{display:none}
-
-.idea{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 0 16px}
-.idea b{font-size:19px;font-weight:500}
-.idea span{color:var(--mute);font-size:15px}
-
-.wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
-.fig{position:relative;min-height:360px;height:min(52vh,470px);border:1px solid var(--line);border-radius:10px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font-family:"Fira Sans",system-ui,sans-serif;font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;color:var(--mute);font-size:14px}
-.key i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
-.key s{display:inline-block;width:16px;height:12px;background:var(--maroon);opacity:.28;vertical-align:middle;margin-right:6px;text-decoration:none}
-
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.n{background:var(--panel);border-radius:10px;padding:8px 14px}
-.n span{display:block;color:var(--mute);font-size:14px}
-.n b{font-size:clamp(22px,2.8vw,30px);font-variant-numeric:tabular-nums;white-space:nowrap}
-.n.bias b{color:var(--maroon)}
-.verdict{margin-top:12px;border-radius:10px;padding:14px 16px;border-left:6px solid var(--okc);background:var(--okbg)}
-.verdict.off{border-left-color:var(--maroon);background:var(--badbg)}
-.verdict h3{margin:0 0 4px;font-size:18px}
-.verdict ul{margin:6px 0 0;padding-left:20px}
-.verdict li{margin:3px 0}
-
-.asm-h{margin:0 0 4px;font-size:18px}
-.asm-p{margin:0 0 12px;color:var(--mute);font-size:14px}
-.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--okc);transition:border-color .15s}
-.card.broken{border-left-color:var(--maroon);background:var(--badbg)}
-.card.fixed{border-left-color:var(--fixc);background:var(--fixbg)}
-.card .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:flex-start}
-.card .top>div{flex:1 1 180px}
-.card h3{margin:0;font-size:16px;line-height:1.3}
-.card .plain{margin:4px 0 0;font-size:15px}
-.card .epi{margin:4px 0 0;font-size:13px;color:var(--mute)}
-.state{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--okc)}
-.card.broken .state{color:var(--badc)}
-.card.fixed .state{color:var(--fixc)}
-.more{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
-.card.broken .more,.card.fixed .more{display:block}
-.more p{margin:0 0 6px}
-.more b{font-weight:500}
-.sw{display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;font-size:14px;font-weight:500;min-height:36px}
-.sw input{position:absolute;opacity:0;width:1px;height:1px}
-.sw i{width:44px;height:24px;border-radius:12px;background:var(--line);position:relative;flex:none;transition:background .15s}
-.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.sw input:checked+i{background:var(--maroon)}
-.sw input:checked+i::after{left:23px}
-.sw input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}
-.fix{margin-top:8px}
-.fix .sw input:checked+i{background:var(--fixc)}
-.also{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute)}
-.also b{color:var(--ink);font-weight:500}
-.also ul{margin:4px 0 0;padding-left:18px}
-
-.shapes{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
-.shapes h2{margin:0 0 2px;font-size:16px}
-.shapes p{margin:0 0 10px;color:var(--mute);font-size:14px}
-.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sg button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;text-align:left;font-size:13px;line-height:1.25;min-height:0}
-.sg button svg{width:100%;height:30px}
-.sg button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:var(--panel);font-weight:500}
-.shape-d{margin:10px 0 0;font-size:14px}
-@media(max-width:420px){.sg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-details.tune{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-details.tune summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center}
-.row{display:grid;gap:2px;margin:10px 0}
-.row label{display:flex;justify-content:space-between;gap:10px;font-size:15px}
-.row output{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
-input[type=range]{width:100%;height:32px;accent-color:var(--navy);margin:0}
-button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--blue)}
-
+.q{margin:0 0 4px;font-size:18px;font-weight:500}
+.story{margin:0 0 14px;color:var(--mute);font-size:15px;max-width:90ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start}
+.fig{position:relative;height:min(56vh,500px);min-height:340px;border:1px solid var(--line);border-radius:12px;touch-action:none}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+svg text{font-family:"Fira Sans",system-ui,sans-serif;font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.handle{cursor:grab}
+.fig.dragging .handle{cursor:grabbing}
+.note{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--panel);font-size:15px;min-height:44px}
+.note b{font-weight:500}
+.side{display:grid;gap:14px}
+.score{border-radius:12px;padding:12px 16px;background:var(--okbg);border-left:6px solid var(--okc);transition:background .2s,border-color .2s}
+.score.off{background:var(--badbg);border-left-color:var(--maroon)}
+.score .row3{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.score .big{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.score.off .big{color:var(--maroon)}
+.score .lab{font-size:13px;color:var(--mute)}
+.score .sm{font-size:15px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.score .sm b{color:var(--ink);font-weight:500}
+.score ul{margin:8px 0 0;padding-left:18px;font-size:14.5px}
+.score li{margin:2px 0}
+.box h2{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font:inherit;font-size:14.5px;min-height:44px;padding:6px 16px 6px 12px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
+.pill::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--mute);flex:none}
+.pill span{display:grid;text-align:left;line-height:1.25}
+.pill small{font-size:12.5px;color:var(--mute)}
+.pill[hidden]{display:none}
+.pill:hover{border-color:var(--maroon)}
+.pill[aria-pressed=true]{background:var(--badbg);border-color:var(--maroon)}
+.pill[aria-pressed=true]::before{background:var(--maroon);border-color:var(--maroon)}
+.pill.fix:hover{border-color:var(--fixc)}
+.pill.fix[aria-pressed=true]{background:var(--fixbg);border-color:var(--fixc)}
+.pill.fix[aria-pressed=true]::before{background:var(--fixc);border-color:var(--fixc)}
+.shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shapes button{font:inherit;font-size:13px;line-height:1.2;padding:6px 8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;display:grid;gap:4px}
+.shapes button svg{width:100%;height:28px}
+.shapes button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:var(--panel);font-weight:500}
+.reset{font:inherit;font-size:14px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px 0;justify-self:start}
 .sheet h2{margin:0 0 6px;font-size:22px}
 .sheet>p{margin:0 0 16px;color:var(--mute)}
 .sheet h3{margin:22px 0 8px;font-size:18px;color:var(--navy)}
@@ -111,138 +77,50 @@ dl{margin:0}
 dt{font-weight:700;margin-top:10px}
 dd{margin:2px 0 0}
 dd code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px}
-footer{padding:0 max(5vw,16px) 28px;color:var(--mute);font-size:14px;max-width:1340px;margin:0 auto}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{height:340px;min-height:280px}.terms{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:auto}.tbl tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:4px 0}.tbl td{border:0;padding:4px 12px}.tbl td:first-child{width:auto}.tbl td[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-weight:500}}
-@media(max-width:600px){.nums{gap:6px}.n{padding:6px 10px}.n span{font-size:13px}}
+
+footer{padding:0 max(5vw,16px) 24px;color:var(--mute);font-size:13.5px;max-width:1300px;margin:0 auto}
+footer a{color:inherit}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{height:360px;min-height:300px}}
+@media(max-width:420px){.shapes{grid-template-columns:repeat(2,minmax(0,1fr))}.score .big{font-size:32px}}
 </style>
 </head>
 <body>
 <header>
   <h1>ITS and DiD simulator</h1>
-  <p class="sub">Every design guesses what would have happened without the policy. Flip a switch to break one of its assumptions and watch the guess, and the estimate, drift away from the truth.</p>
+  <p class="sub">Drag the chart. Switch on a source of bias. Watch the estimate drift from the true effect.</p>
   <nav class="tabs" aria-label="Design"><a href="#its" id="tab-its">Interrupted time series</a><a href="#did" id="tab-did">Difference-in-differences</a><a href="#sheet" id="tab-sheet">Cheat sheet</a></nav>
 </header>
 <main>
 
 <section class="view" id="v-its">
-  <p class="idea"><b>The idea: use the group's own past trend to guess its future without the policy.</b><span>Example: did cannabis legalization change youth hospitalizations?</span></p>
+  <p class="q">Did cannabis legalization change youth hospitalizations?</p>
+  <p class="story">Each dot is one quarter of hospital data for youth below the legal age, 2015 to 2022. Legalization happens in October 2018 (gold line). ITS projects the pre-legalization secular trend forward as the counterfactual (dashed), and calls the gap between it and what was observed the effect in the exposed.</p>
   <div class="wrap">
     <div>
-      <div class="fig"><svg id="its-svg" role="img" aria-label="Interrupted time series chart"></svg></div>
-      <div class="key"><span><i style="border-color:var(--blue)"></i>What happened (treated group)</span><span><i style="border-color:var(--blue);border-top-style:dashed"></i>The design's guess without the policy</span><span><i style="border-color:var(--mute);border-top-style:dotted"></i>The truth without the policy</span><span><s></s>Bias</span><span id="its-key-p"><i style="border-color:var(--ink);opacity:.55;border-top-width:2px"></i>The truth with the policy</span><span id="its-key-c"><i style="border-color:var(--maroon)"></i>Comparison group</span></div>
-      <div class="nums">
-        <div class="n"><span>True effect at the end</span><b id="its-true">0</b></div>
-        <div class="n"><span id="its-est-l">ITS estimate</span><b id="its-est">0</b></div>
-        <div class="n bias"><span>Bias (estimate − truth)</span><b id="its-bias">0</b></div>
-      </div>
-      <div class="verdict" id="its-verdict"></div>
+      <div class="fig" id="its-fig"><svg id="its-svg" role="img" aria-label="Interrupted time series chart"></svg></div>
+      <p class="note" id="its-note"></p>
     </div>
-    <div>
-      <div class="shapes"><h2>What the policy really did</h2><p>Policies don't all act the same way. Pick the true shape of the effect.</p>
-        <div class="sg" id="its-shapes"></div>
-        <p class="shape-d" id="its-shape-d"></p>
-      </div>
-      <h2 class="asm-h">What ITS assumes</h2>
-      <p class="asm-p">Flip a switch to break one. Card 3 depends on the shape you picked.</p>
-      <div class="card" id="its-a1">
-        <div class="top"><div><span class="state">Holds</span><h3>1. The old trend would have kept going</h3></div><label class="sw"><input type="checkbox" id="its-b1"><i></i>Break it</label></div>
-        <p class="plain">Without the policy, the outcome would have continued on its pre-policy path.</p>
-        <p class="epi">Epi: the secular trend is modelled correctly, so it doesn't confound.</p>
-        <div class="more">
-          <p><b>What goes wrong:</b> the trend was already flattening, but the design draws a straight line forward. The gap between the two gets credited to the policy.</p>
-          <p><b>Real example:</b> youth hospitalizations were already levelling off before legalization.</p>
-          <p><b>How to check:</b> use many pre-policy points, plot them, and choose the trend shape before looking at the results.</p>
-        </div>
-      </div>
-      <div class="card" id="its-a2">
-        <div class="top"><div><span class="state">Holds</span><h3>2. Nothing else changed at the same time</h3></div><label class="sw"><input type="checkbox" id="its-b2"><i></i>Break it</label></div>
-        <p class="plain">No other event or change in how the outcome is recorded happens when the policy starts.</p>
-        <p class="epi">Epi: no time-varying confounding or co-intervention; no measurement change.</p>
-        <div class="more">
-          <p><b>What goes wrong:</b> a second change hits at the same moment. ITS can't tell the two apart, so the policy gets the credit (or blame).</p>
-          <p><b>Real example:</b> a new hospital coding system introduced the same year as legalization.</p>
-          <p><b>How to check:</b> know the history of the setting. Add a comparison group that lived through the other change but not the policy.</p>
-          <div class="fix"><label class="sw"><input type="checkbox" id="its-fix"><i></i>Fix it: add a comparison group</label></div>
-        </div>
-      </div>
-      <div class="card" id="its-a3">
-        <div class="top"><div><span class="state">Holds</span><h3>3. The model matches the shape of the effect</h3></div></div>
-        <p class="plain">The standard model assumes the effect starts right away, as a jump, a change in slope, or both, and lasts.</p>
-        <p class="epi">Epi: the impact model is correctly specified, and chosen before looking at the data.</p>
-        <div class="more" id="its-a3-more"></div>
-      </div>
-      <div class="also"><b>Also needed, not simulated:</b> the policy wasn't introduced because the outcome was unusually high or low (watch for regression to the mean).</div>
-      <details class="tune"><summary>Fine-tune the numbers</summary>
-        <div class="row"><label for="its-lev">Size of the jump <output id="its-lev-o"></output></label><input type="range" id="its-lev" min="-30" max="30" step="1"></div>
-        <div class="row"><label for="its-slp">Size of the slope change, per period <output id="its-slp-o"></output></label><input type="range" id="its-slp" min="-8" max="4" step="0.2"></div>
-        <div class="row"><label for="its-ev">Size of the other change <output id="its-ev-o"></output></label><input type="range" id="its-ev" min="-40" max="40" step="1"></div>
-        <div class="row"><label for="its-cv">How much the trend bends <output id="its-cv-o"></output></label><input type="range" id="its-cv" min="0" max="10" step="1"></div>
-        <div class="row"><label for="its-sd">Random noise <output id="its-sd-o"></output></label><input type="range" id="its-sd" min="0" max="20" step="1"></div>
-        <button type="button" id="its-new">New random noise</button> <button type="button" id="its-reset">Reset</button>
-      </details>
+    <div class="side">
+      <div class="score" id="its-score"></div>
+      <div class="box"><h2>1 · Impact model: how did the exposure act?</h2><div class="shapes" id="its-shapes"></div></div>
+      <div class="box"><h2>2 · Switch on a source of bias</h2><div class="pills" id="its-pills"></div></div>
+      <button class="reset" type="button" id="its-reset">Reset</button>
     </div>
   </div>
 </section>
 
 <section class="view" id="v-did" hidden>
-  <p class="idea"><b>The idea: use the comparison group's change over time as the treated group's change without the policy.</b><span>Example: did legalizing edibles raise teen cannabis use, with Quebec (which banned them) as the comparison?</span></p>
+  <p class="q">Did legal edibles raise teen cannabis use?</p>
+  <p class="story">Each dot is one survey wave: the share of grade 7–11 students who used cannabis in the past year. In October 2019 nine provinces legalized edibles (blue); Quebec banned them (maroon). DiD uses the unexposed group's change as the exposed group's counterfactual (dashed), assuming exchangeability of changes (parallel trends), and calls the gap the effect in the exposed (ATT).</p>
   <div class="wrap">
     <div>
-      <div class="fig"><svg id="did-svg" role="img" aria-label="Difference-in-differences chart"></svg></div>
-      <div class="key"><span><i style="border-color:var(--blue)"></i>Treated group</span><span><i style="border-color:var(--maroon)"></i>Comparison group</span><span><i style="border-color:var(--blue);border-top-style:dashed"></i>The design's guess without the policy</span><span><i style="border-color:var(--mute);border-top-style:dotted"></i>The truth without the policy</span><span><s></s>Bias</span></div>
-      <div class="nums">
-        <div class="n"><span>True effect</span><b id="did-true">0</b></div>
-        <div class="n"><span>DiD estimate</span><b id="did-est">0</b></div>
-        <div class="n bias"><span>Bias (estimate − truth)</span><b id="did-bias">0</b></div>
-      </div>
-      <div class="verdict" id="did-verdict"></div>
+      <div class="fig" id="did-fig"><svg id="did-svg" role="img" aria-label="Difference-in-differences chart"></svg></div>
+      <p class="note" id="did-note"></p>
     </div>
-    <div>
-      <h2 class="asm-h">What DiD assumes</h2>
-      <p class="asm-p">All three hold to start. Flip a switch to break one.</p>
-      <div class="card" id="did-a1">
-        <div class="top"><div><span class="state">Holds</span><h3>1. Parallel trends</h3></div><label class="sw"><input type="checkbox" id="did-b1"><i></i>Break it</label></div>
-        <p class="plain">Without the policy, both groups would have changed by the same amount. They can start at different levels.</p>
-        <p class="epi">Epi: exchangeability of changes over time, not of levels.</p>
-        <div class="more">
-          <p><b>What goes wrong:</b> the treated group was already rising faster. DiD reads that head start as the policy's effect.</p>
-          <p><b>Real example:</b> teen use was already climbing faster outside Quebec before edibles were legal.</p>
-          <p><b>How to check:</b> look at several years before the policy. Lines that diverge before the policy are a warning sign. It can be made plausible, never proven.</p>
-          <div class="fix"><label class="sw"><input type="checkbox" id="did-one"><i></i>Show only one year before the policy</label></div>
-          <p class="epi" id="did-one-note">With a single pre-period the problem is invisible: you can't see a trend from one point.</p>
-        </div>
-      </div>
-      <div class="card" id="did-a2">
-        <div class="top"><div><span class="state">Holds</span><h3>2. No shock to only one group</h3></div><label class="sw"><input type="checkbox" id="did-b2"><i></i>Break it</label></div>
-        <p class="plain">After the policy, nothing else happens to just one of the groups.</p>
-        <p class="epi">Epi: no time-varying confounding that differs between groups.</p>
-        <div class="more">
-          <p><b>What goes wrong:</b> something pushes one group's line up or down. DiD folds that into the effect.</p>
-          <p><b>Real example:</b> Quebec raised its minimum cannabis age to 21 shortly after.</p>
-          <p><b>How to check:</b> know the setting. No pre-policy check can catch this, because it happens after the policy.</p>
-        </div>
-      </div>
-      <div class="card" id="did-a3">
-        <div class="top"><div><span class="state">Holds</span><h3>3. No spillover</h3></div><label class="sw"><input type="checkbox" id="did-b3"><i></i>Break it</label></div>
-        <p class="plain">The policy doesn't reach the comparison group.</p>
-        <p class="epi">Epi: no interference between groups (part of SUTVA); trialists call it contamination.</p>
-        <div class="more">
-          <p><b>What goes wrong:</b> part of the effect leaks into the comparison group, so the gap between groups shrinks. The estimate is biased toward zero.</p>
-          <p><b>Real example:</b> teens in Gatineau crossing to Ottawa to buy edibles.</p>
-          <p><b>How to check:</b> think about contact between groups; drop comparison areas near the border.</p>
-        </div>
-      </div>
-      <div class="also"><b>Also needed, not simulated:</b>
-        <ul><li>The kind of people surveyed doesn't change differently between groups over time (stable composition).</li><li>The policy wasn't adopted because of the outcome itself.</li></ul>
-      </div>
-      <details class="tune"><summary>Fine-tune the numbers</summary>
-        <div class="row"><label for="did-eff">True effect <output id="did-eff-o"></output></label><input type="range" id="did-eff" min="-2" max="5" step="0.1"></div>
-        <div class="row"><label for="did-dl">How much faster the treated group was rising <output id="did-dl-o"></output></label><input type="range" id="did-dl" min="-1" max="1" step="0.1"></div>
-        <div class="row"><label for="did-sh">Size of the shock to the comparison group <output id="did-sh-o"></output></label><input type="range" id="did-sh" min="-3" max="3" step="0.1"></div>
-        <div class="row"><label for="did-sp">Share of the effect that spills over <output id="did-sp-o"></output></label><input type="range" id="did-sp" min="0" max="80" step="5"></div>
-        <button type="button" id="did-reset">Reset</button>
-      </details>
+    <div class="side">
+      <div class="score" id="did-score"></div>
+      <div class="box"><h2>Switch on a source of bias</h2><div class="pills" id="did-pills"></div></div>
+      <button class="reset" type="button" id="did-reset">Reset</button>
     </div>
   </div>
 </section>
@@ -283,19 +161,19 @@ footer{padding:0 max(5vw,16px) 28px;color:var(--mute);font-size:14px;max-width:1
   </div>
 </section>
 </main>
-<footer><a href="lectures.html" style="color:inherit;font-weight:500">← Lecture slides and readings</a> · Japteg Singh · <a href="index.html" style="color:inherit">japteg.com</a><br>Illustrative numbers loosely patterned on Myran et al. (2025) and Mital &amp; Nguyen (2025); not their data. ITS: segmented OLS on the points shown, effect at the last period. DiD: the 2 × 2 from the year before and the year after the policy.</footer>
+<footer><a href="lectures.html" style="font-weight:500">← Lecture slides and readings</a> · Japteg Singh · <a href="index.html">japteg.com</a><br>Simulated data loosely patterned on Myran et al. (2025) and Mital &amp; Nguyen (2025); not their data. ITS: segmented regression on the dots shown; effect measured at the last quarter. DiD: the 2 × 2 from the waves just before and after; waves other than 2018–19 and 2021–22 are hypothetical.</footer>
 <script>
 {
 const $ = id => document.getElementById(id);
-const f1 = (v, d = 1) => { const r = Math.abs(v).toFixed(d); return +r === 0 ? (0).toFixed(d) : (v > 0 ? "+" : "−") + r; };
+const f0 = (v, d = 0) => { const r = Math.abs(v).toFixed(d); return +r === 0 ? (0).toFixed(d) : (v > 0 ? "+" : "−") + r; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => 1 - Math.pow(1 - t, 3);
 
 let seed = 2217;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const gauss = () => { let u = 0; while (!u) u = rnd(); const v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-let zT = [], zC = [];
-const reNoise = () => { zT = Array.from({length: 29}, gauss); zC = Array.from({length: 29}, gauss); };
-reNoise();
+const zT = Array.from({length: 29}, gauss), zC = Array.from({length: 29}, gauss);
 
 function ols(X, y) {
   const p = X[0].length, A = Array.from({length: p}, () => Array(p + 1).fill(0));
@@ -307,209 +185,224 @@ function ols(X, y) {
   }
   return A.map((r, i) => r[p] / r[i]);
 }
-
-/* Each assumption has an on/off switch plus a strength used when it's broken (adjustable under Fine-tune). */
-const ITS0 = {shape: "slope", lev: -30, slp: -5.6, lagfix: false, b1: false, cv: 6, b2: false, ev: -30, fix: false, sd: 8};
-const DID0 = {eff: 2, b1: false, dl: 0.5, one: false, b2: false, sh: -1.5, b3: false, sp: 50};
-const S = {its: {...ITS0}, did: {...DID0}};
-
-function axisSvg(W, H, m, xs, ys, xt, yt, ylab) {
-  let g = "";
-  yt.forEach(v => { const y = ys(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y + 5}" text-anchor="end" fill="var(--mute)">${esc(v)}</text>`; });
-  xt.forEach(([v, s]) => { g += `<text x="${xs(v)}" y="${H - m.b + 22}" text-anchor="middle" fill="var(--mute)">${esc(s)}</text>`; });
-  g += `<text x="${m.l}" y="${m.t - 10}" fill="var(--mute)">${esc(ylab)}</text>`;
-  return g;
-}
 const path = (pts, xs, ys) => pts.map((p, i) => (i ? "L" : "M") + xs(p[0]).toFixed(1) + " " + ys(p[1]).toFixed(1)).join(" ");
 const band = (ts, a, b, xs, ys) => path(ts.map(t => [t, a(t)]), xs, ys) + " " + ts.slice().reverse().map(t => "L" + xs(t).toFixed(1) + " " + ys(b(t)).toFixed(1)).join(" ") + " Z";
 
-const LAG = 6, TEMP = 5;
-const SHAPES = {
-  level: {name: "Level change", d: "An immediate, lasting jump, like a price change that takes effect on day one.", f: (k, L, S) => L, fits: true},
-  slope: {name: "Slope change", d: "No jump; the trend bends from the start date. This was the default.", f: (k, L, S) => S * k, fits: true},
-  both: {name: "Level and slope", d: "An immediate jump, then the trend changes too.", f: (k, L, S) => L + S * k, fits: true},
-  lag: {name: "Delayed (lag)", d: `Nothing happens for ${LAG} periods, then the slope changes, for example while stores open or people learn the rules.`, f: (k, L, S) => S * Math.max(0, k - LAG), fits: false},
-  temp: {name: "Temporary jump", d: `A jump that fades after ${TEMP} periods, like a novelty effect or a short campaign.`, f: (k, L, S) => k < TEMP ? L : 0, fits: false},
-  ramp: {name: "Gradual, then levels off", d: `The trend bends for ${TEMP} periods, then holds at the new level.`, f: (k, L, S) => S * Math.min(k, TEMP), fits: false},
-};
-function spark(key) {
-  const f = SHAPES[key].f, pts = [...Array(29).keys()].map(t => [t, 2.6 * t + (t >= 15 ? f(t - 15, -30, -5.6) : 0)]);
-  const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
-  const d = pts.map((p, i) => (i ? "L" : "M") + (2 + p[0] / 28 * 96).toFixed(1) + " " + (27 - (p[1] - lo) / (hi - lo || 1) * 24).toFixed(1)).join(" ");
-  return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><line x1="53" x2="53" y1="0" y2="30" stroke="var(--gold)" stroke-width="2"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>`;
+/* Smoothly animate numeric state toward its target. */
+function animator(cur, tgt, draw) {
+  let raf = 0, from = null, t0 = 0;
+  return {
+    go(instant) {
+      cancelAnimationFrame(raf);
+      if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { Object.assign(cur, tgt); draw(); return; }
+      from = {...cur}; t0 = performance.now();
+      const step = now => { const k = ease(Math.min(1, (now - t0) / 420)); for (const key in tgt) if (typeof tgt[key] === "number") cur[key] = from[key] + (tgt[key] - from[key]) * k; else cur[key] = tgt[key]; draw(); if (k < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    }
+  };
 }
-function itsModel() {
-  const s = S.its, T0 = 15, T = [...Array(29).keys()];
-  const cv = s.b1 ? s.cv : 0, evSize = s.b2 ? s.ev : 0, cmp = s.b2 && s.fix;
-  /* Fix for a lagged effect: leave the lag periods out of the regression. */
-  const useT = (s.shape === "lag" && s.lagfix) ? T.filter(t => t < T0 || t >= T0 + LAG) : T;
-  const X = useT.map(t => [1, t, t >= T0 ? 1 : 0, Math.max(0, t - T0)]);
-  const eff = b => b[2] + 13 * b[3];
-  const sel = y => useT.map(t => y[t]);
-  const lin = T.map(t => 148 + 2.6 * t), curv = T.map(t => -cv * 0.012 * t * t), ev = T.map(t => t >= T0 ? evSize : 0);
-  const pol = T.map(t => t >= T0 ? SHAPES[s.shape].f(t - T0, s.lev, s.slp) : 0), nT = T.map(t => s.sd * zT[t]), nC = T.map(t => s.sd * 0.55 * zC[t]);
-  const yT = T.map(t => lin[t] + curv[t] + ev[t] + pol[t] + nT[t]);
-  const yC = T.map(t => 88 + 1.3 * t + ev[t] + nC[t]);
-  const bT = ols(X, sel(yT)), bC = ols(X, sel(yC));
-  const part = y => eff(ols(X, sel(y)));
-  const bCurv = part(curv), bEv = part(ev) - (cmp ? part(ev) : 0), bNoise = part(nT) - (cmp ? part(nC) : 0);
-  const bShape = part(pol) - pol[28];
-  const truth = pol[28], est = cmp ? eff(bT) - eff(bC) : eff(bT);
-  return {T, T0, useT, yT, yC, bT, bC, cmp, truth, est, bCurv, bEv, bNoise, bShape, pol, trueCf: T.map(t => lin[t] + curv[t] + ev[t])};
+function dragger(fig, svg, getHandles, onDrag) {
+  let active = null;
+  svg.addEventListener("pointerdown", e => {
+    const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    active = getHandles().find(h => Math.hypot(h.x - x, h.y - y) < 26);
+    if (!active) return;
+    e.preventDefault(); svg.setPointerCapture(e.pointerId); fig.classList.add("dragging");
+  });
+  svg.addEventListener("pointermove", e => { if (!active) return; const r = svg.getBoundingClientRect(); onDrag(active.id, e.clientY - r.top); });
+  const end = () => { active = null; fig.classList.remove("dragging"); };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
 }
 
-function verdict(el, est, truth, causes, noise, unit, d, intro) {
-  const bias = est - truth, tol = d ? 0.05 : 1.5;
-  const sys = causes.filter(c => c.on);
-  el.className = "verdict" + (sys.length ? " off" : "");
-  if (!sys.length) {
-    el.innerHTML = `<h3>✓ The estimate is right${Math.abs(bias) > tol ? ", apart from chance" : ""}</h3><p style="margin:0">Every assumption holds, so the design's guess (dashed) sits on the truth (dotted).${Math.abs(bias) > tol ? ` The small miss of ${esc(f1(bias, d) + unit)} is random noise, not bias: it would shrink with more data.` : ""}</p>`;
-    return;
-  }
-  const dir = bias > 0 ? "too high" : "too low";
-  el.innerHTML = `<h3>✗ The estimate is ${esc(Math.abs(bias).toFixed(d) + unit)} ${dir}</h3><p style="margin:0">${esc(intro || "The design's guess (dashed) has drifted away from the truth (dotted). The shaded gap is the bias.")} Why:</p><ul>${sys.map(c => `<li><b>${esc(c.name)}</b>: ${esc(c.text)}</li>`).join("")}</ul>`;
+/* Publication-style axes: axis lines, ticks, light gridlines, titled axes. */
+const MT = 16, MB = 62, ML = 70;
+function axes(W, H, m, ys, yTicks, yFmt, xTicks, yTitle, xTitle) {
+  let g = "";
+  yTicks.forEach(v => { const y = ys(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><line x1="${m.l - 5}" x2="${m.l}" y1="${y}" y2="${y}" stroke="var(--mute)"/><text x="${m.l - 9}" y="${y + 4}" text-anchor="end" fill="var(--mute)">${yFmt(v)}</text>`; });
+  xTicks.forEach(([x, lab]) => { g += `<line x1="${x}" x2="${x}" y1="${H - m.b}" y2="${H - m.b + 5}" stroke="var(--mute)"/>` + (lab ? `<text x="${x}" y="${H - m.b + 19}" text-anchor="middle" fill="var(--mute)">${lab}</text>` : ""); });
+  g += `<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}" stroke="var(--mute)"/><line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--mute)"/>`;
+  g += `<text transform="translate(16 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" fill="var(--ink)" font-weight="500">${yTitle}</text>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 10}" text-anchor="middle" fill="var(--ink)" font-weight="500">${xTitle}</text>`;
+  return g;
+}
+/* ---------- ITS ---------- */
+const T0 = 15, T = [...Array(29).keys()], LAG = 6, TEMP = 5;
+const SHAPES = {
+  slope:  {name: "Slope change", f: k => -5.6 * k, fits: true, tip: "From legalization on, hospitalizations bend downward and keep falling."},
+  level:  {name: "Level change", f: k => -30, fits: true, tip: "An immediate, lasting drop on the day of legalization, then the same slope as before."},
+  both:   {name: "Level + slope change", f: k => -20 - 4 * k, fits: true, tip: "An immediate drop, and the trend bends too."},
+  lag:    {name: "Lagged effect", f: k => -7 * Math.max(0, k - LAG), fits: false, tip: `Nothing for ${LAG} quarters (stores still opening), then the trend bends.`},
+  temp:   {name: "Temporary level change", f: k => k < TEMP ? -40 : 0, fits: false, tip: `A drop that fades after ${TEMP} quarters, like a novelty effect wearing off.`},
+  ramp:   {name: "Slope change, then plateau", f: k => -6 * Math.min(k, TEMP), fits: false, tip: `The trend bends for ${TEMP} quarters, then settles at a new, lower level.`},
+};
+const shapeOrder = ["slope", "level", "both", "lag", "temp", "ramp"];
+const ITS_PROBS = [
+  {k: "cv", name: "Trend was already bending", epi: "Secular trend misspecified", on: 6, why: "The pre-legalization trend was already flattening; the straight-line projection of the secular trend overshoots (misspecified secular trend)."},
+  {k: "ev", name: "Something else changed too", epi: "Time-varying confounding (co-intervention)", on: -30, why: "A new hospital coding system starts the same quarter, a co-intervention that also causes information bias; ITS attributes it to legalization (time-varying confounding)."},
+  {k: "cmp", name: "Fix: add a comparison group", epi: "Controlled ITS (unexposed comparison series)", fix: true, why: "Youth above the legal age (unexposed to the age restriction) lived through the coding change too, so comparing each series with its own counterfactual cancels it."},
+  {k: "sd", name: "Random noise", epi: "Random error, not bias", on: 8, why: "Random error: estimates miss by chance, less so with more data. Unlike bias, it averages out."},
+];
+const itsT = {cv: 0, ev: 0, sd: 0, cmp: 0, m: 1, w: 1, from: "slope", to: "slope"};
+const itsC = {...itsT};
+const itsAnim = animator(itsC, itsT, drawIts);
+let itsHandles = [];
+
+function itsModel() {
+  const s = itsC, X = T.map(t => [1, t, t >= T0 ? 1 : 0, Math.max(0, t - T0)]), eff = b => b[2] + 13 * b[3];
+  const pol = T.map(t => t < T0 ? 0 : s.m * ((1 - s.w) * SHAPES[s.from].f(t - T0) + s.w * SHAPES[s.to].f(t - T0)));
+  const base = T.map(t => 148 + 2.6 * t - s.cv * 0.012 * t * t + (t >= T0 ? s.ev : 0));
+  const yT = T.map(t => base[t] + pol[t] + s.sd * zT[t]);
+  const yC = T.map(t => 88 + 1.3 * t + (t >= T0 ? s.ev : 0) + s.sd * 0.55 * zC[t]);
+  const bT = ols(X, yT), bC = ols(X, yC), cmp = s.cmp > 0.5;
+  const part = y => eff(ols(X, y));
+  const ev = T.map(t => t >= T0 ? s.ev : 0), curv = T.map(t => -s.cv * 0.012 * t * t);
+  return {pol, base, yT, yC, bT, bC, cmp, truth: pol[28], est: cmp ? eff(bT) - eff(bC) : eff(bT),
+    bCurv: part(curv), bEv: cmp ? 0 : part(ev), bShape: part(pol) - pol[28]};
 }
 
 function drawIts() {
-  const s = S.its, M = itsModel(), svg = $("its-svg"), W = svg.clientWidth, H = svg.clientHeight;
-  if (!W || !H) return;
-  const fit = (b, t) => b[0] + b[1] * t + b[2] * (t >= M.T0) + b[3] * Math.max(0, t - M.T0), cf = (b, t) => b[0] + b[1] * t;
-  /* The design's guess: the treated pre-trend, shifted by the comparison group's deviation when a comparison group is used. */
+  const svg = $("its-svg"), W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const s = itsC, M = itsModel(), sh = SHAPES[itsT.to];
+  const fit = (b, t) => b[0] + b[1] * t + b[2] * (t >= T0) + b[3] * Math.max(0, t - T0), cf = (b, t) => b[0] + b[1] * t;
   const guess = t => cf(M.bT, t) + (M.cmp ? fit(M.bC, t) - cf(M.bC, t) : 0);
-  const m = {l: 52, r: 18, t: 34, b: 34};
-  const all = M.yT.concat(M.cmp ? M.yC : [], M.T.map(guess), M.trueCf);
-  const lo = Math.floor(Math.min(...all) / 20) * 20, hi = Math.ceil(Math.max(...all) / 20) * 20;
+  const truth0 = t => M.base[t], truth1 = t => M.base[t] + M.pol[t];
+  const m = {l: ML, r: W < 560 ? 14 : 168, t: MT, b: MB};
+  const lo = 60, hi = 260;
   const xs = t => m.l + (t + 0.5) / 29 * (W - m.l - m.r), ys = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
-  const yt = [], step = (hi - lo) > 160 ? 40 : 20; for (let v = lo; v <= hi; v += step) yt.push(v);
-  const xt = (W < 520 ? [0, 14, 28] : [0, 4, 8, 12, 16, 20, 24, 28]).map(t => [t, String(t)]);
-  const xp = xs(M.T0 - 0.5);
-  const pre = M.T.filter(t => t < M.T0), post = M.T.filter(t => t >= M.T0), tail = [M.T0 - 1, ...post];
-  let g = `<rect x="${xp}" y="${m.t}" width="${W - m.r - xp}" height="${H - m.t - m.b}" fill="var(--panel)"/>`;
-  g += axisSvg(W, H, m, xs, ys, xt, yt, "Outcome");
-  const mis = !SHAPES[s.shape].fits && !(s.shape === "lag" && s.lagfix);
-  const truePath = t => M.trueCf[t] + M.pol[t];
-  g += `<path d="${band(post, guess, t => M.trueCf[t], xs, ys)}" fill="var(--maroon)" opacity=".22"/>`;
-  if (mis) g += `<path d="${band(post, t => fit(M.bT, t), truePath, xs, ys)}" fill="var(--maroon)" opacity=".22"/><path d="${path(tail.map(t => [t, truePath(t)]), xs, ys)}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".55"/>`;
-  g += `<line x1="${xp}" x2="${xp}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gold)" stroke-width="3"/>`;
-  g += `<path d="${path(tail.map(t => [t, M.trueCf[t]]), xs, ys)}" fill="none" stroke="var(--mute)" stroke-width="2.6" stroke-dasharray="2 5" stroke-linecap="round"/>`;
-  if (M.cmp) {
-    M.yC.forEach((v, t) => g += `<circle cx="${xs(t)}" cy="${ys(v)}" r="4" fill="var(--maroon)" opacity=".7"/>`);
-    g += `<path d="${path(pre.map(t => [t, fit(M.bC, t)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="2.6"/><path d="${path(post.map(t => [t, fit(M.bC, t)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="2.6"/>`;
+  const pre = T.filter(t => t < T0), post = T.filter(t => t >= T0), tail = [T0 - 1, ...post], xp = xs(T0 - 0.5);
+  let g = `<rect x="${xp}" y="${m.t}" width="${W - m.r - xp}" height="${H - m.t - m.b}" fill="var(--panel)" opacity=".6"/>`;
+  const yrs = [0, 4, 8, 12, 16, 20, 24, 28].map((t, i) => [xs(t - 0.5), W >= 560 || i % 2 === 0 ? String(2015 + i) : ""]);
+  g += axes(W, H, m, ys, [80, 120, 160, 200, 240], v => v, yrs, "Hospitalizations per 100,000", "Calendar quarter (ticks at Q1 of each year)");
+  if (itsT.to === "lag") g += `<rect x="${xp}" y="${m.t}" width="${xs(T0 + LAG - 0.5) - xp}" height="${H - m.t - m.b}" fill="var(--gold)" opacity=".12"/><text x="${(xp + xs(T0 + LAG - 0.5)) / 2}" y="${H - m.b - 8}" text-anchor="middle" fill="var(--mute)">lag</text>`;
+  if (itsT.to === "temp" || itsT.to === "ramp") g += `<line x1="${xs(T0 + TEMP - 0.5)}" x2="${xs(T0 + TEMP - 0.5)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--mute)" stroke-dasharray="3 4"/><text x="${xs(T0 + TEMP - 0.5) + 4}" y="${H - m.b - 8}" fill="var(--mute)">${itsT.to === "temp" ? "effect gone" : "stops changing"}</text>`;
+  g += `<path d="${band(post, guess, truth0, xs, ys)}" fill="var(--maroon)" opacity=".2"/>`;
+  const mis = !sh.fits;
+  if (mis) g += `<path d="${band(post, t => fit(M.bT, t), truth1, xs, ys)}" fill="var(--maroon)" opacity=".2"/>`;
+  g += `<line x1="${xp}" x2="${xp}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gold)" stroke-width="3"/><text x="${xp + 6}" y="${m.t + 16}" fill="var(--ink)">Legalization</text>`;
+  g += `<path d="${path(tail.map(t => [t, truth0(t)]), xs, ys)}" fill="none" stroke="var(--mute)" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  if (M.cmp) { M.yC.forEach((v, t) => g += `<circle cx="${xs(t)}" cy="${ys(v)}" r="3.5" fill="var(--maroon)" opacity=".6"/>`); g += `<path d="${path(pre.map(t => [t, fit(M.bC, t)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="2.4"/><path d="${path(post.map(t => [t, fit(M.bC, t)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="2.4"/>`; }
+  if (mis) g += `<path d="${path(tail.map(t => [t, truth1(t)]), xs, ys)}" fill="none" stroke="var(--ink)" stroke-width="1.5" opacity=".5"/>`;
+  M.yT.forEach((v, t) => g += `<circle cx="${xs(t)}" cy="${ys(v)}" r="4" fill="var(--blue)" opacity=".8"/>`);
+  g += `<path d="${path(pre.map(t => [t, fit(M.bT, t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path(post.map(t => [t, fit(M.bT, t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path(tail.map(t => [t, guess(t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="8 6"/>`;
+  /* handle: the true path at its point of biggest effect */
+  const th = post.reduce((a, t) => Math.abs(M.pol[t]) > Math.abs(M.pol[a]) ? t : a, post[post.length - 1]);
+  const hx = xs(th), hy = ys(truth1(th));
+  g += `<g class="handle"><circle cx="${hx}" cy="${hy}" r="13" fill="var(--blue)" opacity=".18"/><circle cx="${hx}" cy="${hy}" r="7" fill="var(--bg)" stroke="var(--blue)" stroke-width="3"/></g>`;
+  if (!itsDragged) g += `<text x="${hx - 14}" y="${hy + 26}" text-anchor="end" fill="var(--blue)" font-weight="500">drag ↕ to change the effect</text>`;
+  itsHandles = [{id: "eff", x: hx, y: hy, t: th}];
+  if (W >= 560) {
+    const lab = (y, text, col) => `<text x="${W - m.r + 8}" y="${y + 4}" fill="${col}" font-weight="500">${text}</text>`;
+    const ys1 = [[ys(fit(M.bT, 28)), "Observed (exposed)", "var(--blue)"], [ys(guess(28)), "Assumed counterfactual", "var(--blue)"], [ys(truth0(28)), "True counterfactual", "var(--mute)"]];
+    if (M.cmp) ys1.push([ys(fit(M.bC, 28)), "Comparison series", "var(--maroon)"]);
+    ys1.sort((a, b) => a[0] - b[0]); for (let i = 1; i < ys1.length; i++) if (ys1[i][0] - ys1[i - 1][0] < 16) ys1[i][0] = ys1[i - 1][0] + 16;
+    ys1.forEach(([y, t, c]) => g += lab(y, t, c));
   }
-  M.yT.forEach((v, t) => g += M.useT.includes(t) ? `<circle cx="${xs(t)}" cy="${ys(v)}" r="4.5" fill="var(--blue)" opacity=".8"/>` : `<circle cx="${xs(t)}" cy="${ys(v)}" r="4.5" fill="none" stroke="var(--blue)" stroke-width="1.6"/>`);
-  g += `<path d="${path(pre.map(t => [t, fit(M.bT, t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path(post.map(t => [t, fit(M.bT, t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path(tail.map(t => [t, guess(t)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-dasharray="8 6"/>`;
-  const gapY = (ys(guess(28)) + ys(M.trueCf[28])) / 2;
-  if (mis && Math.abs(ys(fit(M.bT, 28)) - ys(truePath(28))) > 14) g += `<text x="${xs(28) - 6}" y="${(ys(fit(M.bT, 28)) + ys(truePath(28))) / 2 + 5}" text-anchor="end" fill="var(--maroon)" font-weight="700">bias</text>`;
-  if (Math.abs(ys(guess(28)) - ys(M.trueCf[28])) > 18) g += `<text x="${xs(28) - 6}" y="${gapY + 5}" text-anchor="end" fill="var(--maroon)" font-weight="700">bias</text>`;
-  g += `<text x="${xp + 6}" y="${m.t + 18}" fill="var(--ink)">Policy starts</text>`;
   svg.innerHTML = g;
 
-  $("its-true").textContent = f1(M.truth, 0);
-  $("its-est").textContent = f1(M.est, 0);
-  $("its-est-l").textContent = M.cmp ? "Controlled ITS estimate" : "ITS estimate";
-  $("its-bias").textContent = f1(M.est - M.truth, 0);
-  $("its-key-c").hidden = !M.cmp;
-  $("its-key-p").hidden = !mis;
-  $("its-a1").className = "card" + (s.b1 ? " broken" : "");
-  $("its-a2").className = "card" + (s.b2 ? (s.fix ? " fixed" : " broken") : "");
-  $("its-a1").querySelector(".state").textContent = s.b1 ? "Broken" : "Holds";
-  $("its-a2").querySelector(".state").textContent = s.b2 ? (s.fix ? "Broken, but fixed" : "Broken") : "Holds";
-  const sh = SHAPES[s.shape], a3 = $("its-a3"), mismatch = !sh.fits && !(s.shape === "lag" && s.lagfix);
-  a3.className = "card" + (sh.fits ? "" : mismatch ? " broken" : " fixed");
-  a3.querySelector(".state").textContent = sh.fits ? "Holds" : mismatch ? "Broken" : "Broken, but fixed";
-  const more = {
-    lag: `<p><b>What goes wrong:</b> the model assumes the effect starts on the policy date. The flat lag period drags the fitted slope toward zero, so the effect is underestimated.</p><p><b>Real example:</b> legal cannabis stores took months to open across Ontario.</p><p><b>How to handle it:</b> decide on the lag before looking, and leave those periods out of the model.</p><div class="fix"><label class="sw"><input type="checkbox" id="its-lagfix"${s.lagfix ? " checked" : ""}><i></i>Fix it: leave out the ${LAG} lag periods</label></div>`,
-    temp: `<p><b>What goes wrong:</b> the effect has faded by the end, but a straight-line model can't fade. It smears the early jump across the whole period and reports an effect that isn't there.</p><p><b>Real example:</b> a spike in emergency visits right after legalization that settles down.</p><p><b>How to handle it:</b> plot the data, choose a temporary-effect model in advance, and report the effect at several time points.</p>`,
-    ramp: `<p><b>What goes wrong:</b> the effect builds and then stops growing, but the model's slope keeps going, so it overshoots by the end.</p><p><b>Real example:</b> uptake of legal products that rises for a year, then plateaus.</p><p><b>How to handle it:</b> plot the data and pre-specify a model that allows the effect to level off.</p>`,
-  }[s.shape] || "";
-  $("its-a3-more").innerHTML = more;
-  const lf = $("its-lagfix"); if (lf) lf.addEventListener("change", e => { S.its.lagfix = e.target.checked; drawIts(); });
-  $("its-shape-d").textContent = sh.d;
-  document.querySelectorAll("#its-shapes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === s.shape));
-  const causes = [
-    {on: mismatch, name: "The model doesn't match the shape of the effect", text: `a straight-line model fitted to a "${sh.name.toLowerCase()}" effect is off by ${f1(M.bShape, 0)}.`},
-    {on: s.b1, name: "The trend was already bending", text: `the straight-line guess misses the real path, adding ${f1(M.bCurv, 0)}.${M.cmp ? " A comparison group can't fix this: the bend is the treated group's alone." : ""}`},
-    {on: s.b2 && !s.fix, name: "Something else changed at the same time", text: `ITS credits that change to the policy, adding ${f1(M.bEv, 0)}. Try "Fix it: add a comparison group".`},
-  ];
-  const onlyShape = mismatch && !s.b1 && !(s.b2 && !s.fix);
-  verdict($("its-verdict"), M.est, M.truth, causes, M.bNoise, "", 0, onlyShape ? "The fitted line (solid blue) doesn't follow the real effect (thin grey line), so it misses at the end. The shaded gap is the bias." : (mismatch ? "The fitted line and the design's guess have drifted from the truth. The shaded gaps are the bias." : ""));
-  if (s.b2 && s.fix && !s.b1) $("its-verdict").insertAdjacentHTML("beforeend", `<p style="margin:8px 0 0">The comparison group lived through the same other change but not the policy, so comparing the two groups cancels it out.</p>`);
+  /* score */
+  const bias = M.est - M.truth, probs = [];
+  if (mis) probs.push(`Impact model misspecified: the standard segmented model can't capture a ${sh.name.toLowerCase()} (${f0(M.bShape)}).`);
+  if (itsT.cv) probs.push(`Secular trend misspecified (${f0(M.bCurv)}).`);
+  if (itsT.ev && !itsT.cmp) probs.push(`Time-varying confounding by a co-intervention (${f0(M.bEv)}).`);
+  const off = probs.length > 0;
+  $("its-score").className = "score" + (off ? " off" : "");
+  $("its-score").innerHTML = `<div class="row3"><div><div class="lab">Bias (systematic error)</div><div class="big">${esc(f0(bias))}</div></div><div class="sm">True effect in the exposed <b>${esc(f0(M.truth))}</b><br>${M.cmp ? "Controlled ITS" : "ITS"} estimate <b>${esc(f0(M.est))}</b></div></div>` +
+    (off ? `<ul>${probs.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : `<ul><li>${Math.abs(bias) >= 2 ? "No bias: the small miss is random error." : "No bias: the counterfactual is valid, so the estimate matches the truth."}</li></ul>`);
+  const active = ITS_PROBS.filter(p => itsT[p.k]).map(p => p.why);
+  $("its-note").innerHTML = `<b>${esc(sh.name)}:</b> ${esc(sh.tip)}` + (active.length ? " " + active.map(esc).join(" ") : "");
+  document.querySelectorAll("#its-shapes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === itsT.to));
+  document.querySelectorAll("#its-pills .pill").forEach(b => { b.setAttribute("aria-pressed", !!itsT[b.dataset.k]); b.hidden = b.dataset.k === "cmp" && !itsT.ev; });
 }
+let itsDragged = false;
 
+function spark(key) {
+  const f = SHAPES[key].f, pts = T.map(t => [t, 2.6 * t + (t >= T0 ? f(t - T0) : 0)]), ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  const d = pts.map((p, i) => (i ? "L" : "M") + (2 + p[0] / 28 * 96).toFixed(1) + " " + (26 - (p[1] - lo) / (hi - lo) * 22).toFixed(1)).join(" ");
+  return `<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><line x1="53" x2="53" y1="0" y2="28" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>`;
+}
+shapeOrder.forEach(k => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.innerHTML = spark(k) + esc(SHAPES[k].name); b.addEventListener("click", () => { itsC.from = itsT.to; itsC.w = 0; itsT.from = itsC.from; itsT.to = k; itsT.w = 1; itsAnim.go(); }); $("its-shapes").appendChild(b); });
+ITS_PROBS.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pill" + (p.fix ? " fix" : ""); b.dataset.k = p.k; b.innerHTML = `<span>${esc(p.name)}<small>${esc(p.epi)}</small></span>`; b.addEventListener("click", () => { itsT[p.k] = itsT[p.k] ? 0 : (p.fix ? 1 : p.on); if (p.k === "ev" && !itsT.ev) itsT.cmp = 0; itsAnim.go(p.k === "cmp"); }); $("its-pills").appendChild(b); });
+$("its-reset").addEventListener("click", () => { Object.assign(itsT, {cv: 0, ev: 0, sd: 0, cmp: 0, m: 1, w: 1, from: "slope", to: "slope"}); itsC.from = itsT.from; itsAnim.go(); });
+dragger($("its-fig"), $("its-svg"), () => itsHandles, (id, y) => {
+  const svg = $("its-svg"), H = svg.clientHeight, m = {t: MT, b: MB}, lo = 60, hi = 260, h = itsHandles[0];
+  const v = hi - (y - m.t) / (H - m.t - m.b) * (hi - lo), base = SHAPES[itsT.to].f(h.t - T0);
+  const M = itsModel(); itsT.m = itsC.m = clamp((v - M.base[h.t]) / base, -1.2, 2.2);
+  itsDragged = true; drawIts();
+});
+
+/* ---------- DiD ---------- */
+const DID_PROBS = [
+  {k: "dl", name: "Trends not parallel", epi: "No exchangeability of changes", on: 0.6, why: "Teen use outside Quebec was already rising faster before edibles. DiD counts that head start as the effect: exchangeability of changes fails. Tip: drag the earliest blue dot."},
+  {k: "one", name: "Only one wave before", epi: "Pre-trends can't be assessed", flag: true, why: "With a single pre-exposure wave there is no negative control period, so you can't check pre-trends."},
+  {k: "sh", name: "Shock to Quebec only", epi: "Group-specific time-varying confounding", on: -1.5, why: "Quebec raised its legal age to 21 in 2020, pushing its line down: time-varying confounding that affects only one group. DiD adds it to the effect."},
+  {k: "sp", name: "Spillover into Quebec", epi: "Interference / contamination (SUTVA)", on: 50, why: "Gatineau teens buy edibles in Ottawa, so the unexposed group is partly exposed (interference, or contamination). The estimate is biased toward the null."},
+];
+const didT = {eff: 2, dl: 0, one: 0, sh: 0, sp: 0};
+const didC = {...didT};
+const didAnim = animator(didC, didT, drawDid);
+let didHandles = [], didDragged = false;
+const TR2 = 13.3;
 function didModel() {
-  const s = S.did, post = x => x >= 3, X = [0, 1, 2, 3, 4];
-  const dl = s.b1 ? s.dl : 0, sh = s.b2 ? s.sh : 0, sp = s.b3 ? s.sp : 0;
-  const spill = sp / 100 * s.eff;
-  const C = x => 17 + 0.4 * x + (post(x) ? sh + spill : 0);
-  const Tcf = x => 12.5 + (0.4 + dl) * x;
+  const s = didC, post = x => x >= 3;
+  const spill = s.sp / 100 * s.eff;
+  const C = x => 17 + 0.4 * x + (post(x) ? s.sh + spill : 0);
+  const Tcf = x => TR2 + (0.4 + s.dl) * (x - 2);
   const Tr = x => Tcf(x) + (post(x) ? s.eff : 0);
-  const A = Tr(2), B = Tr(3), Cc = C(2), D = C(3);
-  return {X, C, Tcf, Tr, A, B, Cc, D, dl, sh, spill, est: (B - A) - (D - Cc), truth: s.eff};
+  const est = (Tr(3) - Tr(2)) - (C(3) - C(2));
+  return {C, Tcf, Tr, spill, est, truth: s.eff};
 }
-
 function drawDid() {
-  const s = S.did, M = didModel(), svg = $("did-svg"), W = svg.clientWidth, H = svg.clientHeight;
-  if (!W || !H) return;
-  const m = {l: 52, r: W < 520 ? 24 : 120, t: 34, b: 34};
-  const shown = s.one ? M.X.filter(x => x >= 2) : M.X;
-  const guess = x => M.A + (M.C(x) - M.Cc);
-  const all = shown.flatMap(x => [M.C(x), M.Tr(x), M.Tcf(x), guess(x)]);
-  const lo = Math.floor(Math.min(...all) - 1), hi = Math.ceil(Math.max(...all) + 1), x0 = s.one ? 2 : 0;
-  const xs = x => m.l + 30 + (x - x0) / (4 - x0) * (W - m.l - m.r - 60), ys = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
-  const yt = [], st = hi - lo > 12 ? 4 : 2; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) yt.push(v);
-  const lab = ["3 yrs before", "2 yrs before", "1 yr before", "1 yr after", "2 yrs after"];
-  let g = axisSvg(W, H, m, xs, ys, shown.map(x => [x, W < 560 ? ["t−3", "t−2", "t−1", "t+1", "t+2"][x] : lab[x]]), yt, "Outcome (%)");
+  const svg = $("did-svg"), W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const s = didC, M = didModel(), one = didT.one;
+  const m = {l: ML, r: W < 560 ? 14 : 168, t: MT, b: MB}, lo = 8, hi = 22;
+  const X = one ? [2, 3, 4] : [0, 1, 2, 3, 4], x0 = one ? 2 : 0;
+  const xs = x => m.l + 24 + (x - x0) / (4 - x0) * (W - m.l - m.r - 48), ys = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const guess = x => M.Tr(2) + (M.C(x) - M.C(2));
+  let g = "";
+  const labs = W < 560 ? ["’16", "’17", "’18–19", "’21–22", "’23"] : ["2016–17", "2017–18", "2018–19", "2021–22", "2023–24"];
+  g += axes(W, H, m, ys, [10, 14, 18, 22], v => v + "%", X.map(x => [xs(x), labs[x]]), "Past-year cannabis use (%)", "Survey wave (CSTADS)");
   const xp = (xs(2) + xs(3)) / 2;
-  g += `<path d="${band([2, 3, 4], guess, M.Tcf, xs, ys)}" fill="var(--maroon)" opacity=".22"/>`;
-  g += `<line x1="${xp}" x2="${xp}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gold)" stroke-width="3"/>`;
-  g += `<path d="${path([2, 3, 4].map(x => [x, M.Tcf(x)]), xs, ys)}" fill="none" stroke="var(--mute)" stroke-width="2.6" stroke-dasharray="2 5" stroke-linecap="round"/>`;
-  g += `<path d="${path([2, 3, 4].map(x => [x, guess(x)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-dasharray="8 6"/>`;
-  g += `<path d="${path(shown.map(x => [x, M.C(x)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="3"/><path d="${path(shown.map(x => [x, M.Tr(x)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
-  shown.forEach(x => { g += `<circle cx="${xs(x)}" cy="${ys(M.C(x))}" r="6" fill="var(--maroon)"/><circle cx="${xs(x)}" cy="${ys(M.Tr(x))}" r="6" fill="var(--blue)"/>`; });
-  const xb = xs(3) + 14, yE = ys(guess(3)), yB = ys(M.B), yT = ys(M.Tcf(3));
-  if (Math.abs(yB - yE) > 8) g += `<line x1="${xb}" x2="${xb}" y1="${yE}" y2="${yB}" stroke="var(--ink)" stroke-width="2"/><text x="${xb + 8}" y="${(yE + yB) / 2 + 5}" fill="var(--ink)">estimate</text>`;
-  if (Math.abs(yT - yE) > 14) g += `<text x="${xb - 10}" y="${(yT + yE) / 2 + 5}" text-anchor="end" fill="var(--maroon)" font-weight="700">bias</text>`;
-  if (W >= 520) g += `<text x="${xs(4) + 12}" y="${ys(M.C(4)) + 5}" fill="var(--maroon)">Comparison</text><text x="${xs(4) + 12}" y="${ys(M.Tr(4)) + 5}" fill="var(--blue)">Treated</text>`;
-  g += `<text x="${xp + 6}" y="${m.t + 18}" fill="var(--ink)">Policy starts</text>`;
+  g += `<path d="${band([2, 3, 4], guess, M.Tcf, xs, ys)}" fill="var(--maroon)" opacity=".2"/>`;
+  g += `<line x1="${xp}" x2="${xp}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gold)" stroke-width="3"/><text x="${xp + 6}" y="${m.t + 16}" fill="var(--ink)">Edibles legal</text>`;
+  g += `<path d="${path([2, 3, 4].map(x => [x, M.Tcf(x)]), xs, ys)}" fill="none" stroke="var(--mute)" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  g += `<path d="${path([2, 3, 4].map(x => [x, guess(x)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="8 6"/>`;
+  g += `<path d="${path(X.map(x => [x, M.C(x)]), xs, ys)}" fill="none" stroke="var(--maroon)" stroke-width="3"/><path d="${path(X.map(x => [x, M.Tr(x)]), xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+  X.forEach(x => g += `<circle cx="${xs(x)}" cy="${ys(M.C(x))}" r="6" fill="var(--maroon)"/>`);
+  X.forEach(x => { if (x !== x0 && x !== 3) g += `<circle cx="${xs(x)}" cy="${ys(M.Tr(x))}" r="6" fill="var(--blue)"/>`; });
+  const hs = [{id: "eff", x: xs(3), y: ys(M.Tr(3))}];
+  if (!one) hs.push({id: "pre", x: xs(0), y: ys(M.Tr(0))}); else g += `<circle cx="${xs(2)}" cy="${ys(M.Tr(2))}" r="6" fill="var(--blue)"/>`;
+  hs.forEach(h => g += `<g class="handle"><circle cx="${h.x}" cy="${h.y}" r="13" fill="var(--blue)" opacity=".18"/><circle cx="${h.x}" cy="${h.y}" r="7" fill="var(--bg)" stroke="var(--blue)" stroke-width="3"/></g>`);
+  if (!didDragged) { g += `<text x="${xs(3) - 16}" y="${ys(M.Tr(3)) - 14}" text-anchor="end" fill="var(--blue)" font-weight="500">drag ↕ to change the effect</text>`; if (!one) g += `<text x="${xs(0) + 16}" y="${ys(M.Tr(0)) + 22}" fill="var(--blue)" font-weight="500">drag ↕ to tilt the trend</text>`; }
+  didHandles = hs;
+  if (W >= 560) {
+    const items = [[ys(M.Tr(4)), "Exposed: 9 provinces", "var(--blue)"], [ys(M.C(4)), "Unexposed: Quebec", "var(--maroon)"], [ys(guess(4)), "Assumed counterfactual", "var(--blue)"], [ys(M.Tcf(4)), "True counterfactual", "var(--mute)"]];
+    items.sort((a, b) => a[0] - b[0]); for (let i = 1; i < items.length; i++) if (items[i][0] - items[i - 1][0] < 16) items[i][0] = items[i - 1][0] + 16;
+    items.forEach(([y, t, c]) => g += `<text x="${W - m.r + 8}" y="${y + 4}" fill="${c}" font-weight="500">${t}</text>`);
+  }
   svg.innerHTML = g;
 
-  const bias = M.est - M.truth;
-  $("did-true").textContent = f1(M.truth) + " pp";
-  $("did-est").textContent = f1(M.est) + " pp";
-  $("did-bias").textContent = f1(bias) + " pp";
-  [["a1", s.b1], ["a2", s.b2], ["a3", s.b3]].forEach(([k, on]) => { $("did-" + k).className = "card" + (on ? " broken" : ""); $("did-" + k).querySelector(".state").textContent = on ? "Broken" : "Holds"; });
-  $("did-one-note").hidden = !s.one;
-  const causes = [
-    {on: s.b1, name: "Trends weren't parallel", text: `the treated group was already rising faster, adding ${f1(M.dl)} pp.${s.one ? " With only one year before the policy, you'd have no way to see this." : " You can spot it before the policy: the lines aren't parallel."}`},
-    {on: s.b2, name: "A shock hit only the comparison group", text: `it moved the comparison line after the policy, adding ${f1(-M.sh)} pp. No pre-policy check can catch this.`},
-    {on: s.b3, name: "The policy spilled over", text: `part of the effect leaked into the comparison group, shrinking the estimate by ${Math.abs(M.spill).toFixed(1)} pp toward zero.`},
-  ];
-  verdict($("did-verdict"), M.est, M.truth, causes, 0, " pp", 1);
+  const bias = M.est - M.truth, probs = [];
+  if (Math.abs(didT.dl) > 0.05) probs.push(`No exchangeability of changes (${f0(s.dl, 1)} pp)${one ? ", undetectable with one pre-exposure wave" : ""}.`);
+  if (didT.sh) probs.push(`Group-specific time-varying confounding (${f0(-s.sh, 1)} pp).`);
+  if (didT.sp) probs.push(`Interference biases toward the null (${f0(-M.spill, 1)} pp).`);
+  const off = probs.length > 0;
+  $("did-score").className = "score" + (off ? " off" : "");
+  $("did-score").innerHTML = `<div class="row3"><div><div class="lab">Bias (systematic error)</div><div class="big">${esc(f0(bias, 1))}</div></div><div class="sm">True effect in the exposed (ATT) <b>${esc(f0(M.truth, 1))} pp</b><br>DiD estimate <b>${esc(f0(M.est, 1))} pp</b></div></div>` + (off ? `<ul>${probs.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : `<ul><li>Exchangeability of changes holds, so DiD recovers the true effect.</li></ul>`);
+  const active = DID_PROBS.filter(p => p.k === "dl" ? Math.abs(didT.dl) > 0.05 : didT[p.k]).map(p => p.why);
+  $("did-note").innerHTML = active.length ? active.map(esc).join(" ") : `<b>Read the chart:</b> the dashed line applies the unexposed group's change to the exposed group: the counterfactual DiD assumes. When the assumptions hold, it lands on the true counterfactual (dotted) and the bias (shaded) disappears.`;
+  document.querySelectorAll("#did-pills .pill").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === "dl" ? Math.abs(didT.dl) > 0.05 : !!didT[b.dataset.k]));
 }
+DID_PROBS.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pill"; b.dataset.k = p.k; b.innerHTML = `<span>${esc(p.name)}<small>${esc(p.epi)}</small></span>`; b.addEventListener("click", () => {
+  if (p.k === "dl") didT.dl = Math.abs(didT.dl) > 0.05 ? 0 : p.on; else didT[p.k] = didT[p.k] ? 0 : (p.flag ? 1 : p.on);
+  didAnim.go(p.k === "one"); }); $("did-pills").appendChild(b); });
+$("did-reset").addEventListener("click", () => { Object.assign(didT, {eff: 2, dl: 0, one: 0, sh: 0, sp: 0}); didAnim.go(); });
+dragger($("did-fig"), $("did-svg"), () => didHandles, (id, y) => {
+  const H = $("did-svg").clientHeight, m = {t: MT, b: MB}, v = 22 - (y - m.t) / (H - m.t - m.b) * 14;
+  if (id === "eff") didT.eff = didC.eff = clamp(v - didModel().Tcf(3), -2, 6);
+  else didT.dl = didC.dl = clamp((TR2 - v) / 2 - 0.4, -1, 1.2);
+  didDragged = true; drawDid();
+});
 
-const fmt = {lev: v => f1(v, 0), slp: v => f1(v, 1), ev: v => f1(v, 0), cv: v => v ? v + " / 10" : "none", sd: v => String(v), eff: v => f1(v) + " pp", dl: v => f1(v) + " pp/yr", sh: v => f1(v) + " pp", sp: v => v + "%"};
-const ranges = {its: ["lev", "slp", "ev", "cv", "sd"], did: ["eff", "dl", "sh", "sp"]};
-const toggles = {its: ["b1", "b2", "fix"], did: ["b1", "one", "b2", "b3"]};
-function sync() {
-  for (const k of ["its", "did"]) {
-    ranges[k].forEach(r => { $(k + "-" + r).value = S[k][r]; $(k + "-" + r + "-o").textContent = fmt[r](+S[k][r]); });
-    toggles[k].forEach(t => { $(k + "-" + t).checked = S[k][t]; });
-  }
-}
-const draw = {its: drawIts, did: drawDid};
-for (const k of ["its", "did"]) {
-  ranges[k].forEach(r => $(k + "-" + r).addEventListener("input", e => { S[k][r] = +e.target.value; sync(); draw[k](); }));
-  toggles[k].forEach(t => $(k + "-" + t).addEventListener("change", e => {
-    S[k][t] = e.target.checked;
-    if (k === "its" && t === "b2" && !S.its.b2) S.its.fix = false;
-    if (k === "did" && t === "b1" && !S.did.b1) S.did.one = false;
-    sync(); draw[k]();
-  }));
-  $(k + "-reset").addEventListener("click", () => { S[k] = {...(k === "its" ? ITS0 : DID0)}; sync(); draw[k](); });
-}
-$("its-new").addEventListener("click", () => { reNoise(); drawIts(); });
-
-Object.keys(SHAPES).forEach(k => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.innerHTML = spark(k) + esc(SHAPES[k].name); b.addEventListener("click", () => { S.its.shape = k; S.its.lagfix = false; drawIts(); }); $("its-shapes").appendChild(b); });
 function route() {
   const v = location.hash === "#did" ? "did" : location.hash === "#sheet" ? "sheet" : "its";
   ["its", "did", "sheet"].forEach(k => { $("v-" + k).hidden = v !== k; $("tab-" + k).setAttribute("aria-current", v === k); });
@@ -518,7 +411,7 @@ function route() {
 window.addEventListener("hashchange", route);
 new ResizeObserver(drawIts).observe($("its-svg"));
 new ResizeObserver(drawDid).observe($("did-svg"));
-sync(); route();
+route();
 }
 </script>
 </body>
