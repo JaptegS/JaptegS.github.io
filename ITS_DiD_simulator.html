@@ -43,7 +43,7 @@ main{padding:18px max(5vw,16px) 28px;max-width:1300px;margin:0 auto}
 .eq{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:15px;color:var(--mute)}
 .cmp{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
 .cmp th{text-align:left;font-weight:500;padding:8px 10px;border-bottom:2px solid var(--line);font-size:14px}
-.cmp th:first-child{width:20%}
+.cmp th:first-child{width:16%}
 .cmp td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 .cmp td:first-child{font-weight:500;color:var(--mute)}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -98,6 +98,26 @@ svg text{font-family:"Fira Sans",system-ui,sans-serif;font-size:13px;paint-order
 .shapes button{font:inherit;font-size:13px;line-height:1.2;padding:6px 8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;display:grid;gap:4px}
 .shapes button svg{width:100%;height:28px}
 .shapes button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:var(--panel);font-weight:500}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:999px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{font:inherit;font-size:14px;border:0;background:var(--bg);color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:500}
+.boxnote{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.assume{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:22px;margin-top:26px;align-items:start}
+.exch{border-left:6px solid var(--gold);background:var(--panel);border-radius:0 12px 12px 0;padding:14px 18px}
+.exch h2,.asl h2{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.exch p{margin:0 0 8px;font-size:15px}.exch p:last-child{margin:0}
+.asl ol{margin:0;padding:0;list-style:none;counter-reset:a;display:grid;gap:10px}
+.asl li{counter-increment:a;border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 46px;position:relative;font-size:15px}
+.asl li::before{content:counter(a);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.asl b{font-weight:500}
+.asl .term{color:var(--mute);font-size:13.5px}
+.asl .viol{display:block;margin-top:4px;color:var(--ink)}
+.asl .viol::before{content:"If violated: ";font-weight:500;color:var(--maroon)}
+.asl .ns{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
+.try{font:inherit;font-size:13px;font-weight:500;margin-top:6px;padding:4px 12px;border-radius:999px;border:1px solid var(--maroon);background:none;color:var(--maroon);cursor:pointer;min-height:32px}
+.try:hover{background:var(--badbg)}
+@media(max-width:900px){.assume{grid-template-columns:minmax(0,1fr)}}
 .reset{font:inherit;font-size:14px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px 0;justify-self:start}
 .sheet h2{margin:0 0 6px;font-size:22px}
 .sheet>p{margin:0 0 16px;color:var(--mute)}
@@ -121,9 +141,9 @@ footer a{color:inherit}
 </head>
 <body>
 <header>
-  <h1>ITS and DiD simulator</h1>
+  <h1>Quasi-experimental designs simulator</h1>
   <p class="sub">Why we use quasi-experimental designs, when to use which, and what happens when their assumptions fail.</p>
-  <nav class="tabs" aria-label="Design"><a href="#start" id="tab-start">Why and when</a><a href="#its" id="tab-its">Interrupted time series</a><a href="#did" id="tab-did">Difference-in-differences</a><a href="#sheet" id="tab-sheet">Cheat sheet</a></nav>
+  <nav class="tabs" aria-label="Design"><a href="#start" id="tab-start">Why and when</a><a href="#its" id="tab-its">Interrupted time series</a><a href="#did" id="tab-did">Difference-in-differences</a><a href="#rdd" id="tab-rdd">Regression discontinuity</a><a href="#sheet" id="tab-sheet">Cheat sheet</a></nav>
 </header>
 <main>
 
@@ -152,16 +172,17 @@ footer a{color:inherit}
   </div>
 
   <div class="blk">
-    <h2>When to use ITS, DiD, or both</h2>
+    <h2>When to use ITS, DiD or RDD</h2>
     <p>The choice comes down to three things: the study question, the data available, and how the policy was implemented.</p>
     <table class="cmp">
-      <thead><tr><th></th><th>Interrupted time series</th><th>Difference-in-differences</th></tr></thead>
+      <thead><tr><th></th><th>Interrupted time series</th><th>Difference-in-differences</th><th>Regression discontinuity</th></tr></thead>
       <tbody>
-        <tr><td>Study question</td><td data-l="ITS">Did the outcome change when the policy started, and how? An immediate level change, a slope change, a delay?</td><td data-l="DiD">How much did the outcome change in the exposed group, compared with the change in an unexposed group?</td></tr>
-        <tr><td>Data available</td><td data-l="ITS">Many time points before and after (often 8 to 12 or more on each side). A comparison group is optional.</td><td data-l="DiD">Exposed and unexposed groups, measured at least once before and once after. More pre-periods let you check parallel trends.</td></tr>
-        <tr><td>How the policy was implemented</td><td data-l="ITS">Everyone exposed at once, on a clear date (national or province-wide), often with no unexposed group.</td><td data-l="DiD">Some groups or places adopted it and others didn't, or adopted it later.</td></tr>
-        <tr><td>Key assumption</td><td data-l="ITS">The pre-policy trend would have continued, and nothing else changed at the same time.</td><td data-l="DiD">Parallel trends: both groups would have changed by the same amount without the policy.</td></tr>
-        <tr><td>Cannabis example</td><td data-l="ITS">Legalization in October 2018 applied to all of Canada at once, so Myran et al. used ITS on quarterly hospitalizations.</td><td data-l="DiD">Edibles were legalized everywhere except Quebec, so Mital &amp; Nguyen used Quebec as the unexposed group.</td></tr>
+        <tr><td>Study question</td><td data-l="ITS">Did the outcome change when the policy started, and how? An immediate level change, a slope change, a delay?</td><td data-l="DiD">How much did the outcome change in the exposed group, compared with the change in an unexposed group?</td><td data-l="RDD">What is the effect of crossing a threshold, for people right at the threshold?</td></tr>
+        <tr><td>Data available</td><td data-l="ITS">Many time points before and after (often 8 to 12 or more on each side). A comparison group is optional.</td><td data-l="DiD">Exposed and unexposed groups, measured at least once before and once after. More pre-periods let you check parallel trends.</td><td data-l="RDD">Individual-level data with the running variable (age, a score, a date) measured precisely, and many people near the cutoff.</td></tr>
+        <tr><td>How the policy was implemented</td><td data-l="ITS">Everyone exposed at once, on a clear date (national or province-wide), often with no unexposed group.</td><td data-l="DiD">Some groups or places adopted it and others didn't, or adopted it later.</td><td data-l="RDD">Eligibility is set by a cutoff on a continuous variable, like a minimum legal age.</td></tr>
+        <tr><td>Where exchangeability comes from</td><td data-l="ITS">Time: the same population before the policy, projected forward.</td><td data-l="DiD">A comparison group, for changes only (parallel trends).</td><td data-l="RDD">The cutoff: people just either side are as good as randomized.</td></tr>
+        <tr><td>Key assumption</td><td data-l="ITS">The pre-policy trend would have continued, and nothing else changed at the same time.</td><td data-l="DiD">Parallel trends: both groups would have changed by the same amount without the policy.</td><td data-l="RDD">Continuity: nothing else jumps at the cutoff, so people just either side are exchangeable.</td></tr>
+        <tr><td>Cannabis example</td><td data-l="ITS">Legalization in October 2018 applied to all of Canada at once, so Myran et al. used ITS on quarterly hospitalizations.</td><td data-l="DiD">Edibles were legalized everywhere except Quebec, so Mital &amp; Nguyen used Quebec as the unexposed group.</td><td data-l="RDD">The minimum legal age of 19 in Ontario: compare people just under and just over 19, as Carpenter &amp; Dobkin did for the drinking age.</td></tr>
       </tbody>
     </table>
   </div>
@@ -170,9 +191,10 @@ footer a{color:inherit}
     <h3>ITS with a control and DiD share the same logic</h3>
     <p>Add an unexposed comparison series to an ITS and you get a controlled (comparative) ITS. It asks whether the exposed series changed more, in level or slope, than the unexposed series did at the same moment. That is a difference in changes, which is exactly what DiD estimates.</p>
     <p>DiD is the same idea with the fewest time points: one before and one after. Give a DiD many periods (an event-study design) and it becomes, in effect, a controlled ITS. The real difference is emphasis: ITS models the shape of the trend explicitly and leans on the pre-policy trend, while DiD leans on the comparison group and assumes its trend is parallel, rather than modelling it.</p>
+    <p><b>And RDD?</b> RDD borrows its counterfactual from people just on the other side of a cutoff, instead of from time. It's the closest of the three to a randomized trial: near the cutoff, which side you land on is close to chance.</p>
     <p><b>Try it:</b> in the ITS tab, switch on "Something else changed too", then "Fix: add a comparison group". You've just turned an ITS into a difference-in-differences, and the co-intervention cancels out the same way it does in DiD.</p>
   </div>
-  <div class="go"><a href="#its">Start with ITS →</a><a class="alt" href="#did">Go to DiD →</a></div>
+  <div class="go"><a href="#its">Start with ITS →</a><a class="alt" href="#did">Go to DiD →</a><a class="alt" href="#rdd">Go to RDD →</a></div>
 </section>
 
 <section class="view" id="v-its" hidden>
@@ -190,6 +212,18 @@ footer a{color:inherit}
       <button class="reset" type="button" id="its-reset">Reset</button>
     </div>
   </div>
+  <div class="assume">
+    <div class="exch"><h2>Where exchangeability comes from</h2>
+      <p><b>Time.</b> The exposed population before the policy stands in for itself after it. ITS assumes the pre-policy period, projected forward along its trend, is exchangeable with the post-policy period in everything except the policy.</p>
+      <p>Because it's the same population, stable characteristics can't confound. What can confound is anything else that changes over time.</p>
+    </div>
+    <div class="asl"><h2>Assumptions, and what happens when they fail</h2><ol>
+<li><b>The pre-policy trend would have continued</b> <span class="term">(secular trend correctly modelled)</span><span class="viol">the bend in the trend is credited to the policy; bias can go either way.</span><button type="button" class="try" data-sel='#its-pills .pill[data-k="cv"]'>Try it: trend already bending →</button></li>
+<li><b>Nothing else changes at the policy date</b> <span class="term">(no time-varying confounding or co-intervention; no measurement change)</span><span class="viol">the other change is attributed to the policy. A comparison series that also lived through it can remove it.</span><button type="button" class="try" data-sel='#its-pills .pill[data-k="ev"]'>Try it: something else changed →</button></li>
+<li><b>The model matches how the policy acted</b> <span class="term">(impact model correctly specified, chosen in advance)</span><span class="viol">a lagged or temporary effect is under- or overestimated.</span><button type="button" class="try" data-sel='#its-shapes button[data-k="lag"]'>Try it: lagged effect →</button></li>
+<li><b>The population and the timing are stable</b> <span class="term">(stable composition; no regression to the mean)</span><span class="viol">a changing population, or a policy introduced because the outcome peaked, looks like an effect.</span><span class="ns">Not simulated. For valid standard errors, also account for autocorrelation and seasonality.</span></li>
+    </ol></div>
+  </div>
 </section>
 
 <section class="view" id="v-did" hidden>
@@ -205,6 +239,48 @@ footer a{color:inherit}
       <div class="box"><h2>Switch on a source of bias</h2><div class="pills" id="did-pills"></div></div>
       <button class="reset" type="button" id="did-reset">Reset</button>
     </div>
+  </div>
+  <div class="assume">
+    <div class="exch"><h2>Where exchangeability comes from</h2>
+      <p><b>A comparison group, for changes only.</b> The nine provinces and Quebec don't need the same level of cannabis use. DiD assumes only that their outcomes would have changed by the same amount without the policy: exchangeability of changes.</p>
+      <p>Differencing over time removes anything about each group that stays constant; differencing between groups removes anything that changes over time for both.</p>
+    </div>
+    <div class="asl"><h2>Assumptions, and what happens when they fail</h2><ol>
+<li><b>Both groups would have changed by the same amount</b> <span class="term">(parallel trends; exchangeability of changes)</span><span class="viol">any pre-existing difference in trends is read as the effect.</span><button type="button" class="try" data-sel='#did-pills .pill[data-k="dl"]'>Try it: trends not parallel →</button></li>
+<li><b>Nothing else hits only one group after the policy</b> <span class="term">(no group-specific time-varying confounding)</span><span class="viol">the other shock is folded into the effect, and no pre-policy check can catch it.</span><button type="button" class="try" data-sel='#did-pills .pill[data-k="sh"]'>Try it: shock to Quebec →</button></li>
+<li><b>The policy doesn't reach the comparison group</b> <span class="term">(no interference or contamination (SUTVA))</span><span class="viol">the comparison group is partly exposed, so the estimate is biased toward the null.</span><button type="button" class="try" data-sel='#did-pills .pill[data-k="sp"]'>Try it: spillover →</button></li>
+<li><b>Who is in each group is stable, and no one acts early</b> <span class="term">(stable composition; no anticipation)</span><span class="viol">shifts in who is surveyed, or changes before the policy starts, bias the estimate.</span><span class="ns">Not simulated. Several pre-policy waves let you check parallel trends: try “Only one wave before” to see why.</span></li>
+    </ol></div>
+  </div>
+</section>
+
+<section class="view" id="v-rdd" hidden>
+  <p class="q">Does being old enough to buy cannabis legally increase cannabis-related emergency visits?</p>
+  <p class="story">Each dot is the emergency department visit rate for one month of age, among Ontario youth aged 16 to 22. Cannabis becomes legal to buy on the 19th birthday (gold line). People just under and just over 19 are alike in almost every way except legal access, so RDD compares them: it fits a line on each side of the cutoff and calls the jump between the lines the effect at the cutoff.</p>
+  <div class="wrap">
+    <div>
+      <div class="fig" id="rdd-fig"><svg id="rdd-svg" role="img" aria-label="Regression discontinuity chart"></svg></div>
+      <p class="note" id="rdd-note"></p>
+    </div>
+    <div class="side">
+      <div class="score" id="rdd-score"></div>
+      <div class="box"><h2>1 · Bandwidth: how far from 19 to look</h2><div class="seg" id="rdd-bw"></div><p class="boxnote">Narrower is closer to like-with-like, but uses fewer people, so it's noisier.</p></div>
+      <div class="box"><h2>2 · Switch on a source of bias</h2><div class="pills" id="rdd-pills"></div></div>
+      <button class="reset" type="button" id="rdd-reset">Reset</button>
+    </div>
+  </div>
+  <div class="assume">
+    <div class="exch"><h2>Where exchangeability comes from</h2>
+      <p><b>The cutoff.</b> No one chooses their birthday, so whether someone is just under or just over 19 is as good as random. Near the cutoff, the two sides are exchangeable, almost like a randomized trial (local randomization).</p>
+      <p>That exchangeability only holds close to 19, so the effect is local: it applies to people around the cutoff age, not to all ages.</p>
+    </div>
+    <div class="asl"><h2>Assumptions, and what happens when they fail</h2><ol>
+<li><b>Without the policy, the outcome would be smooth through the cutoff</b> <span class="term">(continuity of potential outcomes)</span><span class="viol">any jump at 19 that isn't from legal access is read as the effect. Every other assumption below is a way this can fail.</span></li>
+<li><b>Only this policy changes at the cutoff</b> <span class="term">(no compound treatment)</span><span class="viol">another policy at the same age, like the legal drinking age, is mixed into the estimate.</span><button type="button" class="try" data-sel='#rdd-pills .pill[data-k="alc"]'>Try it: alcohol also legal at 19 →</button></li>
+<li><b>The lines follow the data near the cutoff</b> <span class="term">(correct functional form)</span><span class="viol">curvature is mistaken for (or hides) a jump. A narrower bandwidth helps, at the cost of more random error.</span><button type="button" class="try" data-sel='#rdd-pills .pill[data-k="cv"]'>Try it: curved relationship →</button></li>
+<li><b>People can't sort themselves across the cutoff</b> <span class="term">(no manipulation of the running variable)</span><span class="viol">people who choose their side differ from those who don't: selection bias.</span><span class="ns">Not simulated. Age can't be manipulated, which is why age cutoffs are strong. With test scores or income thresholds, check for bunching (McCrary density test).</span></li>
+<li><b>Crossing the cutoff changes the exposure for everyone</b> <span class="term">(sharp design; full compliance)</span><span class="viol">if access only partly changes at 19, the jump is the effect of eligibility (intention-to-treat), not of use. A fuzzy RDD rescales it.</span><button type="button" class="try" data-sel='#rdd-pills .pill[data-k="fz"]'>Try it: underage access →</button></li>
+    </ol></div>
   </div>
 </section>
 
@@ -227,6 +303,14 @@ footer a{color:inherit}
     <tr><td>Stable composition</td><td data-l="In plain words">Who gets surveyed doesn't shift differently between groups.</td><td data-l="If it fails">Selection bias.</td><td data-l="How to check">Compare each group's sample before and after.</td></tr>
   </tbody></table>
 
+  <h3>Regression discontinuity</h3>
+  <table class="tbl"><thead><tr><th>Assumption</th><th>In plain words</th><th>If it fails</th><th>How to check</th></tr></thead><tbody>
+    <tr><td>Continuity at the cutoff</td><td data-l="In plain words">Without the policy, the outcome would change smoothly through the cutoff: no jump.</td><td data-l="If it fails">Anything else that jumps at the cutoff is read as the effect.</td><td data-l="How to check">List every rule tied to the same cutoff; test for jumps in covariates and in placebo cutoffs.</td></tr>
+    <tr><td>Only the policy changes at the cutoff</td><td data-l="In plain words">No other law or benefit starts at the same age.</td><td data-l="If it fails">Compound treatment: the effects can't be separated.</td><td data-l="How to check">Know the setting; use places where the cutoffs differ.</td></tr>
+    <tr><td>No sorting around the cutoff</td><td data-l="In plain words">People can't choose which side of the cutoff they're on.</td><td data-l="If it fails">Selection bias near the cutoff.</td><td data-l="How to check">Density (McCrary) test for bunching. Age can't be manipulated, which makes age cutoffs strong.</td></tr>
+    <tr><td>Correct functional form</td><td data-l="In plain words">The lines on each side follow the data near the cutoff.</td><td data-l="If it fails">Curvature is mistaken for a jump.</td><td data-l="How to check">Plot the data; use local linear fits with a narrow bandwidth; check robustness to the bandwidth.</td></tr>
+  </tbody></table>
+
   <h3>Key terms</h3>
   <div class="terms">
     <dl>
@@ -244,7 +328,7 @@ footer a{color:inherit}
   </div>
 </section>
 </main>
-<footer><a href="lectures.html" style="font-weight:500">← Lecture slides and readings</a> · Japteg Singh · <a href="index.html">japteg.com</a><br>Simulated data loosely patterned on Myran et al. (2025) and Mital &amp; Nguyen (2025); not their data. ITS: segmented regression on the dots shown; effect measured at the last quarter. DiD: the 2 × 2 from the waves just before and after; waves other than 2018–19 and 2021–22 are hypothetical.</footer>
+<footer><a href="lectures.html" style="font-weight:500">← Lecture slides and readings</a> · Japteg Singh · <a href="index.html">japteg.com</a><br>Simulated data loosely patterned on Myran et al. (2025) and Mital &amp; Nguyen (2025); not their data. ITS: segmented regression on the dots shown; effect measured at the last quarter. DiD: the 2 × 2 from the waves just before and after; waves other than 2018–19 and 2021–22 are hypothetical. RDD: simulated, patterned on minimum-legal-age designs (Carpenter &amp; Dobkin, 2009); local linear fits within the bandwidth.</footer>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -487,14 +571,121 @@ dragger($("did-fig"), $("did-svg"), () => didHandles, (id, y) => {
   didDragged = true; drawDid();
 });
 
+/* ---------- RDD ---------- */
+const AGES = Array.from({length: 72}, (_, i) => 16 + (i + 0.5) / 12), CUT = 19;
+const zR = Array.from({length: 72}, gauss);
+const RDD_PROBS = [
+  {k: "cv", name: "Curved relationship", epi: "Functional form misspecified", on: 1, why: "Visits are S-shaped with age: steep in the mid-teens and early 20s, flatter around 19. Straight lines over a wide window can't follow the curve, so curvature distorts the jump."},
+  {k: "bwfix", name: "Fix: narrow the bandwidth", epi: "Local linear fit close to the cutoff", fix: true, after: "cv", why: "Close to 19 the curve is nearly straight, so local lines fit well. The cost: fewer people, more random error."},
+  {k: "alc", name: "Alcohol also legal at 19", epi: "Compound treatment (another policy at the cutoff)", on: 5, why: "In Ontario the legal drinking age is also 19. Both jump at the same birthday, so RDD can't separate them. Quebec, where the ages differ (18 for alcohol, 21 for cannabis), could help."},
+  {k: "fz", name: "Underage access", epi: "Fuzzy discontinuity (non-compliance)", on: 1, why: "Some under-19s already get cannabis and some 19-year-olds never buy it, so use jumps by only about half at 19. The jump in visits is the effect of eligibility (intention-to-treat), not of use."},
+  {k: "fzfix", name: "Fix: fuzzy RDD", epi: "Divide by the jump in use (Wald / IV estimator)", fix: true, after: "fz", why: "Dividing the jump in visits by the jump in the share using cannabis rescales the estimate to the effect of use, for those who start at 19 (compliers)."},
+  {k: "sd", name: "Random noise", epi: "Random error, not bias", on: 1.6, why: "Random error: bigger with a narrow bandwidth, because fewer people are near the cutoff."},
+];
+const BW = [[0.5, "Narrow ±6 mo"], [1.5, "Medium ±18 mo"], [3, "Wide ±3 yr"]];
+const rddT = {eff: 8, cv: 0, bwfix: 0, alc: 0, fz: 0, fzfix: 0, sd: 0, bw: 3};
+const rddC = {...rddT};
+const rddAnim = animator(rddC, rddT, drawRdd);
+let rddHandles = [], rddDragged = false;
+const FZ_JUMP = 0.5;
+function rddModel() {
+  const s = rddC, bw = rddT.bwfix ? 0.5 : rddT.bw;
+  const base = a => 20 + 1.8 * (a - 16) + s.cv * 0.6 * Math.pow(a - 19, 3);
+  const useJump = 1 - s.fz * (1 - FZ_JUMP);
+  const y0 = AGES.map(a => base(a) + (a >= CUT ? s.alc : 0));
+  const y = AGES.map((a, i) => y0[i] + (a >= CUT ? s.eff * useJump : 0) + s.sd * zR[i]);
+  const side = right => AGES.map((a, i) => [a, y[i]]).filter(([a]) => (right ? a >= CUT : a < CUT) && Math.abs(a - CUT) <= bw);
+  const lin = pts => { const b = ols(pts.map(p => [1, p[0] - CUT]), pts.map(p => p[1])); return b; };
+  const bL = lin(side(false)), bR = lin(side(true));
+  const itt = bR[0] - bL[0];
+  const est = rddT.fz && rddT.fzfix ? itt / FZ_JUMP : itt;
+  return {base, y, y0, bw, bL, bR, est, truth: s.eff, useJump};
+}
+function drawRdd() {
+  const svg = $("rdd-svg"), W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const s = rddC, M = rddModel();
+  const m = {l: ML, r: W < 560 ? 14 : 168, t: MT, b: MB}, lo = 0, hi = 64;
+  const xs = a => m.l + (a - 16) / 6 * (W - m.l - m.r), ys = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  let g = `<rect x="${xs(CUT - M.bw)}" y="${m.t}" width="${xs(CUT + M.bw) - xs(CUT - M.bw)}" height="${H - m.t - m.b}" fill="var(--panel)" opacity=".8"/>`;
+  g += axes(W, H, m, ys, [0, 15, 30, 45, 60], v => v, [16, 17, 18, 19, 20, 21, 22].map(a => [xs(a), String(a)]), "ED visits per 100,000", "Age (years), in monthly bins");
+  if (W >= 560) g += `<text x="${xs(CUT - M.bw) + 6}" y="${H - m.b - 8}" fill="var(--mute)">← bandwidth →</text>`;
+  /* true counterfactual for 19+: what the over-19 curve would be with no legal access (still includes alcohol) */
+  const cfR = a => M.base(a) + (a >= CUT ? s.alc : 0);
+  const pts = []; for (let a = CUT; a <= 22.001; a += 0.05) pts.push([a, cfR(a)]);
+  g += `<path d="${path(pts, xs, ys)}" fill="none" stroke="var(--mute)" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  g += `<line x1="${xs(CUT)}" x2="${xs(CUT)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gold)" stroke-width="3"/><text x="${xs(CUT) + 6}" y="${m.t + 16}" fill="var(--ink)">19th birthday</text>`;
+  AGES.forEach((a, i) => { const inb = Math.abs(a - CUT) <= M.bw; g += `<circle cx="${xs(a)}" cy="${ys(M.y[i])}" r="3.6" fill="${inb ? "var(--blue)" : "var(--mute)"}" opacity="${inb ? .85 : .35}"/>`; });
+  const fl = a => M.bL[0] + M.bL[1] * (a - CUT), fr = a => M.bR[0] + M.bR[1] * (a - CUT);
+  g += `<path d="${path([[CUT - M.bw, fl(CUT - M.bw)], [CUT, fl(CUT)]], xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="${path([[CUT, fr(CUT)], [CUT + M.bw, fr(CUT + M.bw)]], xs, ys)}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+  /* brackets at the cutoff: estimated jump (left) and true effect (right) */
+  const xb = xs(CUT) - 12, xt = xs(CUT) + 12;
+  g += `<line x1="${xb}" x2="${xb}" y1="${ys(fl(CUT))}" y2="${ys(fr(CUT))}" stroke="var(--ink)" stroke-width="2.4"/><text x="${xb - 6}" y="${(ys(fl(CUT)) + ys(fr(CUT))) / 2 + 4}" text-anchor="end" fill="var(--ink)" font-weight="500">estimated jump</text>`;
+  const tBot = cfR(CUT), tTop = tBot + s.eff;
+  g += `<line x1="${xt}" x2="${xt}" y1="${ys(tBot)}" y2="${ys(tTop)}" stroke="var(--maroon)" stroke-width="2.4" stroke-dasharray="4 3"/><text x="${xt + 6}" y="${ys(tBot) + 16}" fill="var(--maroon)" font-weight="500">true effect</text>`;
+  const HA = CUT + 0.75, hx = xs(HA), hy = ys(M.base(HA) + s.alc + s.eff * M.useJump);
+  g += `<g class="handle"><circle cx="${hx}" cy="${hy}" r="13" fill="var(--blue)" opacity=".18"/><circle cx="${hx}" cy="${hy}" r="7" fill="var(--bg)" stroke="var(--blue)" stroke-width="3"/></g>`;
+  if (!rddDragged) g += `<text x="${hx}" y="${hy - 20}" text-anchor="middle" fill="var(--blue)" font-weight="500">drag ↕ to change the effect</text>`;
+  rddHandles = [{id: "eff", x: hx, y: hy}];
+  if (W >= 560) {
+    const items = [[ys(fr(CUT + M.bw)), M.bw >= 3 ? "Fitted lines" : "", "var(--blue)"], [ys(cfR(22)), "True counterfactual", "var(--mute)"]].filter(i => i[1]);
+    items.sort((a, b) => a[0] - b[0]); for (let i = 1; i < items.length; i++) if (items[i][0] - items[i - 1][0] < 16) items[i][0] = items[i - 1][0] + 16;
+    items.forEach(([y, t, c]) => g += `<text x="${W - m.r + 8}" y="${y + 4}" fill="${c}" font-weight="500">${t}</text>`);
+  }
+  svg.innerHTML = g;
+
+  const bias = M.est - M.truth, probs = [];
+  const parts = rddParts();
+  if (rddT.cv && Math.abs(parts.cv) >= 0.3) probs.push(`Functional form misspecified (${f0(parts.cv, 1)}).`);
+  if (rddT.alc) probs.push(`Compound treatment: alcohol also legal at 19 (${f0(parts.alc, 1)}).`);
+  if (rddT.fz && !rddT.fzfix) probs.push(`Non-compliance: estimate is the intention-to-treat effect (${f0(parts.fz, 1)}).`);
+  const off = probs.length > 0;
+  $("rdd-score").className = "score" + (off ? " off" : "");
+  $("rdd-score").innerHTML = `<div class="row3"><div><div class="lab">Bias (systematic error)</div><div class="big">${esc(f0(bias, 1))}</div></div><div class="sm">True effect at the cutoff <b>${esc(f0(M.truth, 1))}</b><br>RDD estimate <b>${esc(f0(M.est, 1))}</b></div></div>` + (off ? `<ul>${probs.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : `<ul><li>${Math.abs(bias) >= 0.5 ? "No bias: the miss is random error." : "Continuity holds, so the jump at 19 is the effect."}</li></ul>`);
+  const active = RDD_PROBS.filter(p => rddT[p.k]).map(p => p.why);
+  $("rdd-note").innerHTML = active.length ? active.map(esc).join(" ") : `<b>Read the chart:</b> the two blue lines are fitted only to the dots inside the shaded bandwidth. The black bracket is the jump RDD estimates; the dashed maroon bracket is the true effect of legal access at 19.`;
+  document.querySelectorAll("#rdd-pills .pill").forEach(b => b.setAttribute("aria-pressed", !!rddT[b.dataset.k]));
+  RDD_PROBS.filter(p => p.fix).forEach(p => { $("rdd-fix-" + p.k).hidden = !rddT[p.after]; });
+  document.querySelectorAll("#rdd-bw button").forEach(b => { b.setAttribute("aria-pressed", +b.dataset.bw === M.bw); b.disabled = !!rddT.bwfix; });
+}
+/* Bias pieces without noise, for the explanation lines. */
+function rddParts() {
+  const save = {...rddC}; const res = {};
+  const run = o => { Object.assign(rddC, save, o, {sd: 0}); const M = rddModel(); return M.est - M.truth; };
+  const all = run({});
+  res.cv = run({}) - run({cv: 0});
+  res.alc = run({}) - run({alc: 0});
+  res.fz = run({}) - run({fz: 0});
+  Object.assign(rddC, save);
+  return res;
+}
+RDD_PROBS.forEach(p => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "pill" + (p.fix ? " fix" : ""); b.dataset.k = p.k;
+  b.innerHTML = `<span>${esc(p.name)}<small>${esc(p.epi)}</small></span>`;
+  b.addEventListener("click", () => { rddT[p.k] = rddT[p.k] ? 0 : (p.fix ? 1 : p.on); if (p.k === "cv" && !rddT.cv) rddT.bwfix = 0; if (p.k === "fz" && !rddT.fz) rddT.fzfix = 0; rddAnim.go(p.fix); });
+  if (p.fix) { const row = document.createElement("div"); row.className = "fixrow"; row.id = "rdd-fix-" + p.k; row.innerHTML = '<i aria-hidden="true">↳</i>'; row.appendChild(b); $("rdd-pills").appendChild(row); } else $("rdd-pills").appendChild(b);
+});
+BW.forEach(([v, lab]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.bw = v; b.textContent = lab; b.addEventListener("click", () => { rddT.bw = v; drawRdd(); }); $("rdd-bw").appendChild(b); });
+$("rdd-reset").addEventListener("click", () => { Object.assign(rddT, {eff: 8, cv: 0, bwfix: 0, alc: 0, fz: 0, fzfix: 0, sd: 0, bw: 3}); rddAnim.go(); });
+dragger($("rdd-fig"), $("rdd-svg"), () => rddHandles, (id, y) => {
+  const H = $("rdd-svg").clientHeight, v = 64 - (y - MT) / (H - MT - MB) * 64, M = rddModel();
+  rddT.eff = rddC.eff = clamp((v - M.base(CUT + 0.75) - rddC.alc) / M.useJump, -4, 20);
+  rddDragged = true; drawRdd();
+});
+
+document.querySelectorAll(".try").forEach(b => b.addEventListener("click", () => {
+  const el = document.querySelector(b.dataset.sel); if (!el) return;
+  if (el.getAttribute("aria-pressed") !== "true") el.click();
+  el.closest(".view").querySelector(".fig").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center"});
+}));
 function route() {
-  const v = ({"#its": "its", "#did": "did", "#sheet": "sheet"})[location.hash] || "start";
-  ["start", "its", "did", "sheet"].forEach(k => { $("v-" + k).hidden = v !== k; $("tab-" + k).setAttribute("aria-current", v === k); });
-  requestAnimationFrame(() => { drawIts(); drawDid(); });
+  const v = ({"#its": "its", "#did": "did", "#rdd": "rdd", "#sheet": "sheet"})[location.hash] || "start";
+  ["start", "its", "did", "rdd", "sheet"].forEach(k => { $("v-" + k).hidden = v !== k; $("tab-" + k).setAttribute("aria-current", v === k); });
+  requestAnimationFrame(() => { drawIts(); drawDid(); drawRdd(); });
 }
 window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
 new ResizeObserver(drawIts).observe($("its-svg"));
 new ResizeObserver(drawDid).observe($("did-svg"));
+new ResizeObserver(drawRdd).observe($("rdd-svg"));
 route();
 }
 </script>
