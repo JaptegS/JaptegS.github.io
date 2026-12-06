@@ -25,6 +25,34 @@ h1{margin:0;font-size:clamp(26px,3.6vw,36px);line-height:1.1;letter-spacing:-.02
 a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main{padding:18px max(5vw,16px) 28px;max-width:1300px;margin:0 auto}
 .view[hidden]{display:none}
+.start{max-width:980px}
+.start h2{margin:0 0 8px;font-size:22px;line-height:1.25}
+.start h3{margin:0 0 6px;font-size:17px}
+.start .lead{margin:0 0 26px;font-size:17px;max-width:72ch}
+.start p{max-width:76ch}
+.blk{margin:0 0 34px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 0}
+.why div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.why b{display:block;margin-bottom:2px;font-weight:500}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 6px;align-items:stretch}
+.spec div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:4px;align-content:start}
+.spec div.hl{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.spec svg{width:100%;height:46px}
+.spec b{font-size:15px;font-weight:500}
+.spec span{color:var(--mute)}
+.eq{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:15px;color:var(--mute)}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.cmp th{text-align:left;font-weight:500;padding:8px 10px;border-bottom:2px solid var(--line);font-size:14px}
+.cmp th:first-child{width:20%}
+.cmp td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp td:first-child{font-weight:500;color:var(--mute)}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.go a{font-weight:500;color:#fff;background:var(--navy);text-decoration:none;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+.go a.alt{background:none;color:var(--navy);border:1px solid var(--navy)}
+.callout{border-left:6px solid var(--gold);background:var(--panel);border-radius:0 12px 12px 0;padding:14px 18px}
+.callout p{margin:0 0 8px}.callout p:last-child{margin:0}
+@media(max-width:800px){.why{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.cmp thead{display:none}.cmp,.cmp tbody,.cmp tr,.cmp td{display:block;width:auto}.cmp tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:4px 0}.cmp td{border:0;padding:4px 12px}.cmp td[data-l]::before{content:attr(data-l) ": ";font-weight:500;color:var(--ink)}}
 .q{margin:0 0 4px;font-size:18px;font-weight:500}
 .story{margin:0 0 14px;color:var(--mute);font-size:15px;max-width:90ch}
 .wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start}
@@ -56,9 +84,16 @@ svg text{font-family:"Fira Sans",system-ui,sans-serif;font-size:13px;paint-order
 .pill:hover{border-color:var(--maroon)}
 .pill[aria-pressed=true]{background:var(--badbg);border-color:var(--maroon)}
 .pill[aria-pressed=true]::before{background:var(--maroon);border-color:var(--maroon)}
-.pill.fix:hover{border-color:var(--fixc)}
-.pill.fix[aria-pressed=true]{background:var(--fixbg);border-color:var(--fixc)}
-.pill.fix[aria-pressed=true]::before{background:var(--fixc);border-color:var(--fixc)}
+.fixrow{flex-basis:100%;display:flex;align-items:center;gap:6px;margin:-2px 0 4px 14px}
+.fixrow[hidden]{display:none}
+.fixrow>i{font-style:normal;color:var(--okc);font-size:22px;line-height:1}
+.pill.fix{border:2px dashed var(--okc);background:var(--okbg);color:var(--okc)}
+.pill.fix small{color:var(--okc);opacity:.85}
+.pill.fix::before{content:"+";border:0;width:16px;height:16px;border-radius:50%;background:var(--okc);color:var(--bg);font-weight:700;font-size:14px;line-height:16px;text-align:center}
+.pill.fix:hover{border-style:solid;border-color:var(--okc)}
+.pill.fix[aria-pressed=true]{border-style:solid;border-color:var(--okc);background:var(--okc);color:var(--bg)}
+.pill.fix[aria-pressed=true] small{color:var(--bg)}
+.pill.fix[aria-pressed=true]::before{content:"✓";background:var(--bg);color:var(--okc)}
 .shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .shapes button{font:inherit;font-size:13px;line-height:1.2;padding:6px 8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;display:grid;gap:4px}
 .shapes button svg{width:100%;height:28px}
@@ -87,12 +122,60 @@ footer a{color:inherit}
 <body>
 <header>
   <h1>ITS and DiD simulator</h1>
-  <p class="sub">Drag the chart. Switch on a source of bias. Watch the estimate drift from the true effect.</p>
-  <nav class="tabs" aria-label="Design"><a href="#its" id="tab-its">Interrupted time series</a><a href="#did" id="tab-did">Difference-in-differences</a><a href="#sheet" id="tab-sheet">Cheat sheet</a></nav>
+  <p class="sub">Why we use quasi-experimental designs, when to use which, and what happens when their assumptions fail.</p>
+  <nav class="tabs" aria-label="Design"><a href="#start" id="tab-start">Why and when</a><a href="#its" id="tab-its">Interrupted time series</a><a href="#did" id="tab-did">Difference-in-differences</a><a href="#sheet" id="tab-sheet">Cheat sheet</a></nav>
 </header>
 <main>
 
-<section class="view" id="v-its">
+<section class="view start" id="v-start" hidden>
+  <div class="blk">
+    <h2>Why quasi-experimental designs?</h2>
+    <p class="lead">Every causal question about a policy is a question about a counterfactual: what would have happened to the exposed population if the policy had never happened? We can never observe it, so every design has to construct it.</p>
+    <p>In a randomized trial, chance decides who is exposed. Randomization makes the exposed and unexposed groups exchangeable: measured and unmeasured confounders balance on average, so the unexposed group shows the counterfactual. But public health policies are rarely randomized:</p>
+    <div class="why">
+      <div><b>Whole populations</b>Cannabis legalization applied to everyone in Canada on the same day. There was no one to randomize.</div>
+      <div><b>Ethics and feasibility</b>We can't randomly assign provinces to legal edibles, or people to a minimum legal age.</div>
+      <div><b>After the fact</b>Policies are usually evaluated after they happen, with routine data such as hospital records and surveys.</div>
+    </div>
+    <p style="margin-top:14px">Quasi-experimental designs use the structure of the policy itself (when it started and who it reached) to build a counterfactual. In exchange for giving up randomization, they rely on assumptions. Those assumptions can be probed with data but never proven. This simulator lets you break them one at a time.</p>
+  </div>
+
+  <div class="blk">
+    <h2>Where the counterfactual comes from</h2>
+    <p>The designs differ in what they borrow the counterfactual from: the exposed group's own past, an unexposed group, or both.</p>
+    <div class="spec">
+      <div><svg viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><line x1="50" x2="50" y1="0" y2="46" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M30 30 L70 18" fill="none" stroke="var(--blue)" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="30" cy="30" r="2.6" fill="var(--blue)"/><circle cx="70" cy="18" r="2.6" fill="var(--blue)"/></svg><b>Before–after</b><span>One group, one point each side. Any change over time is credited to the policy. Weakest.</span></div>
+      <div><svg viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><line x1="50" x2="50" y1="0" y2="46" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M6 38 L14 36 L22 34 L30 32 L38 30 L46 28 L54 22 L62 21 L70 20 L78 19 L86 18 L94 17" fill="none" stroke="var(--blue)" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="6" cy="38" r="2.6" fill="var(--blue)"/><circle cx="14" cy="36" r="2.6" fill="var(--blue)"/><circle cx="22" cy="34" r="2.6" fill="var(--blue)"/><circle cx="30" cy="32" r="2.6" fill="var(--blue)"/><circle cx="38" cy="30" r="2.6" fill="var(--blue)"/><circle cx="46" cy="28" r="2.6" fill="var(--blue)"/><circle cx="54" cy="22" r="2.6" fill="var(--blue)"/><circle cx="62" cy="21" r="2.6" fill="var(--blue)"/><circle cx="70" cy="20" r="2.6" fill="var(--blue)"/><circle cx="78" cy="19" r="2.6" fill="var(--blue)"/><circle cx="86" cy="18" r="2.6" fill="var(--blue)"/><circle cx="94" cy="17" r="2.6" fill="var(--blue)"/></svg><b>ITS</b><span>One group, many points. The pre-policy trend is projected forward as the counterfactual.</span></div>
+      <div class="hl"><svg viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><line x1="50" x2="50" y1="0" y2="46" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M6 30 L14 28 L22 26 L30 24 L38 22 L46 20 L54 14 L62 13 L70 12 L78 11 L86 10 L94 9" fill="none" stroke="var(--blue)" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="6" cy="30" r="2.6" fill="var(--blue)"/><circle cx="14" cy="28" r="2.6" fill="var(--blue)"/><circle cx="22" cy="26" r="2.6" fill="var(--blue)"/><circle cx="30" cy="24" r="2.6" fill="var(--blue)"/><circle cx="38" cy="22" r="2.6" fill="var(--blue)"/><circle cx="46" cy="20" r="2.6" fill="var(--blue)"/><circle cx="54" cy="14" r="2.6" fill="var(--blue)"/><circle cx="62" cy="13" r="2.6" fill="var(--blue)"/><circle cx="70" cy="12" r="2.6" fill="var(--blue)"/><circle cx="78" cy="11" r="2.6" fill="var(--blue)"/><circle cx="86" cy="10" r="2.6" fill="var(--blue)"/><circle cx="94" cy="9" r="2.6" fill="var(--blue)"/><path d="M6 40 L14 38 L22 36 L30 34 L38 32 L46 30 L54 29 L62 27 L70 25 L78 23 L86 21 L94 19" fill="none" stroke="var(--maroon)" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="6" cy="40" r="2.6" fill="var(--maroon)"/><circle cx="14" cy="38" r="2.6" fill="var(--maroon)"/><circle cx="22" cy="36" r="2.6" fill="var(--maroon)"/><circle cx="30" cy="34" r="2.6" fill="var(--maroon)"/><circle cx="38" cy="32" r="2.6" fill="var(--maroon)"/><circle cx="46" cy="30" r="2.6" fill="var(--maroon)"/><circle cx="54" cy="29" r="2.6" fill="var(--maroon)"/><circle cx="62" cy="27" r="2.6" fill="var(--maroon)"/><circle cx="70" cy="25" r="2.6" fill="var(--maroon)"/><circle cx="78" cy="23" r="2.6" fill="var(--maroon)"/><circle cx="86" cy="21" r="2.6" fill="var(--maroon)"/><circle cx="94" cy="19" r="2.6" fill="var(--maroon)"/></svg><b>Controlled ITS</b><span>Many points in an exposed and an unexposed series. Compares the change in level and slope between them.</span></div>
+      <div class="hl"><svg viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><line x1="50" x2="50" y1="0" y2="46" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M30 28 L70 12" fill="none" stroke="var(--blue)" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="30" cy="28" r="2.6" fill="var(--blue)"/><circle cx="70" cy="12" r="2.6" fill="var(--blue)"/><path d="M30 38 L70 30" fill="none" stroke="var(--maroon)" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="30" cy="38" r="2.6" fill="var(--maroon)"/><circle cx="70" cy="30" r="2.6" fill="var(--maroon)"/></svg><b>DiD</b><span>An exposed and an unexposed group, as few as one point each side. Compares their changes.</span></div>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h2>When to use ITS, DiD, or both</h2>
+    <p>The choice comes down to three things: the study question, the data available, and how the policy was implemented.</p>
+    <table class="cmp">
+      <thead><tr><th></th><th>Interrupted time series</th><th>Difference-in-differences</th></tr></thead>
+      <tbody>
+        <tr><td>Study question</td><td data-l="ITS">Did the outcome change when the policy started, and how? An immediate level change, a slope change, a delay?</td><td data-l="DiD">How much did the outcome change in the exposed group, compared with the change in an unexposed group?</td></tr>
+        <tr><td>Data available</td><td data-l="ITS">Many time points before and after (often 8 to 12 or more on each side). A comparison group is optional.</td><td data-l="DiD">Exposed and unexposed groups, measured at least once before and once after. More pre-periods let you check parallel trends.</td></tr>
+        <tr><td>How the policy was implemented</td><td data-l="ITS">Everyone exposed at once, on a clear date (national or province-wide), often with no unexposed group.</td><td data-l="DiD">Some groups or places adopted it and others didn't, or adopted it later.</td></tr>
+        <tr><td>Key assumption</td><td data-l="ITS">The pre-policy trend would have continued, and nothing else changed at the same time.</td><td data-l="DiD">Parallel trends: both groups would have changed by the same amount without the policy.</td></tr>
+        <tr><td>Cannabis example</td><td data-l="ITS">Legalization in October 2018 applied to all of Canada at once, so Myran et al. used ITS on quarterly hospitalizations.</td><td data-l="DiD">Edibles were legalized everywhere except Quebec, so Mital &amp; Nguyen used Quebec as the unexposed group.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="blk callout">
+    <h3>ITS with a control and DiD share the same logic</h3>
+    <p>Add an unexposed comparison series to an ITS and you get a controlled (comparative) ITS. It asks whether the exposed series changed more, in level or slope, than the unexposed series did at the same moment. That is a difference in changes, which is exactly what DiD estimates.</p>
+    <p>DiD is the same idea with the fewest time points: one before and one after. Give a DiD many periods (an event-study design) and it becomes, in effect, a controlled ITS. The real difference is emphasis: ITS models the shape of the trend explicitly and leans on the pre-policy trend, while DiD leans on the comparison group and assumes its trend is parallel, rather than modelling it.</p>
+    <p><b>Try it:</b> in the ITS tab, switch on "Something else changed too", then "Fix: add a comparison group". You've just turned an ITS into a difference-in-differences, and the co-intervention cancels out the same way it does in DiD.</p>
+  </div>
+  <div class="go"><a href="#its">Start with ITS →</a><a class="alt" href="#did">Go to DiD →</a></div>
+</section>
+
+<section class="view" id="v-its" hidden>
   <p class="q">Did cannabis legalization change youth hospitalizations?</p>
   <p class="story">Each dot is one quarter of hospital data for youth below the legal age, 2015 to 2022. Legalization happens in October 2018 (gold line). ITS projects the pre-legalization secular trend forward as the counterfactual (dashed), and calls the gap between it and what was observed the effect in the exposed.</p>
   <div class="wrap">
@@ -311,7 +394,7 @@ function drawIts() {
   const active = ITS_PROBS.filter(p => itsT[p.k]).map(p => p.why);
   $("its-note").innerHTML = `<b>${esc(sh.name)}:</b> ${esc(sh.tip)}` + (active.length ? " " + active.map(esc).join(" ") : "");
   document.querySelectorAll("#its-shapes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === itsT.to));
-  document.querySelectorAll("#its-pills .pill").forEach(b => { b.setAttribute("aria-pressed", !!itsT[b.dataset.k]); b.hidden = b.dataset.k === "cmp" && !itsT.ev; });
+  document.querySelectorAll("#its-pills .pill").forEach(b => { b.setAttribute("aria-pressed", !!itsT[b.dataset.k]); }); $("its-fixrow").hidden = !itsT.ev;
 }
 let itsDragged = false;
 
@@ -321,7 +404,8 @@ function spark(key) {
   return `<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><line x1="53" x2="53" y1="0" y2="28" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>`;
 }
 shapeOrder.forEach(k => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.innerHTML = spark(k) + esc(SHAPES[k].name); b.addEventListener("click", () => { itsC.from = itsT.to; itsC.w = 0; itsT.from = itsC.from; itsT.to = k; itsT.w = 1; itsAnim.go(); }); $("its-shapes").appendChild(b); });
-ITS_PROBS.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pill" + (p.fix ? " fix" : ""); b.dataset.k = p.k; b.innerHTML = `<span>${esc(p.name)}<small>${esc(p.epi)}</small></span>`; b.addEventListener("click", () => { itsT[p.k] = itsT[p.k] ? 0 : (p.fix ? 1 : p.on); if (p.k === "ev" && !itsT.ev) itsT.cmp = 0; itsAnim.go(p.k === "cmp"); }); $("its-pills").appendChild(b); });
+ITS_PROBS.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pill" + (p.fix ? " fix" : ""); b.dataset.k = p.k; b.innerHTML = `<span>${esc(p.name)}<small>${esc(p.epi)}</small></span>`; b.addEventListener("click", () => { itsT[p.k] = itsT[p.k] ? 0 : (p.fix ? 1 : p.on); if (p.k === "ev" && !itsT.ev) itsT.cmp = 0; itsAnim.go(p.k === "cmp"); });
+  if (p.fix) { const row = document.createElement("div"); row.className = "fixrow"; row.id = "its-fixrow"; row.innerHTML = '<i aria-hidden="true">↳</i>'; row.appendChild(b); $("its-pills").appendChild(row); } else $("its-pills").appendChild(b); });
 $("its-reset").addEventListener("click", () => { Object.assign(itsT, {cv: 0, ev: 0, sd: 0, cmp: 0, m: 1, w: 1, from: "slope", to: "slope"}); itsC.from = itsT.from; itsAnim.go(); });
 dragger($("its-fig"), $("its-svg"), () => itsHandles, (id, y) => {
   const svg = $("its-svg"), H = svg.clientHeight, m = {t: MT, b: MB}, lo = 60, hi = 260, h = itsHandles[0];
@@ -404,11 +488,11 @@ dragger($("did-fig"), $("did-svg"), () => didHandles, (id, y) => {
 });
 
 function route() {
-  const v = location.hash === "#did" ? "did" : location.hash === "#sheet" ? "sheet" : "its";
-  ["its", "did", "sheet"].forEach(k => { $("v-" + k).hidden = v !== k; $("tab-" + k).setAttribute("aria-current", v === k); });
+  const v = ({"#its": "its", "#did": "did", "#sheet": "sheet"})[location.hash] || "start";
+  ["start", "its", "did", "sheet"].forEach(k => { $("v-" + k).hidden = v !== k; $("tab-" + k).setAttribute("aria-current", v === k); });
   requestAnimationFrame(() => { drawIts(); drawDid(); });
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
 new ResizeObserver(drawIts).observe($("its-svg"));
 new ResizeObserver(drawDid).observe($("did-svg"));
 route();
