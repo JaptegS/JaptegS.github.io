@@ -57,7 +57,7 @@
 /* Layout idea: a centred name with a small spaced menu and a hairline, like a journal masthead;
    below it, one centred reading column. Contact links at the foot of every page. */
 :root {
-  --paper: #e9e7e1;
+  --paper: #eee8df;
   --bar: #46604f;
   --bar-ink: #f2f4ef;
   --bar-soft: #d2dbd4;
@@ -247,7 +247,7 @@ h1.lede { margin-bottom: 20px; }
 .news { display: flex; align-items: center; gap: 12px; margin: -36px auto 48px; padding: 10px 18px; max-width: none;
   border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, transparent); font-size: .92rem; text-decoration: none; }
 .news:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); text-decoration: none; color: inherit; }
-.news .tag { background: var(--accent); color: var(--paper); font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; flex: none; }
+.news .tag { background: #b0603c; color: var(--paper); font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; flex: none; }
 .news i { font-family: var(--font-display); font-size: 1rem; }
 .tiles { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
 .tile { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; text-decoration: none; color: inherit;
@@ -277,31 +277,69 @@ h1.lede { margin-bottom: 20px; }
 .tile.soon:hover, .card.soon:hover { transform: none; box-shadow: none; }
 .card.soon:hover { box-shadow: 0 1px 0 var(--hair), 0 10px 30px -18px rgba(0,0,0,.25); }
 .tile .go.txt { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+
+.band { background: var(--accent); color: var(--paper); border-radius: 18px; margin: 0 0 40px; padding: 32px 34px; }
+.band-in { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 30px; align-items: center; }
+.band img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px #efe2c9; }
+.band h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4vw, 2.7rem); line-height: 1.1; margin: 0 0 6px; color: var(--paper); }
+.band .role { margin: 0; font-weight: 600; font-size: 1.05rem; }
+.band .aff { margin: 2px 0 14px; opacity: .85; font-size: .95rem; }
+.band .bl { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.band .bl a { color: var(--paper); text-decoration: none; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 3px 13px; font-size: .84rem; font-weight: 500; }
+.band .bl a:hover { background: var(--paper); color: var(--accent); }
+.hi2 { font-family: var(--font-display); font-size: clamp(1.45rem, 2.6vw, 1.85rem); line-height: 1.3; margin: 0 0 12px; }
+.intro2 { color: var(--soft); margin: 0 0 24px; } .intro2 + .news { margin-top: 0; }
+@media (max-width: 640px) { .band { padding: 24px 20px; } .band-in { grid-template-columns: 1fr; text-align: center; gap: 16px; } .band img { margin: 0 auto; width: 120px; height: 120px; } .band .bl { justify-content: center; } }
+
+.band { margin: 0 0 40px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px 28px; justify-content: flex-start; border-bottom: 1px solid var(--hair); padding: 14px 4px 0; margin: 0 0 36px; }
+.tabs a { color: var(--soft); text-decoration: none; font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: 6px 0 12px; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+main { padding-top: 40px; }
+@media (max-width: 640px) { .tabs { gap: 4px 18px; justify-content: center; } .tabs a { letter-spacing: .08em; } main { padding-top: 28px; } }
+
+.prof { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 40px; align-items: center; margin: 8px 0 44px; }
+.prof img { width: 170px; height: 170px; object-fit: cover; border-radius: 4px; box-shadow: 0 12px 28px -12px rgba(0,0,0,.35); }
+.prof h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.2rem, 4.6vw, 3.1rem); line-height: 1.05; margin: 0 0 10px; }
+.prof .role { color: var(--soft); font-size: clamp(1.05rem, 2vw, 1.3rem); margin: 0 0 14px; }
+.prof .orcid { display: flex; align-items: center; gap: 10px; margin: 0; font-size: .95rem; }
+.prof .orcid svg { width: 24px; height: 24px; flex: none; }
+.prof .orcid a { font-weight: 600; text-decoration-color: currentColor; }
+.tabbar { border-top: 3px solid var(--accent); background: color-mix(in srgb, #fff 45%, var(--paper)); box-shadow: 0 10px 18px -14px rgba(0,0,0,.25); }
+.tabs2 { max-width: 820px; margin: 0 auto; display: flex; flex-wrap: wrap; padding: 0 clamp(22px,5vw,48px); box-sizing: content-box; }
+.tabs2 a { position: relative; padding: 18px 26px; font-weight: 600; font-size: 1rem; text-decoration: none; color: var(--ink); }
+.tabs2 a { transition: background-color .18s ease, color .18s ease; }
+.tabs2 a:not([aria-current="page"]):hover, .tabs2 a:not([aria-current="page"]):focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.tabs2 a[aria-current="page"] { background: var(--accent); color: var(--paper); }
+.tabs2 a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); border: 12px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
+main + .tabbar + main { padding-top: 48px; }
+main:has(+ .tabbar) { padding-bottom: 0; }
+@media (max-width: 640px) {
+  .prof { grid-template-columns: 1fr; text-align: center; gap: 18px; }
+  .prof img { margin: 0 auto; width: 130px; height: 130px; }
+  .prof .orcid { justify-content: center; }
+  .tabs2 { justify-content: center; padding: 0 8px; }
+  .tabs2 a { padding: 13px 12px; font-size: .9rem; }
+}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="name" href="index.html">Japteg Singh</a>
-    <nav aria-label="Pages">
-      <a href="index.html" aria-current="page">About</a>
-      <a href="research.html">Research</a>
-      <a href="publications.html">Publications</a>
-      <a href="lectures.html">Lectures</a>
-      <a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a>
-    </nav>
-  </div>
-</header>
+<header class="topbar"></header>
 <main>
   <div class="measure">
-      <div class="hello">
-      <img class="headshot" src="headshot.jpg" alt="Japteg Singh" width="168" height="168">
-      <div>
-      <p class="hi">Hi, I'm Japteg.</p>
-      <h1 class="lede">I study health inequalities:<br> who gets care, who doesn't,<br class="w"> and what we can do to change that.</h1>
-      <p class="intro">Before my PhD I worked inside public health, as an epidemiologist and in implementation science. That's still where my questions come from: real programs, real people and routine health data, analysed with quasi-experimental methods.</p>
-      </div>
-      </div>
+      <div class="band"><div class="band-in">
+        <img src="headshot.jpg" alt="Japteg Singh" width="150" height="150">
+        <div>
+          <h1>Japteg Singh</h1>
+          <p class="role">PhD Candidate in Epidemiology</p>
+          <p class="aff">Department of Epidemiology, Biostatistics and Occupational Health, McGill University</p>
+          <p class="bl"><a href="mailto:japteg.singh@mail.mcgill.ca">Email</a><a href="https://orcid.org/0000-0002-8203-0574" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=2znlkowAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><a href="https://www.linkedin.com/in/japteg/" target="_blank" rel="noopener">LinkedIn</a><a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a></p>
+        </div>
+      </div></div>
+      </div></main><div class="tabbar"><nav class="tabs2" aria-label="Pages"><a href="index.html" aria-current="page">About</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="lectures.html">Lectures</a><a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a></nav></div><main><div class="measure">
+      <p class="hi2">I study health inequalities: who gets care, who doesn't, and what we can do to change that.</p>
+      <p class="intro2">Before my PhD I worked inside public health, as an epidemiologist and in implementation science. That's still where my questions come from: real programs, real people and routine health data, analysed with quasi-experimental methods.</p>
       <a class="news" href="https://doi.org/10.3389/fpubh.2026.1961704" target="_blank" rel="noopener"><span class="tag">New</span><span>Our paper on the public health nursing workforce is out in <i>Frontiers in Public Health</i> →</span></a>
       <section id="about">
         <details class="fold">
