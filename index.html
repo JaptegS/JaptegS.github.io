@@ -212,7 +212,7 @@ footer .links a:hover { color: var(--accent); }
 
 @media (max-width: 600px) {
   .topbar-inner { padding: 28px 20px 0; }
-  .topbar nav { gap: 22px; }
+  .topbar nav { gap: 8px 16px; flex-wrap: wrap; } .topbar nav a { letter-spacing: .1em; }
   main { padding: 44px 20px 48px; }
   .lede { margin-bottom: 44px; }
 }
@@ -225,6 +225,57 @@ footer .links a:hover { color: var(--accent); }
   main > .measure > *:nth-child(3) { animation-delay: .12s; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+
+.hi { font-family: var(--font-display); font-style: italic; color: var(--accent); font-size: 1.3rem; text-align: center; margin: 0 0 6px; }
+h1.lede { margin-bottom: 20px; }
+.intro { color: var(--soft); text-align: center; max-width: 620px; margin: 0 auto 64px; }
+@media (max-width: 600px) { .intro { margin-bottom: 44px; } }
+.hello { display: grid; grid-template-columns: 168px minmax(0,1fr); gap: 36px; align-items: center; margin: 0 0 56px; }
+.hello .headshot { width: 168px; height: 168px; margin: 0; box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--hair); }
+.hello .hi, .hello h1.lede, .hello .intro { text-align: left; margin-left: 0; margin-right: 0; }
+.hello h1.lede { font-size: clamp(1.9rem, 3.6vw, 2.6rem); margin-bottom: 14px; max-width: none; }
+.hello .intro { margin-bottom: 0; max-width: 560px; }
+.hello + .news { margin-top: 0; }
+@media (max-width: 640px) {
+  .hello { grid-template-columns: 1fr; gap: 18px; text-align: center; margin-bottom: 36px; }
+  .hello .headshot { width: 128px; height: 128px; margin: 0 auto; }
+  .hello .hi, .hello h1.lede, .hello .intro { text-align: center; margin-left: auto; margin-right: auto; }
+  .hello + .news { margin-top: 0; }
+}
+/* New: news banner, research tiles, contact line */
+.news { display: flex; align-items: center; gap: 12px; margin: -36px auto 48px; padding: 10px 18px; max-width: none;
+  border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, transparent); font-size: .92rem; text-decoration: none; }
+.news:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); text-decoration: none; color: inherit; }
+.news .tag { background: var(--accent); color: var(--paper); font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; flex: none; }
+.news i { font-family: var(--font-display); font-size: 1rem; }
+.tiles { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+.tile { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; text-decoration: none; color: inherit;
+  background: var(--tbg); transition: transform .2s ease, box-shadow .2s ease; }
+.tile:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(0,0,0,.35); text-decoration: none; color: inherit; }
+.tile svg { width: 46px; height: 46px; flex: none; }
+.tile .t { font-family: var(--font-display); font-weight: 500; font-size: 1.12rem; line-height: 1.25; display: block; }
+.tile .k { font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--tc); display: block; margin-bottom: 1px; }
+.tile .go { margin-left: auto; color: var(--tc); font-weight: 600; transition: transform .2s ease; }
+.tile:hover .go { transform: translateX(3px); }
+.tw { --tc: #3f6a54; --tbg: color-mix(in srgb, #3f6a54 13%, var(--paper)); }
+.ts { --tc: #b0603c; --tbg: color-mix(in srgb, #c9714a 15%, var(--paper)); }
+.tc { --tc: #8a6a1f; --tbg: color-mix(in srgb, #c9a23e 19%, var(--paper)); }
+.tl { --tc: #3f6283; --tbg: color-mix(in srgb, #4d7396 15%, var(--paper)); }
+#research { margin-bottom: 36px; }
+
+.contact { margin: 8px 0 40px; padding: 22px 26px; border-radius: 16px; background: var(--accent); color: var(--paper);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+.contact p { margin: 0; flex: 1 1 360px; }
+.contact b { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; display: block; }
+.contact span { opacity: .9; font-size: .95rem; }
+.contact a { background: var(--paper); color: var(--accent); text-decoration: none; font-weight: 600; padding: 9px 20px; border-radius: 999px; flex: none; }
+.contact a:hover { color: var(--ink); }
+@media (max-width: 600px) { .tiles { grid-template-columns: 1fr; } .news { border-radius: 16px; align-items: flex-start; flex-direction: column; gap: 6px; margin-top: -24px; } }
+
+.tile.soon, .card.soon { cursor: default; }
+.tile.soon:hover, .card.soon:hover { transform: none; box-shadow: none; }
+.card.soon:hover { box-shadow: 0 1px 0 var(--hair), 0 10px 30px -18px rgba(0,0,0,.25); }
+.tile .go.txt { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
 </style>
 </head>
 <body>
@@ -233,6 +284,7 @@ footer .links a:hover { color: var(--accent); }
     <a class="name" href="index.html">Japteg Singh</a>
     <nav aria-label="Pages">
       <a href="index.html" aria-current="page">About</a>
+      <a href="research.html">Research</a>
       <a href="publications.html">Publications</a>
       <a href="lectures.html">Lectures</a>
       <a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a>
@@ -241,8 +293,15 @@ footer .links a:hover { color: var(--accent); }
 </header>
 <main>
   <div class="measure">
-      <img class="headshot" src="headshot.jpg" alt="Japteg Singh" width="140" height="140">
-      <p class="lede"> PhD candidate in epidemiology researching <em> health inequalities</em> and access to care.</p>
+      <div class="hello">
+      <img class="headshot" src="headshot.jpg" alt="Japteg Singh" width="168" height="168">
+      <div>
+      <p class="hi">Hi, I'm Japteg.</p>
+      <h1 class="lede">I study health inequalities: who gets care, who doesn't, and what we can do to change that.</h1>
+      <p class="intro">Before my PhD I worked inside public health, as an epidemiologist and in implementation science. That's still where my questions come from: real programs, real people and routine health data, analysed with quasi-experimental methods.</p>
+      </div>
+      </div>
+      <a class="news" href="publications.html"><span class="tag">New</span><span>Our paper on the public health nursing workforce is out in <i>Frontiers in Public Health</i> →</span></a>
       <section id="about">
         <details class="fold">
         <summary><h2>About</h2></summary>
@@ -256,6 +315,12 @@ footer .links a:hover { color: var(--accent); }
         </details>
       </section>
 
+      <section id="research">
+        <details class="fold">
+        <summary><h2>Research</h2></summary>
+        <div class="tiles"><div class="tile tc soon"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="var(--tc)"/><rect x="12" y="20" width="5" height="14" rx="1" fill="var(--paper)"/><rect x="20" y="13" width="5" height="21" rx="1" fill="var(--paper)"/><rect x="28" y="24" width="5" height="10" rx="1" fill="var(--paper)"/></svg><span><span class="k">Dissertation</span><span class="t">Cancer screening and immigration</span></span><span class="go txt">Soon</span></div><a class="tile tw" href="research-workforce.html"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="var(--tc)"/><circle cx="16" cy="19" r="4" fill="var(--paper)"/><circle cx="30" cy="19" r="4" fill="var(--paper)"/><circle cx="23" cy="16" r="5" fill="var(--paper)"/><path d="M9 33q0-8 7-8t7 8zM23 33q0-8 7-8t7 8z" fill="var(--paper)"/><path d="M15 34q0-11 8-11t8 11z" fill="var(--paper)"/></svg><span><span class="k">Workforce</span><span class="t">The public health workforce</span></span><span class="go">→</span></a><div class="tile tl soon"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="var(--tc)"/><path d="M10 25h6l3-6 5 12 3-6h9" fill="none" stroke="var(--paper)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span><span class="k">Behavioural intervention</span><span class="t">Healthy lifestyle program</span></span><span class="go txt">Soon</span></div><div class="tile ts soon"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="var(--tc)"/><rect x="10" y="12" width="20" height="13" rx="5" fill="var(--paper)"/><path d="M14 24l-2 6 7-5z" fill="var(--paper)"/><rect x="18" y="22" width="18" height="12" rx="5" fill="none" stroke="var(--paper)" stroke-width="2"/></svg><span><span class="k">Implementation science</span><span class="t">Serious illness conversations</span></span><span class="go txt">Soon</span></div></div>
+        </details>
+      </section>
 
       <section id="education">
         <details class="fold">
@@ -293,6 +358,8 @@ footer .links a:hover { color: var(--accent); }
       </section>
 
       <p class="pubs-link"><a href="publications.html">See publications and presentations →</a></p>
+
+      <div class="contact"><p><b>Let's talk</b><span>Always happy to chat about research and open to collaborating.</span></p><a href="mailto:japteg.singh@mail.mcgill.ca?subject=japteg.com">Email me</a></div>
 
     <footer>
       <div class="links">
