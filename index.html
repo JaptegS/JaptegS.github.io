@@ -233,9 +233,10 @@ h1.lede { margin-bottom: 20px; }
 .hello { display: grid; grid-template-columns: 168px minmax(0,1fr); gap: 36px; align-items: center; margin: 0 0 56px; }
 .hello .headshot { width: 168px; height: 168px; margin: 0; box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--hair); }
 .hello .hi, .hello h1.lede, .hello .intro { text-align: left; margin-left: 0; margin-right: 0; }
-.hello h1.lede { font-size: clamp(1.9rem, 3.6vw, 2.6rem); margin-bottom: 14px; max-width: none; }
+.hello h1.lede { font-size: clamp(1.75rem, 3.2vw, 2.35rem); line-height: 1.22; margin-bottom: 16px; max-width: none; }
 .hello .intro { margin-bottom: 0; max-width: 560px; }
 .hello + .news { margin-top: 0; }
+@media (max-width: 640px) { .hello br.w { display: none; } }
 @media (max-width: 640px) {
   .hello { grid-template-columns: 1fr; gap: 18px; text-align: center; margin-bottom: 36px; }
   .hello .headshot { width: 128px; height: 128px; margin: 0 auto; }
@@ -297,7 +298,7 @@ h1.lede { margin-bottom: 20px; }
       <img class="headshot" src="headshot.jpg" alt="Japteg Singh" width="168" height="168">
       <div>
       <p class="hi">Hi, I'm Japteg.</p>
-      <h1 class="lede">I study health inequalities: who gets care, who doesn't, and what we can do to change that.</h1>
+      <h1 class="lede">I study health inequalities:<br> who gets care, who doesn't,<br class="w"> and what we can do to change that.</h1>
       <p class="intro">Before my PhD I worked inside public health, as an epidemiologist and in implementation science. That's still where my questions come from: real programs, real people and routine health data, analysed with quasi-experimental methods.</p>
       </div>
       </div>
