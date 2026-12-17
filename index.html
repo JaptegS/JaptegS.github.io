@@ -322,6 +322,13 @@ main:has(+ .tabbar) { padding-bottom: 0; }
   .tabs2 { justify-content: center; padding: 0 8px; }
   .tabs2 a { padding: 13px 12px; font-size: .9rem; }
 }
+
+.fold > summary { padding: 8px 12px 0; margin: 0 -12px; border-radius: 8px 8px 0 0; transition: background-color .18s ease; }
+.fold > summary::after { right: 14px; top: 2px; }
+.fold > summary:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.fold > summary:hover h2 { border-bottom-color: var(--accent); color: var(--accent); }
+.fold > summary:hover::after { transform: scale(1.25); }
+.fold[open] > summary:hover::after { transform: rotate(45deg) scale(1.25); }
 </style>
 </head>
 <body>
@@ -395,8 +402,6 @@ main:has(+ .tabbar) { padding-bottom: 0; }
         </ul>
         </details>
       </section>
-
-      <p class="pubs-link"><a href="publications.html">See publications and presentations →</a></p>
 
     <footer>
       <div class="links">
