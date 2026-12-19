@@ -336,11 +336,30 @@ main:has(+ .tabbar) { padding-bottom: 0; }
 .tabbar.stuck { box-shadow: 0 6px 18px -8px rgba(0,0,0,.3); }
 .tabbar.stuck .tabs2 a { padding-top: 12px; padding-bottom: 12px; }
 .tabbar.stuck .tabs2 a[aria-current="page"]::after { display: none; }
+
+/* Phones: tabs on one line (swipe sideways if a screen is very narrow) */
+@media (max-width: 640px) {
+  .tabs2 { flex-wrap: nowrap; justify-content: space-between; overflow-x: auto; scrollbar-width: none; padding: 0 6px; }
+  .tabs2::-webkit-scrollbar { display: none; }
+  .tabs2 a { flex: none; padding: 13px 9px; font-size: .84rem; }
+  .tabbar.stuck .tabs2 a { padding-top: 10px; padding-bottom: 10px; }
+}
+
+@media (max-width: 640px) {
+  main.hdr { padding-top: 18px; }
+  .band { margin-bottom: 18px; padding: 22px 16px; }
+  .band .bl { gap: 5px; }
+  .band .bl a { font-size: .74rem; padding: 3px 8px; }
+  .hdr + .tabbar + main { padding-top: 32px; }
+}
+.hdr { padding-bottom: 0 !important; }
+.hdr + .tabbar + main { padding-top: 48px; }
+@media (max-width: 640px) { .hdr + .tabbar + main { padding-top: 32px; } }
 </style>
 </head>
 <body>
 <header class="topbar"></header>
-<main>
+<main class="hdr">
   <div class="measure">
       <div class="band"><div class="band-in">
         <img src="headshot.jpg" alt="Japteg Singh" width="150" height="150">
