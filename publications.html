@@ -392,13 +392,24 @@ footer .links a:hover { color: var(--accent); }
   renderStats();
 
   /* Live citation counts from OpenAlex, looked up by DOI */
+  /* One request at a time (OpenAlex limits bursts), with retries if a request is refused */
+  var queue = [];
   document.querySelectorAll('.pub .actions').forEach(function (row) {
     var link = row.querySelector('a.chip[href*="doi.org/"]');
-    if (!link) return;
+    if (link) { queue.push(link); pending++; }
+  });
+  function lookup(link, tries) {
     var doi = link.getAttribute('href').split('doi.org/')[1];
-    pending++;
-    fetch('https://api.openalex.org/works/https://doi.org/' + doi + '?select=cited_by_count')
-      .then(function (r) { return r.ok ? r.json() : null; })
+    return fetch('https://api.openalex.org/works/https://doi.org/' + doi + '?select=cited_by_count')
+      .then(function (r) {
+        if (r.status === 429 && tries < 2) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return lookup(link, tries + 1); });
+        return r.ok ? r.json() : null;
+      });
+  }
+  function next() {
+    var link = queue.shift();
+    if (!link) return;
+    lookup(link, 0)
       .then(function (d) {
         if (!d || !d.cited_by_count) return;
         totalCites += d.cited_by_count;
@@ -408,8 +419,9 @@ footer .links a:hover { color: var(--accent); }
         link.insertAdjacentElement('afterend', span);
       })
       .catch(function () {})
-      .then(function () { pending--; renderStats(); });
-  });
+      .then(function () { pending--; renderStats(); setTimeout(next, 120); });
+  }
+  next();
 
   /* Filters */
   var buttons = document.querySelectorAll('.filter');
