@@ -329,6 +329,13 @@ main:has(+ .tabbar) { padding-bottom: 0; }
 .fold > summary:hover h2 { border-bottom-color: var(--accent); color: var(--accent); }
 .fold > summary:hover::after { transform: scale(1.25); }
 .fold[open] > summary:hover::after { transform: rotate(45deg) scale(1.25); }
+
+/* Tabs stay at the top of the screen when scrolling */
+.tabbar { position: sticky; top: 0; z-index: 50; transition: box-shadow .2s ease; }
+.tabs2 a { transition: background-color .18s ease, color .18s ease, padding .2s ease; }
+.tabbar.stuck { box-shadow: 0 6px 18px -8px rgba(0,0,0,.3); }
+.tabbar.stuck .tabs2 a { padding-top: 12px; padding-bottom: 12px; }
+.tabbar.stuck .tabs2 a[aria-current="page"]::after { display: none; }
 </style>
 </head>
 <body>
@@ -412,5 +419,15 @@ main:has(+ .tabbar) { padding-bottom: 0; }
   </div>
 </main>
 <script data-goatcounter="https://japteg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function () {
+  var bar = document.querySelector('.tabbar');
+  if (!bar || !('IntersectionObserver' in window)) return;
+  var mark = document.createElement('div');
+  mark.style.height = '1px';
+  bar.parentNode.insertBefore(mark, bar);
+  new IntersectionObserver(function (e) { bar.classList.toggle('stuck', !e[0].isIntersecting); }).observe(mark);
+})();
+</script>
 </body>
 </html>
