@@ -318,6 +318,8 @@ header{padding:6px max(2vw,16px) 14px}
 .card3 .fig{border:0;border-radius:0;height:min(56vh,520px);min-height:260px;box-shadow:none;background:none}
 .cbar{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.crow.sub2{border-top:1px dashed var(--line);padding-top:8px}
+.crow.sub2 .cl:first-child{color:var(--ink);font-weight:600}
 .cl{font-size:.82rem;color:var(--mute);font-weight:500}
 .seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .seg2 button{font:inherit;font-size:.86rem;color:var(--ink);background:none;border:0;padding:5px 12px;min-height:38px;cursor:pointer;line-height:1.2;display:inline-flex;flex-direction:column;justify-content:center;align-items:center}
@@ -336,7 +338,21 @@ header{padding:6px max(2vw,16px) 14px}
 .ex{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;font-size:.88rem;line-height:1.5}
 .ex p{margin:4px 0 0}
 .exl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);cursor:pointer}
-.why .exl{cursor:default}
+.why .exl,.read .exl,.calc .exl{cursor:default}
+.calc .eqn{margin:6px 0 0;font-variant-numeric:tabular-nums;line-height:1.45}
+.calc .eqn span{font-weight:600;color:var(--ink)}
+.calc .eqn b{font-weight:700}.calc b.bad{color:var(--maroon)}.calc b.ok{color:var(--okc)}
+.calc .note{margin:6px 0 0;font-size:.78rem;color:var(--mute)}
+.cbars{display:block;width:100%;max-width:300px;height:auto;margin:8px 0 2px}
+.cbars .bl{font-size:12px;fill:var(--mute);font-weight:500}
+.cbars .bv{font-size:12px;font-weight:700;fill:var(--ink)}
+.calc .eqn{font-size:.82rem}
+.cfk{font-weight:600;color:var(--ink)}
+#chkBox p{margin:4px 0 0}
+.key{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+.key li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;line-height:1.4}
+.key svg{width:30px;height:12px;margin-top:4px}
+.key b{font-weight:600;color:var(--ink)}
 .why b.bad{color:var(--maroon)}.why b.ok{color:var(--okc)}
 .atabs button[aria-pressed=true]{background:var(--navy);color:#fff}
 @media(min-width:901px) and (min-height:620px){
@@ -344,6 +360,13 @@ header{padding:6px max(2vw,16px) 14px}
   .card3 .fig{flex:1;height:auto;min-height:200px}
 }
 @media(max-width:900px){.expl{grid-template-columns:1fr}.res{margin-left:0;width:100%}.card3 .fig{height:300px}}
+
+/* chart less flat: explanation moves to a column on the right of the chart */
+@media(min-width:1101px){
+  .lab3{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+  .lab3 .atabs{grid-column:1/-1}
+  .lab3 .expl{grid-template-columns:1fr;align-content:start;overflow-y:auto}
+}
 </style>
 <main class="lab3">
 <nav class="atabs" id="atabs" aria-label="Assumptions"><span class="atl">Assumptions</span></nav>
@@ -354,9 +377,17 @@ header{padding:6px max(2vw,16px) 14px}
   <p class="wintip" id="winTip" hidden></p>
 </section>
 <section class="expl" id="expl">
+  <div class="ex read" id="readBox"><span class="exl">How to read the chart</span>
+    <ul class="key">
+      <li><svg viewBox="0 0 30 12"><line x1="1" x2="29" y1="6" y2="6" stroke="var(--blue)" stroke-width="3"/><circle cx="15" cy="6" r="3.2" fill="var(--blue)"/></svg><span><b>Observed</b> hospitalizations, youth below the legal age</span></li>
+      <li><svg viewBox="0 0 30 12"><line x1="15" x2="15" y1="0" y2="12" stroke="var(--gold)" stroke-width="2.5"/></svg><span><b>Legalization</b>, October 2018</span></li>
+      <li><svg viewBox="0 0 30 12"><line x1="1" x2="29" y1="6" y2="6" stroke="var(--cf)" stroke-width="2.6" stroke-dasharray="7 5"/></svg><span><b>Estimated counterfactual</b>: what the ITS model projects without legalization</span></li>
+      <li><svg viewBox="0 0 30 12"><line x1="1" x2="29" y1="6" y2="6" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 4"/></svg><span><b>True counterfactual</b>: what really would have happened, known only because the data are simulated</span></li>
+      <li><svg viewBox="0 0 30 12"><rect x="1" y="1" width="28" height="10" rx="2" fill="var(--maroon)" opacity=".3"/></svg><span><b>Bias</b>: the gap between the two counterfactuals</span></li>
+    </ul>
+  </div>
   <div class="ex why"><span class="exl">Why</span><p id="whyTxt" aria-live="polite"></p></div>
-  <details class="ex" id="chkBox"><summary class="exl">How to check</summary><p id="chkTxt"></p></details>
-  <details class="ex" id="fixBox"><summary class="exl">How to fix</summary><p id="fixTxt"></p></details>
+  <details class="ex" id="chkBox"><summary class="exl">How to check and fix</summary><p><b class="cfk">Check:</b> <span id="chkTxt"></span></p><p><b class="cfk">Fix:</b> <span id="fixTxt"></span></p></details>
 </section>
 </main>
 
@@ -525,10 +556,12 @@ function draw() {
   if (S.cmp) L.push([ys(M.pred(M.bC, N - 1, true)), 'comparison', 'var(--cmp)']);
   L.sort((p, q) => p[0] - q[0]); for (let k = 1; k < L.length; k++) if (L[k][0] - L[k - 1][0] < 15) L[k][0] = L[k - 1][0] + 15;
   L.forEach(([y, t, c]) => g += `<text x="${xe}" y="${y + 4}" fill="${c}" font-size="12.5" font-weight="500">${t}</text>`);
+  { const xq = xs(N - 1) - 30, yo = ys(fe(N - 1, true));
+    g += `<line x1="${xq}" x2="${xq}" y1="${yo}" y2="${yg}" stroke="var(--cf)" stroke-width="2" stroke-dasharray="1 0"/><line x1="${xq - 4}" x2="${xq + 4}" y1="${yo}" y2="${yo}" stroke="var(--cf)" stroke-width="2"/><line x1="${xq - 4}" x2="${xq + 4}" y1="${yg}" y2="${yg}" stroke="var(--cf)" stroke-width="2"/><text transform="translate(${xq - 7} ${(yo + yg) / 2}) rotate(-90)" text-anchor="middle" class="halo" fill="var(--cf)" font-size="12" font-weight="600">estimate ${f0(Math.round(fe(N - 1, true)) - Math.round(M.guess(N - 1)))}</text>`; }
   /* the bracket goes where the error is: between the counterfactuals, or (for a misspecified impact model) between the fitted and the true observed line */
   const cfGap = Math.abs(M0.guess(N - 1) - M0.trueCF(N - 1));
   let y1 = yg, y2 = yt;
-  if (Math.abs(bias) >= 1 && cfGap < 3) { y1 = ys(fe(N - 1, true)); y2 = ys(M.trueCF(N - 1) + M.truth); g += `<circle cx="${xs(N - 1)}" cy="${y2}" r="4" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`; }
+  if (Math.abs(bias) >= 1 && cfGap < 3) { y1 = ys(fe(N - 1, true)); y2 = ys(M.trueCF(N - 1) + M.truth); g += `<circle cx="${xs(N - 1)}" cy="${y2}" r="4" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${xs(N - 1) - 8}" y="${y2 + 18}" text-anchor="end" class="halo" fill="var(--ink)" font-size="12">true end</text>`; }
   if (Math.abs(bias) >= 1) { const xb = xs(N - 1) - 6, ym = (y1 + y2) / 2, yg = y1, yt = y2;
     g += `<line x1="${xb}" x2="${xb}" y1="${yg}" y2="${yt}" stroke="var(--maroon)" stroke-width="2.5"/><line x1="${xb - 5}" x2="${xb + 1}" y1="${yg}" y2="${yg}" stroke="var(--maroon)" stroke-width="2"/><line x1="${xb - 5}" x2="${xb + 1}" y1="${yt}" y2="${yt}" stroke="var(--maroon)" stroke-width="2"/><text x="${xb - 9}" y="${ym + 5}" text-anchor="end" class="halo" fill="var(--maroon)" font-size="14" font-weight="700">bias ${f0(bias)}</text>`; }
   else g += `<text x="${xs(N - 1) - 8}" y="${Math.min(yg, yt) - 10}" text-anchor="end" class="halo" fill="var(--okc)" font-size="14" font-weight="700">no bias</text>`;
@@ -543,7 +576,7 @@ function draw() {
   if (tab === 1) {
     row(lab('Assumption'), seg([['Holds', 'good', !S.curve, () => S.curve = 0], ['Violated<small>the trend curves</small>', 'bad', !!S.curve, () => { S.curve = 1; S.w0 = OFF; }]]),
         lab('Fix'), seg([['Straight line', 'neu', S.model === 'lin', () => S.model = 'lin'], ['Curve<small>quadratic in time</small>', 'good', S.model === 'quad', () => S.model = 'quad']]));
-    row(lab('Pre-period'), seg([['Too few<small>3 quarters</small>', 'neu', S.w0 === T0 - 3, () => { S.w0 = T0 - 3; S.curve = 0; S.model = 'lin'; }], ['Just right<small>15 quarters</small>', 'good', S.w0 === OFF, () => S.w0 = OFF], ['Too much<small>20 quarters</small>', 'bad', S.w0 === 0, () => { S.w0 = 0; S.curve = 0; S.model = 'lin'; }]]), lab('or drag the slider under the chart'));
+    const r2 = row(lab('Pre-period data'), seg([['Too few<small>3 quarters</small>', 'neu', S.w0 === T0 - 3, () => { S.w0 = T0 - 3; S.curve = 0; S.model = 'lin'; }], ['Just right<small>15 quarters</small>', 'good', S.w0 === OFF, () => S.w0 = OFF], ['Too much<small>20 quarters</small>', 'bad', S.w0 === 0, () => { S.w0 = 0; S.curve = 0; S.model = 'lin'; }]]), lab('or drag the slider under the chart')); r2.classList.add('sub2');
   } else if (tab === 2) {
     row(lab('Assumption'), seg([['Holds', 'good', !S.coding, () => S.coding = 0], ['Violated<small>new coding system</small>', 'bad', !!S.coding, () => S.coding = 1]]),
         lab('Fix'), seg([['No comparison', 'neu', !S.cmp, () => S.cmp = 0], ['Add comparison group', 'good', !!S.cmp, () => S.cmp = 1]]));
@@ -552,15 +585,19 @@ function draw() {
   } else if (tab === 4) {
     row(lab('Assumption'), seg([['Holds', 'good', !S.event && !S.spill, () => { S.event = 0; S.spill = 0; }], ['Violated<small>youth-only campaign</small>', 'bad', !!S.event, () => { S.event = 1; S.spill = 0; }], ['Violated<small>spillover</small>', 'bad', !!S.spill, () => { S.event = 0; S.spill = 1; }]]));
   }
+  /* the estimate, true effect and bias at Q1 2022, from rounded values so the arithmetic adds up */
+  const rO = Math.round(M0.pred(M0.bE, N - 1, true)), rG = Math.round(M0.guess(N - 1)), rTO = Math.round(M0.trueCF(N - 1) + M0.truth), rT = Math.round(M0.trueCF(N - 1));
+  const cEst = rO - rG, cTru = rTO - rT, cBias = cEst - cTru;
+  const n = v => (v < 0 ? '\u2212' : '') + Math.abs(v), sg = v => (v > 0 ? '+' : '') + n(v);
   const res = document.createElement('span'); res.className = 'res ' + (Math.abs(bias) >= 1 ? 'bad' : 'ok');
-  res.innerHTML = `<b>Bias ${f0(bias)}</b> · estimate ${f0(M.est)} vs true ${f0(M.truth)}${Math.abs(rerr) >= 3 ? ` · random error ${f0(rerr)}` : ''}`;
+  res.innerHTML = Math.abs(rerr) >= 3 ? `<b>Bias ${f0(bias)}</b> · estimate ${f0(M.est)} vs true ${f0(M.truth)} · random error ${f0(rerr)}` : `<b>Bias ${sg(cBias)}</b> = estimate ${n(cEst)} \u2212 true effect (${n(cTru)})`;
   (cb.lastElementChild || row()).appendChild(res);
 
   /* titles and explanation */
   $('aTitle').textContent = T.title; $('aSub').textContent = T.sub();
   $('whyTxt').innerHTML = why(M, bias, rerr);
   $('chkTxt').textContent = T.chk; $('fixTxt').textContent = T.fix;
-  $('chkBox').hidden = $('fixBox').hidden = !tab;
+  $('chkBox').hidden = !tab; $('readBox').hidden = !!tab;
   $('winTip').hidden = !ui.win || S.w0 === OFF;
   $('winTip').textContent = ZONE[zoneOf(T0 - S.w0)].tip(T0 - S.w0);
 }
@@ -595,7 +632,7 @@ svg.addEventListener('keydown', e => { const h = e.target.closest('[data-drag]')
   const k = h.dataset.drag; draw(); svg.querySelector(`[data-drag=${k}]`)?.focus({ preventScroll: true }); });
 /* ---------- assumptions ---------- */
 const TABS = {
-  0: { title: 'Every assumption holds', sub: () => 'The estimated counterfactual lands on the true one, so there is no bias. Pick an assumption above to see what happens when it\u2019s violated.', chk: '', fix: '' },
+  0: { title: 'Every assumption holds', sub: () => 'This page uses simulated data, so we know the true counterfactual: what really would have happened without legalization. Break one assumption at a time and see how far the ITS estimate moves from the truth. Start with 1 Trend.', chk: '', fix: '' },
   1: { name: 'Trend', title: 'Without legalization, the trend would have continued in the shape we model',
        sub: () => S.curve ? 'Hospitalizations were levelling off before legalization, but the model fits a straight line.' : S.w0 !== OFF ? 'The trend is straight; what changes is how many quarters before legalization the model uses.' : 'The true trend is straight, and the model fits a straight line.',
        chk: 'Plot the whole series and look for curvature or earlier changes in trend; check that the estimate holds up under other trend models.',
@@ -621,7 +658,7 @@ function go(n) {
   draw();
 }
 [1, 2, 3, 4].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; b.innerHTML = `<span class="tn">${n}</span>${TABS[n].name}`; b.onclick = () => go(tab === n ? 0 : n); $('atabs').appendChild(b); });
-const wide = matchMedia('(min-width: 901px)').matches; $('chkBox').open = wide; $('fixBox').open = wide;
+const wide = matchMedia('(min-width: 901px)').matches; $('chkBox').open = wide;
 new ResizeObserver(draw).observe(svg);
 go(0);
 }
