@@ -57,8 +57,8 @@ header{position:relative}
 <nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html" aria-current="page">Interrupted time series</a><a href="quasi-experimental.html#did">Difference-in-differences</a><a href="quasi-experimental.html#rdd">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
 
 <div class="intro">
-  <h1>Interrupted time series</h1>
-  <nav class="mode" aria-label="ITS: learn or try"><a href="its-story.html">1 · Learn it</a><a href="its-lab.html" aria-current="page">2 · Try it</a></nav>
+  <h1 class="vh">Interrupted time series</h1>
+  <nav class="mode" aria-label="ITS: learn or try"><a href="its-story.html">Learn it</a><a href="its-lab.html" aria-current="page">Try it</a></nav>
   <div class="question"><span class="ql">The question</span><p>Did legalizing recreational cannabis in Canada in October 2018 change hospitalizations among youth below the legal age?</p></div>
 </div>
 </header>
@@ -79,88 +79,6 @@ header{position:relative}
 .eq sub{font-size:.68em}
 .c0{color:var(--c0);font-weight:600}.c2{color:var(--accent);font-weight:600}
 </style>
-<main class="lab">
-<nav class="atabs" id="atabs" aria-label="Assumptions"><span class="atl">Assumptions</span></nav>
-<div class="steps">
-  <div class="listhead"><p>ITS is unbiased only if every assumption holds. Each one opens <b>violated</b>; switch it to <b>Holds</b>, or try the fix.</p></div>
-  <div class="stepbody" id="stepBody">
-
-
-
-<section class="item" data-step="1">
-  <button type="button" class="ihead"><span class="num">1</span><span class="it"><span class="eyebrow">Trend</span><b>Without legalization, the trend would have continued in the shape we model</b></span></button>
-  <div class="ibody">
-    <p class="term">Correctly specified secular trend</p>
-    <div class="seg hv"><button type="button" data-pick="curve:0" data-good>Holds<small>the trend is straight</small></button><button type="button" data-pick="curve:1" data-bad>Violated<small>the trend curves</small></button></div>
-    <p class="viol"><b>If it's violated:</b> hospitalizations were levelling off, but a straight line keeps climbing. The counterfactual is too high, so the drop looks too big.</p>
-    <p class="lbl fixl">Try the fix: model the trend as</p>
-    <div class="seg fixseg"><button type="button" data-pick="model:lin">Straight line<small>linear in time</small></button><button type="button" data-pick="model:quad" data-good>Curve<small>quadratic in time</small></button></div>
-    <p class="lbl sub">How much pre-period data?</p>
-    <p class="small" style="margin:0 0 8px">Even when the trend is straight, which quarters you fit it to matters. Drag the slider under the chart, or pick one:</p>
-    <div class="seg hv"><button type="button" data-pick="w0:17,curve:0,model:lin">Too few<small>3 quarters</small></button><button type="button" data-pick="w0:5,curve:0,model:lin" data-good>Just right<small>15 quarters</small></button><button type="button" data-pick="w0:0,curve:0,model:lin" data-bad>Too much<small>20 quarters</small></button></div>
-    <p class="small" style="margin-top:6px">Too much reaches back to 2013&ndash;14, when hospitalizations were falling, and mixes two trends: that's bias. Too few isn't biased, but chance sets the slope: check <i>Repeat 200 times</i>.</p>
-    <div class="cfx"><div><span>How to check</span>Plot the whole series; look for curvature or earlier changes in trend; see if the estimate holds up under other trend models.</div><div><span>How to fix</span>Model the curve, start where the current trend began with enough points (often 8 to 12 before and after), or add a comparison group.</div></div>
-  </div>
-</section>
-
-<section class="item" data-step="2">
-  <button type="button" class="ihead"><span class="num">2</span><span class="it"><span class="eyebrow">Co-interventions</span><b>Nothing else that affects hospitalizations changed at the same time</b></span></button>
-  <div class="ibody">
-    <p class="term">No time-varying confounding</p>
-    <div class="seg hv"><button type="button" data-pick="coding:0" data-good>Holds<small>only legalization</small></button><button type="button" data-pick="coding:1" data-bad>Violated<small>new coding system</small></button></div>
-    <p class="viol"><b>If it's violated:</b> in the same quarter, hospitals switched to a coding system that records 10 fewer hospitalizations per 100,000. ITS can't tell the two changes apart, so it credits both to legalization.</p>
-    <p class="lbl fixl">Try the fix</p>
-    <button type="button" class="sw fix" data-k="cmp" aria-pressed="false">Add a comparison group</button>
-    <div class="cfx"><div><span>How to check</span>Find out what else changed around the policy date: other policies, funding, how the outcome was recorded.</div><div><span>How to fix</span>A comparison group that lived through the same change, here youth above the legal age.</div></div>
-  </div>
-</section>
-
-<section class="item" data-step="3">
-  <button type="button" class="ihead"><span class="num">3</span><span class="it"><span class="eyebrow">Impact model</span><b>The model describes how legalization actually changed hospitalizations</b></span></button>
-  <div class="ibody">
-    <p class="term">Correctly specified impact model, chosen in advance</p>
-    <p class="small" style="margin:0 0 8px">Stores opened slowly, so the true effect was a change in slope that only began about 5 quarters after legalization. Which impact model would you fit?</p>
-    <div class="imps">
-      <button type="button" data-pick="imp:level" data-bad data-spark="level"><span class="sp"></span><span class="tx"><b>Change in level</b><small>an immediate, lasting step</small></span><span class="eqm">β<sub>2</sub><i>D</i></span></button>
-      <button type="button" data-pick="imp:slope" data-bad data-spark="slope"><span class="sp"></span><span class="tx"><b>Change in slope</b><small>a gradual change from the start</small></span><span class="eqm">β<sub>3</sub><i>P</i></span></button>
-      <button type="button" data-pick="imp:both" data-bad data-spark="both"><span class="sp"></span><span class="tx"><b>Level and slope</b><small>the standard model</small></span><span class="eqm">β<sub>2</sub><i>D</i> + β<sub>3</sub><i>P</i></span></button>
-      <button type="button" data-pick="imp:lag" data-good data-spark="lag"><span class="sp"></span><span class="tx"><b>Lagged change in slope</b><small>starts 5 quarters later</small></span><span class="eqm">β<sub>3</sub>(<i>P</i> − 5)<sub>+</sub></span></button>
-    </div>
-    <p class="viol"><b>If it's violated:</b> a model that doesn't match the rollout misjudges when and how the effect happened. Here, a change in level alone is far off, the standard model is off a little, and only the lagged model gets it right.</p>
-    <div class="cfx"><div><span>How to check</span>Decide the impact model before seeing the data, from how the policy was rolled out.</div><div><span>How to fix</span>Specify the lag or shape in advance; don't pick whichever fits best.</div></div>
-  </div>
-</section>
-
-<section class="item" data-step="4">
-  <button type="button" class="ihead"><span class="num">4</span><span class="it"><span class="eyebrow">Comparison group</span><b>Without legalization, both groups would have changed in the same way</b></span></button>
-  <div class="ibody">
-    <p class="term">Exchangeability of changes (parallel trends), in a controlled ITS</p>
-    <p class="small">Youth above the legal age are the comparison group. The estimate becomes the difference in changes, so anything that hit both groups cancels.</p>
-    <div class="seg hv"><button type="button" data-pick="event:0,spill:0" data-good>Holds</button><button type="button" data-pick="event:1,spill:0" data-bad>Violated<small>youth-only campaign</small></button><button type="button" data-pick="event:0,spill:1" data-bad>Violated<small>spillover</small></button></div>
-    <p class="viol"><b>If it's violated:</b> a youth-only campaign lowers hospitalizations in the exposed group only, so subtracting the comparison can't remove it. With spillover, older youth buy for younger ones, so the comparison group is partly exposed and the effect shrinks.</p>
-    <div class="cfx"><div><span>How to check</span>Was anything aimed at only one group? Could the comparison group be exposed?</div><div><span>How to fix</span>No design can fix this after the fact; choose a comparison group that rules it out.</div></div>
-  </div>
-</section>
-
-<p class="also">Also worth knowing</p>
-<section class="item" data-step="5">
-  <button type="button" class="ihead"><span class="num">±</span><span class="it"><span class="eyebrow">Bias or random error?</span><b>Not an assumption: why any one study can miss by chance</b></span></button>
-  <div class="ibody">
-    <p class="viol plain">Real data are noisy, so a single study misses the truth a little by chance. Click <b>Repeat 200 times</b> under the chart to run this study 200 times on new data.</p>
-    <ol class="vlist">
-      <li><b>Bias vs variance.</b> Bias is where the 200 estimates centre; variance is how widely they spread. Make the trend curve and the whole cloud moves away from the truth.
-        <div class="seg hv" style="margin-top:8px"><button type="button" data-pick="curve:0" data-good>No bias<small>straight trend</small></button><button type="button" data-pick="curve:1" data-bad>Bias<small>the trend curves</small></button></div>
-        <button type="button" class="linkbtn reroll">Draw a single new sample ↻</button></li>
-      <li><b>Fixing bias can cost precision.</b> In tab 1, the curve model removes the bias, but its estimates spread about four times wider, and using too few pre-period quarters makes the spread enormous. A comparison group adds a second noisy series, which can widen it too.</li>
-      <li><b>Autocorrelation.</b> Neighbouring quarters tend to be similar, so ordinary regression treats them as more independent than they are. The estimate isn't biased, but the standard errors are too small and confidence intervals too narrow. Seasonality does something similar.</li>
-    </ol>
-    <div class="cfx"><div><span>How to check</span>Plot the residuals over time; test for autocorrelation (for example, Durbin–Watson) and look for seasonal patterns.</div><div><span>How to fix</span>Newey–West standard errors, ARIMA models or Prais–Winsten regression; add terms for season.</div></div>
-    <a class="nextlink" href="quasi-experimental.html#did">Next: difference-in-differences →</a>
-  </div>
-</section>
-
-  </div>
-</div>
 <style>
 .caveat{border-left:3px solid var(--maroon);padding:2px 0 2px 10px;margin:10px 0 0}
 .mini{margin:14px 0 6px;font-size:.88rem;font-weight:500;color:var(--mute)}
@@ -227,7 +145,6 @@ header{padding:8px max(2vw,16px) 14px}
   .steps{height:100%}
   .lab .figwrap{position:static;max-height:none;height:100%;overflow:hidden;display:flex;flex-direction:column;gap:8px}
   .lab .figwrap .score{flex:none;max-height:34%;overflow-y:auto}
-  .lab .figwrap .var{flex:none}
   .lab .figwrap .fig{min-height:170px!important}
   .lab .figwrap .fig{flex:1;height:auto;min-height:220px}
   footer{display:none}
@@ -359,24 +276,91 @@ header{padding:6px max(2vw,16px) 10px}
 .question .ql{font-size:.68rem}
 .intro .question p{font-size:clamp(13.5px,1.2vw,15px);line-height:1.4}
 @media(max-width:900px){.atabs{grid-row:1;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.atabs button{flex:none}.atl{display:none}.lab .figwrap{grid-row:2}.lab .steps{grid-row:3}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--mute);padding:2px 4px;flex:none}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:30px;height:12px;flex:none}
+.legend b{color:var(--ink);font-weight:600}
+.item.startitem .ibody{padding-top:18px!important}
+.ihd{margin:0 0 6px!important;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.alist{display:grid;gap:8px;margin-top:14px}
+.alist button{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.alist button:hover{border-color:var(--navy);background:light-dark(#f4f7fc,#16263b)}
+.alist .tn{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:light-dark(#e8edf4,#1e2b3c);color:var(--mute);font-size:.8rem;font-weight:700}
+.alist b{display:block;font-weight:600;font-size:.92rem}
+.alist span span,.alist button>span:last-child{font-size:.86rem;color:var(--mute);line-height:1.4}
+.alist button>span:last-child b{color:var(--ink)}
 .item:not(.open) .ihead b{display:none}
 .item:not(.open) .ihead .eyebrow{font-size:.96rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);margin:0}
 .item:not(.open) .ihead{padding-top:11px;padding-bottom:11px}
 @media(max-width:900px){.cfx{grid-template-columns:1fr}.ibody{padding-left:20px}}
+
+/* ---------- shared header for Learn it and Try it ---------- */
+header{padding:6px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 8px}
+.intro{max-width:1200px;margin:0 auto;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.intro .mode{display:flex;justify-content:center;margin:0 0 10px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.intro .question{display:inline-flex;gap:14px;align-items:baseline;max-width:100%;margin:0 auto;padding:8px 18px;text-align:left;border-left-width:5px;border-radius:0 10px 10px 0}
+.intro .question .ql{display:inline;margin:0;white-space:nowrap;font-size:.7rem}
+.intro .question p{font-size:clamp(14px,1.25vw,16px);line-height:1.4;font-weight:500;max-width:none}
+.intro .how{margin:10px auto 0;font-size:.88rem}
+@media(max-width:760px){.intro .question{display:block}.intro .question .ql{display:block;margin:0 0 2px}}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.intro .mode{margin-top:6px}
+
+/* ---------- redesigned Try it ---------- */
+.lab3{max-width:1240px;margin:0 auto;padding:16px max(2vw,16px) 22px;display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr) auto}
+.card3{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 18px 12px;display:flex;flex-direction:column;min-height:0}
+.c3head h2{margin:0;font-size:1.08rem;font-weight:600;color:var(--ink);line-height:1.3}
+.c3head p{margin:2px 0 4px;font-size:.9rem;color:var(--mute);line-height:1.45}
+.card3 .fig{border:0;border-radius:0;height:min(56vh,520px);min-height:260px;box-shadow:none;background:none}
+.cbar{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.cl{font-size:.82rem;color:var(--mute);font-weight:500}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg2 button{font:inherit;font-size:.86rem;color:var(--ink);background:none;border:0;padding:5px 12px;min-height:38px;cursor:pointer;line-height:1.2;display:inline-flex;flex-direction:column;justify-content:center;align-items:center}
+.seg2 button+button{border-left:1px solid var(--line)}
+.seg2 button small{font-size:.72rem;color:var(--mute)}
+.seg2 button:hover{background:light-dark(#f4f7fc,#16263b)}
+.seg2 button.bad[aria-pressed=true]{background:var(--maroon);color:#fff}
+.seg2 button.good[aria-pressed=true]{background:var(--okc);color:#fff}
+.seg2 button.neu[aria-pressed=true]{background:light-dark(#e8edf4,#1e2b3c)}
+.seg2 button[aria-pressed=true] small{color:inherit;opacity:.85}
+.seg2 .sp svg{display:block;width:54px;height:18px;margin-bottom:2px}
+.res{margin-left:auto;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--mute)}
+.res b{font-size:1rem}
+.res.bad b{color:var(--maroon)}.res.ok b{color:var(--okc)}
+.expl{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.ex{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;font-size:.88rem;line-height:1.5}
+.ex p{margin:4px 0 0}
+.exl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);cursor:pointer}
+.why .exl{cursor:default}
+.why b.bad{color:var(--maroon)}.why b.ok{color:var(--okc)}
+.atabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+@media(min-width:901px) and (min-height:620px){
+  .lab3{flex:1;min-height:0;width:100%}
+  .card3 .fig{flex:1;height:auto;min-height:200px}
+}
+@media(max-width:900px){.expl{grid-template-columns:1fr}.res{margin-left:0;width:100%}.card3 .fig{height:300px}}
 </style>
-<div class="figwrap">
+<main class="lab3">
+<nav class="atabs" id="atabs" aria-label="Assumptions"><span class="atl">Assumptions</span></nav>
+<section class="card3">
+  <div class="c3head"><h2 id="aTitle"></h2><p id="aSub"></p></div>
   <div class="fig"><svg id="chart" role="img" aria-label="Interrupted time series chart"></svg></div>
-  <p class="wintip" id="winTip"></p>
-  <div class="predrow"><p class="draghint" id="dragHint"></p></div>
-  <div class="score" id="score" aria-live="polite"></div>
-  <div class="var" id="varBox" hidden>
-    <div class="varhead"><button type="button" class="vbtn" id="rep">Repeat 200 times</button><span class="small" id="varTxt">See the bias and the spread (variance) across 200 random samples.</span></div>
-    <svg id="varSvg" hidden aria-label="Estimates from 200 random samples"></svg>
-  </div>
-</div>
+  <div class="cbar" id="cbar"></div>
+  <p class="wintip" id="winTip" hidden></p>
+</section>
+<section class="expl" id="expl">
+  <div class="ex why"><span class="exl">Why</span><p id="whyTxt" aria-live="polite"></p></div>
+  <details class="ex" id="chkBox"><summary class="exl">How to check</summary><p id="chkTxt"></p></details>
+  <details class="ex" id="fixBox"><summary class="exl">How to fix</summary><p id="fixTxt"></p></details>
+</section>
 </main>
 
-<footer style="max-width:1280px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:.85rem"><a href="teaching.html">← Teaching: slides and readings</a> · <a href="its-story.html">1 · Learn it</a> · Japteg Singh</footer>
+<footer style="max-width:1280px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:.85rem"><a href="teaching.html">← Teaching: slides and readings</a> · <a href="its-story.html">Learn it</a> · Japteg Singh</footer>
 
 <script>
 {
@@ -426,8 +410,6 @@ const IMP_TIP = {
 
 const DEF = { shape: 'both', m: 1, model: 'lin', curve: 0, coding: 0, event: 0, cmp: 0, spill: 0, stdImpact: 0, imp: '', noise: 0, ta: T0, w0: OFF };
 let zN = [...Array(N)].map(gauss), zNC = [...Array(N)].map(gauss);
-/* 200 fixed random samples, reused for every setting so comparisons are fair */
-const REPS = [...Array(200)].map(() => [[...Array(N)].map(gauss), [...Array(N)].map(gauss)]);
 let showVar = false, hinted = false, geo = null, ui = { win: 0, size: 0, vari: 0 };
 const skey = () => JSON.stringify(S);
 const S = { ...DEF };
@@ -473,10 +455,6 @@ const spark = k => {
   const d = pts.map((q, i) => (i ? 'L' : 'M') + (2 + q[0] / 28 * 96).toFixed(1) + ' ' + (26 - (q[1] - lo) / (hi - lo) * 22).toFixed(1)).join(' ');
   return `<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><line x1="53" x2="53" y1="0" y2="28" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>`;
 };
-document.querySelectorAll('.sw').forEach(b => b.onclick = () => { const k = b.dataset.k; S[k] = S[k] ? 0 : 1; if (k === 'cmp' && !S.cmp) S.spill = 0; draw(); });
-$('rep').onclick = () => { showVar = !showVar; draw(); };
-document.querySelectorAll('.reroll').forEach(b => b.onclick = () => { zN = [...Array(N)].map(gauss); zNC = [...Array(N)].map(gauss); draw(); });
-document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { b.dataset.pick.split(',').forEach(kv => { const [k, v] = kv.split(':'); S[k] = isNaN(+v) ? v : +v; }); draw(); });
 
 /* ---------- chart ---------- */
 const svg = $('chart');
@@ -484,7 +462,7 @@ const f0 = v => { const r = Math.round(v); return r === 0 ? '0' : (r > 0 ? '+' :
 function draw() {
   const Mr = compute(), M0 = compute(0, zN, zNC, true), M = Mr;
   const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
-  const narrow = W < 560, m = { l: 58, r: narrow ? 14 : 172, t: 16, b: ui.win ? 96 : 52 };
+  const narrow = W < 560, m = { l: 58, r: narrow ? 62 : 92, t: 16, b: ui.win ? 96 : 52 };
   const keep = S.model, keepI = S.stdImpact, keepT = S.ta, keepW = S.w0, all = []; S.ta = T0; S.w0 = OFF;
   for (const md of ['lin', 'quad']) for (const si of [0, 1]) { S.model = md; S.stdImpact = si; const R = compute(0); all.push(...R.yE, ...(S.cmp ? R.yC : []), ...[T0, N - 1].map(R.guess), ...[T0, N - 1].map(R.trueCF)); }
   S.model = keep; S.stdImpact = keepI; S.ta = keepT; S.w0 = keepW;
@@ -540,66 +518,70 @@ function draw() {
     const lx = xw < m.l + 70 ? Math.max(4, xw - 12) : Math.min(xw, xs(T0 - .5) - 8);
     g += `<text x="${lx}" y="${ty - 16}" text-anchor="${xw > xs(T0 - 6) ? 'end' : xw < m.l + 70 ? 'start' : 'middle'}" class="halo" fill="var(--ink)" font-size="12" font-weight="500">${lbl}</text>`;
   }
-  /* right-hand labels */
-  if (!narrow) {
-    const L = [[ys(fe(N - 1, true)), 'Observed (exposed)', 'var(--blue)'], [ys(M.guess(N - 1)), 'Estimated counterfactual', 'var(--cf)']];
-    if (!hide) L.push([ys(M.trueCF(N - 1)), 'True counterfactual', 'var(--ink)']);
-    if (S.cmp) L.push([ys(M.pred(M.bC, N - 1, true)), 'Comparison group', 'var(--cmp)']);
-    L.sort((a, b) => a[0] - b[0]); for (let i = 1; i < L.length; i++) if (L[i][0] - L[i - 1][0] < 16) L[i][0] = L[i - 1][0] + 16;
-    L.forEach(([y, t, c]) => g += `<text x="${W - m.r + 8}" y="${y + 4}" fill="${c}" font-weight="500">${t}</text>`);
-  }
+  /* labels at the end of each line, and the bias bracket */
+  const bias = Math.abs(M0.est - M.truth) < .5 ? 0 : M0.est - M.truth, rerr = M.est - M0.est;
+  const xe = xs(N - 1) + 8, yg = ys(M.guess(N - 1)), yt = ys(M.trueCF(N - 1));
+  const L = [[ys(fe(N - 1, true)), 'observed', 'var(--blue)'], [yg, 'estimated', 'var(--cf)'], [yt, 'true', 'var(--ink)']];
+  if (S.cmp) L.push([ys(M.pred(M.bC, N - 1, true)), 'comparison', 'var(--cmp)']);
+  L.sort((p, q) => p[0] - q[0]); for (let k = 1; k < L.length; k++) if (L[k][0] - L[k - 1][0] < 15) L[k][0] = L[k - 1][0] + 15;
+  L.forEach(([y, t, c]) => g += `<text x="${xe}" y="${y + 4}" fill="${c}" font-size="12.5" font-weight="500">${t}</text>`);
+  /* the bracket goes where the error is: between the counterfactuals, or (for a misspecified impact model) between the fitted and the true observed line */
+  const cfGap = Math.abs(M0.guess(N - 1) - M0.trueCF(N - 1));
+  let y1 = yg, y2 = yt;
+  if (Math.abs(bias) >= 1 && cfGap < 3) { y1 = ys(fe(N - 1, true)); y2 = ys(M.trueCF(N - 1) + M.truth); g += `<circle cx="${xs(N - 1)}" cy="${y2}" r="4" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`; }
+  if (Math.abs(bias) >= 1) { const xb = xs(N - 1) - 6, ym = (y1 + y2) / 2, yg = y1, yt = y2;
+    g += `<line x1="${xb}" x2="${xb}" y1="${yg}" y2="${yt}" stroke="var(--maroon)" stroke-width="2.5"/><line x1="${xb - 5}" x2="${xb + 1}" y1="${yg}" y2="${yg}" stroke="var(--maroon)" stroke-width="2"/><line x1="${xb - 5}" x2="${xb + 1}" y1="${yt}" y2="${yt}" stroke="var(--maroon)" stroke-width="2"/><text x="${xb - 9}" y="${ym + 5}" text-anchor="end" class="halo" fill="var(--maroon)" font-size="14" font-weight="700">bias ${f0(bias)}</text>`; }
+  else g += `<text x="${xs(N - 1) - 8}" y="${Math.min(yg, yt) - 10}" text-anchor="end" class="halo" fill="var(--okc)" font-size="14" font-weight="700">no bias</text>`;
   svg.innerHTML = g;
+  svg.setAttribute('aria-label', `Chart: estimate ${f0(M.est)}, true effect ${f0(M.truth)}, bias ${f0(bias)}`);
 
-  /* ---------- score ---------- */
-  const bias = Math.abs(M0.est - M.truth) < .5 ? 0 : M0.est - M.truth, rerr = M.est - M0.est, sh = SHAPES[S.shape], items = [];
-  if (fitImp() !== S.shape) items.push(['bad', `Assumption 3 fails. Impact model misspecified: the model fits ${IMP_TIP[fitImp()]}, but the true effect is ${IMP_TIP[S.shape]}.`]);
-  else if (S.shape !== 'both') items.push(['ok', `Impact model matches how the exposure acted: ${sh.name.toLowerCase()}, specified in advance.`]);
-  if (S.model !== 'lin' && !S.curve && Math.abs(bias) >= 1) items.push(['bad', 'A flexible baseline trend absorbs part of the effect.']);
-  if (S.curve) {
-    if (S.cmp) items.push(['ok', 'Curving trend: the comparison group shares the curve, so it cancels.']);
-    else if (S.model === 'quad') items.push(['ok', 'Curving trend: the quadratic term follows the curve.']);
-    else items.push(['bad', 'Assumption 1 fails. Secular trend misspecified: a straight line can\'t follow the curve.']);
+  /* control bar */
+  const T = TABS[tab], cb = $('cbar'); cb.innerHTML = '';
+  const lab = t => { const e = document.createElement('span'); e.className = 'cl'; e.textContent = t; return e; };
+  const seg = opts => { const e = document.createElement('span'); e.className = 'seg2'; opts.forEach(([html, cls, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.setAttribute('aria-pressed', on); b.onclick = () => { fn(); draw(); }; e.appendChild(b); }); return e; };
+  const row = (...els) => { const r = document.createElement('div'); r.className = 'crow'; els.forEach(x => r.appendChild(x)); cb.appendChild(r); return r; };
+  if (tab === 1) {
+    row(lab('Assumption'), seg([['Holds', 'good', !S.curve, () => S.curve = 0], ['Violated<small>the trend curves</small>', 'bad', !!S.curve, () => { S.curve = 1; S.w0 = OFF; }]]),
+        lab('Fix'), seg([['Straight line', 'neu', S.model === 'lin', () => S.model = 'lin'], ['Curve<small>quadratic in time</small>', 'good', S.model === 'quad', () => S.model = 'quad']]));
+    row(lab('Pre-period'), seg([['Too few<small>3 quarters</small>', 'neu', S.w0 === T0 - 3, () => { S.w0 = T0 - 3; S.curve = 0; S.model = 'lin'; }], ['Just right<small>15 quarters</small>', 'good', S.w0 === OFF, () => S.w0 = OFF], ['Too much<small>20 quarters</small>', 'bad', S.w0 === 0, () => { S.w0 = 0; S.curve = 0; S.model = 'lin'; }]]), lab('or drag the slider under the chart'));
+  } else if (tab === 2) {
+    row(lab('Assumption'), seg([['Holds', 'good', !S.coding, () => S.coding = 0], ['Violated<small>new coding system</small>', 'bad', !!S.coding, () => S.coding = 1]]),
+        lab('Fix'), seg([['No comparison', 'neu', !S.cmp, () => S.cmp = 0], ['Add comparison group', 'good', !!S.cmp, () => S.cmp = 1]]));
+  } else if (tab === 3) {
+    row(lab('Model you fit'), seg([['level', 'Change in level', 'β<sub>2</sub><i>D</i>'], ['slope', 'Change in slope', 'β<sub>3</sub><i>P</i>'], ['both', 'Level and slope', 'standard model'], ['lag', 'Lagged slope', 'β<sub>3</sub>(<i>P</i> − 5)<sub>+</sub>']].map(([k, n, sub]) => [`<span class="sp">${spark(k)}</span>${n}<small>${sub}</small>`, k === 'lag' ? 'good' : 'bad', S.imp === k, () => S.imp = k])));
+  } else if (tab === 4) {
+    row(lab('Assumption'), seg([['Holds', 'good', !S.event && !S.spill, () => { S.event = 0; S.spill = 0; }], ['Violated<small>youth-only campaign</small>', 'bad', !!S.event, () => { S.event = 1; S.spill = 0; }], ['Violated<small>spillover</small>', 'bad', !!S.spill, () => { S.event = 0; S.spill = 1; }]]));
   }
-  if (S.coding) items.push(S.cmp ? ['ok', 'Coding change: it hit both groups, so the comparison group removes it.'] : ['bad', 'Assumption 2 fails. Co-intervention: the coding change is attributed to legalization.']);
-  if (S.event) items.push(['bad', 'Assumption 4 fails. Youth-only campaign: it hit only the exposed group, so even a comparison group can\'t remove it.']);
-  if (S.cmp && S.spill) items.push(['bad', 'Assumption 4 fails. Spillover: the comparison group is partly exposed, biasing the estimate toward the null.']);
-  const nPre = (S.ta < T0 ? S.ta : T0) - S.w0;
-  if (S.w0 < OFF) items.push(['bad', `Assumption 1 fails. Too much pre-period data: ${nPre} quarters reach back to 2013\u201314, when the trend was falling.`]);
-  else if (nPre <= 5) items.push(['rnd', `Too few pre-period quarters (${nPre}): not biased, but chance sets the slope, so a single estimate can land far off.`]);
-  else if (S.w0 > OFF) items.push(['rnd', `Using ${nPre} pre-period quarters, from ${qName(S.w0)}: still the current trend, but less precise.`]);
-  if (Math.abs(rerr) >= 3) items.push(['rnd', `Random error ${f0(rerr)}: this sample misses by chance. ${S.noise ? 'Draw a new sample and it changes; the bias doesn\'t.' : 'Fewer points let chance matter more.'}`]);
-  const off = Math.abs(bias) >= 1;
-  if (!items.some(i => i[0] === 'bad') && !off) items.unshift(['ok', 'No bias: the estimated counterfactual matches the true one.']);
-  $('score').className = 'score' + (off ? ' off' : '');
-  $('score').innerHTML = `<div class="row3"><div><div class="lab2">Bias (systematic error)</div><div class="big">${f0(bias)}</div></div><div class="nums">True effect by Q1 2022 <b>${f0(M.truth)}</b><br>${S.cmp ? 'Controlled ITS' : 'ITS'} estimate <b>${f0(M.est)}</b></div></div><ul>${items.map(([c, t]) => `<li class="${c}">${t}</li>`).join('')}</ul>`;
+  const res = document.createElement('span'); res.className = 'res ' + (Math.abs(bias) >= 1 ? 'bad' : 'ok');
+  res.innerHTML = `<b>Bias ${f0(bias)}</b> · estimate ${f0(M.est)} vs true ${f0(M.truth)}${Math.abs(rerr) >= 3 ? ` · random error ${f0(rerr)}` : ''}`;
+  (cb.lastElementChild || row()).appendChild(res);
 
-
-  /* ---------- variance across 200 samples ---------- */
-  const vs = $('varSvg'); $('rep').disabled = hide; if (hide) showVar = false; vs.toggleAttribute('hidden', !showVar); $('rep').setAttribute('aria-pressed', showVar); $('rep').textContent = showVar ? 'Hide the 200 samples' : 'Repeat 200 times';
-  if (showVar) {
-    const ests = REPS.map(([a, b]) => compute(1, a, b, true).est), mean = ests.reduce((x, y) => x + y, 0) / ests.length;
-    const sd = Math.sqrt(ests.reduce((x, y) => x + (y - mean) ** 2, 0) / ests.length);
-    const VW = vs.clientWidth || 400, VH = 96, ml = 10, mr = 10;
-    const vlo = Math.min(M.truth, ...ests) - 5, vhi = Math.max(M.truth, ...ests) + 5;
-    const vx = v => ml + (v - vlo) / (vhi - vlo) * (VW - ml - mr);
-    const bins = {}; let dots = '';
-    ests.forEach(v => { const k = Math.round(vx(v) / 6); bins[k] = (bins[k] || 0) + 1; dots += `<circle cx="${k * 6}" cy="${74 - (bins[k] - 1) * 5}" r="2.4" fill="var(--blue)" opacity=".7"/>`; });
-    let vg = `<line x1="${ml}" x2="${VW - mr}" y1="78" y2="78" stroke="var(--mute)"/>` + dots;
-    vg += `<line x1="${vx(M.truth)}" x2="${vx(M.truth)}" y1="8" y2="82" stroke="var(--gold)" stroke-width="2.5"/><text x="${vx(M.truth)}" y="94" text-anchor="middle" font-size="11" fill="var(--ink)">truth ${f0(M.truth)}</text>`;
-    vg += `<line x1="${vx(mean)}" x2="${vx(mean)}" y1="8" y2="82" stroke="var(--maroon)" stroke-width="2" stroke-dasharray="4 3"/>`;
-    vs.innerHTML = vg;
-    $('varTxt').innerHTML = `Average estimate <b>${f0(mean)}</b> (bias ${f0(mean - M.truth)}) · spread (SD) <b>${Math.round(sd)}</b>. Each dot is one sample; the gold line is the truth, the dashed line the average.`;
-  } else $('varTxt').textContent = 'See the bias and the spread (variance) across 200 random samples.';
-
-  /* ---------- control states ---------- */
-  document.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', !!S[b.dataset.k]));
+  /* titles and explanation */
+  $('aTitle').textContent = T.title; $('aSub').textContent = T.sub();
+  $('whyTxt').innerHTML = why(M, bias, rerr);
+  $('chkTxt').textContent = T.chk; $('fixTxt').textContent = T.fix;
+  $('chkBox').hidden = $('fixBox').hidden = !tab;
   $('winTip').hidden = !ui.win || S.w0 === OFF;
-  $('winTip').textContent = ZONE[zoneOf(T0 - S.w0)].tip(T0 - S.w0) + (S.curve ? ' With a curving trend, though, no straight line fits well whichever quarters you pick.' : '');
-  document.querySelectorAll('.needcmp').forEach(el => el.hidden = !S.cmp);
-  document.querySelectorAll('.reroll').forEach(el => el.hidden = !S.noise);
-  document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick.split(',').every(kv => { const [k, v] = kv.split(':'); return String(S[k]) === v; })));
-  document.querySelectorAll('.item').forEach(it => it.classList.toggle('broken', !!it.querySelector('[data-bad][aria-pressed=true]')));
+  $('winTip').textContent = ZONE[zoneOf(T0 - S.w0)].tip(T0 - S.w0);
 }
+
+/* Why: one cause sentence plus the direction of the bias, in epidemiology terms */
+function why(M, bias, rerr) {
+  const c = [], nPre = T0 - S.w0;
+  if (S.curve && !S.cmp) c.push(S.model === 'quad' ? 'The quadratic term models the curving secular trend, so the counterfactual is projected correctly.' : 'Misspecified secular trend: a straight line can\u2019t follow the curve, so it projects the counterfactual too high.');
+  if (S.curve && S.cmp) c.push('The comparison group shares the curving trend, so it cancels out.');
+  if (S.w0 < OFF) c.push('Too much pre-period data: the 2013\u201314 decline flattens the baseline slope, so the counterfactual is too low.');
+  if (S.w0 > OFF && nPre <= 5) c.push(`Only ${nPre} pre-period points: the baseline slope is imprecise. That is random error, not bias.`);
+  if (S.coding) c.push(S.cmp ? 'The coding change affected both groups, so the comparison group removes it.' : 'Co-intervention (time-varying confounding): the coding change is attributed to legalization.');
+  if (S.event) c.push('Co-intervention in the exposed group only: the youth-only campaign is attributed to legalization, and the comparison group can\u2019t remove it.');
+  if (S.spill) c.push('Contamination: the comparison group was partly exposed, so its change absorbs part of the effect.');
+  if (fitImp() !== S.shape) c.push(`Misspecified impact model: the model fits ${IMP_TIP[fitImp()]}, but the effect was ${IMP_TIP[S.shape]}.`);
+  else if (tab === 3) c.push('The impact model matches how the effect unfolded, specified in advance.');
+  if (!c.length) c.push('Every assumption holds, so the estimated counterfactual equals the true counterfactual.');
+  const dir = Math.abs(bias) < 1 ? '<b class="ok">No bias.</b>' : `<b class="bad">Bias ${f0(bias)}, ${bias * M.truth > 0 ? 'away from' : 'toward'} the null:</b> the drop looks ${bias < 0 ? 'bigger' : 'smaller'} than it is.`;
+  return `${c.join(' ')} ${dir}`;
+}
+
 /* ---------- dragging on the chart ---------- */
 let drag = null;
 const setFrom = (kind, x) => { const t = Math.round((x - geo.m.l) / (geo.W - geo.m.l - geo.m.r) * N); S.w0 = Math.max(0, Math.min(T0 - 2, t)); };
@@ -611,29 +593,37 @@ svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', en
 svg.addEventListener('keydown', e => { const h = e.target.closest('[data-drag]'); if (!h) return; const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!d) return; e.preventDefault(); hinted = true;
   S.w0 = Math.max(0, Math.min(T0 - 2, S.w0 + d));
   const k = h.dataset.drag; draw(); svg.querySelector(`[data-drag=${k}]`)?.focus({ preventScroll: true }); });
-/* ---------- guided steps ---------- */
-const STEPS = {
-  1: { set: { curve: 1 }, ui: { win: 1, vari: 1 } },
-  2: { set: { coding: 1 }, ui: {} },
-  3: { set: { shape: 'lag', imp: 'both' }, ui: {}, hint: 'The true effect here is \u221248, not \u221272: an effect that starts 5 quarters late has less time to build up by Q1 2022.' },
-  4: { set: { cmp: 1, event: 1 }, ui: {} },
-  5: { set: { noise: 1, curve: 0 }, ui: { vari: 1 } },
-}
-let step = 1;
+/* ---------- assumptions ---------- */
+const TABS = {
+  0: { title: 'Every assumption holds', sub: () => 'The estimated counterfactual lands on the true one, so there is no bias. Pick an assumption above to see what happens when it\u2019s violated.', chk: '', fix: '' },
+  1: { name: 'Trend', title: 'Without legalization, the trend would have continued in the shape we model',
+       sub: () => S.curve ? 'Hospitalizations were levelling off before legalization, but the model fits a straight line.' : S.w0 !== OFF ? 'The trend is straight; what changes is how many quarters before legalization the model uses.' : 'The true trend is straight, and the model fits a straight line.',
+       chk: 'Plot the whole series and look for curvature or earlier changes in trend; check that the estimate holds up under other trend models.',
+       fix: 'Model the curve, start the pre-period where the current trend began with enough points (often 8 to 12 before and after), or add a comparison group.' },
+  2: { name: 'Co-interventions', title: 'Nothing else that affects hospitalizations changed at the same time',
+       sub: () => S.coding ? 'A new hospital coding system started the same quarter and records 10 fewer hospitalizations per 100,000.' : 'Only legalization happened in Q4 2018.',
+       chk: 'Find out what else changed around the policy date: other policies, funding, how the outcome was recorded.',
+       fix: 'Add a comparison group that lived through the same change, here youth above the legal age.' },
+  3: { name: 'Impact model', title: 'The model describes how legalization actually changed hospitalizations',
+       sub: () => 'Stores opened slowly, so the true effect began about 5 quarters after legalization (true effect \u221248 by Q1 2022). Which impact model would you fit?',
+       chk: 'Decide the impact model before seeing the data, from how the policy was rolled out.',
+       fix: 'Specify the lag or shape in advance; don\u2019t pick whichever model fits best.' },
+  4: { name: 'Comparison group', title: 'Without legalization, both groups would have changed in the same way',
+       sub: () => S.event ? 'A youth-only prevention campaign started the same quarter, in the exposed group only.' : S.spill ? 'Older youth buy cannabis for younger ones, so the comparison group is partly exposed.' : 'Youth above the legal age are the comparison group; anything that hit both groups cancels.',
+       chk: 'Was anything aimed at only one group? Could the comparison group be exposed?',
+       fix: 'No design can fix this after the fact; choose a comparison group that rules it out.' },
+};
+const SET = { 0: {}, 1: { curve: 1 }, 2: { coding: 1 }, 3: { shape: 'lag', imp: 'both' }, 4: { cmp: 1, event: 1 } };
+let tab = 0;
 function go(n) {
-  step = n;
-  Object.assign(S, DEF, STEPS[step].set); ui = { win: 0, size: 0, vari: 0, ...STEPS[step].ui };
-  showVar = false;
-  document.querySelectorAll('.item').forEach(el => el.classList.toggle('open', +el.dataset.step === step));
-  document.querySelectorAll('.ihead').forEach(h => h.setAttribute('aria-expanded', +h.parentNode.dataset.step === step));
-  document.querySelectorAll('#atabs button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.step === step)); $('stepBody').scrollTop = 0;
-  $('varBox').hidden = !ui.vari;  $('dragHint').textContent = STEPS[step].hint || ''; $('dragHint').hidden = !STEPS[step].hint;
+  tab = n; Object.assign(S, DEF, SET[n]); ui = { win: n === 1 ? 1 : 0, size: 0, vari: 0 };
+  document.querySelectorAll('#atabs button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.step === n));
   draw();
 }
-document.querySelectorAll('[data-spark]').forEach(b => b.querySelector('.sp').innerHTML = spark(b.dataset.spark));
-document.querySelectorAll('.item').forEach(it => { const n = +it.dataset.step, b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; b.innerHTML = `<span class="tn">${it.querySelector('.num').textContent}</span>${it.querySelector('.eyebrow').textContent}`; b.onclick = () => go(n); if (n === 5) $('atabs').insertAdjacentHTML('beforeend', '<span class="atsep"></span>'); $('atabs').appendChild(b); });
+[1, 2, 3, 4].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; b.innerHTML = `<span class="tn">${n}</span>${TABS[n].name}`; b.onclick = () => go(tab === n ? 0 : n); $('atabs').appendChild(b); });
+const wide = matchMedia('(min-width: 901px)').matches; $('chkBox').open = wide; $('fixBox').open = wide;
 new ResizeObserver(draw).observe(svg);
-go(1);
+go(0);
 }
 </script>
 </body>
