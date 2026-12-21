@@ -148,6 +148,8 @@ header{position:relative}
 .home{position:absolute;right:max(2vw,16px);top:12px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:500;text-decoration:none;z-index:2}
 .home:hover{color:#fff;text-decoration:underline}
 @media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
+.mode>a:nth-child(2){border-radius:0}
+.mode>a:nth-child(3){border-radius:0 999px 999px 0;margin-left:-15px}
 </style>
 </head>
 <body>
@@ -210,7 +212,7 @@ header{position:relative}
 </section>
 
 <section class="view" id="v-its" hidden>
-  <nav class="mode" aria-label="ITS: learn or try"><a href="its-story.html">Learn it</a><a href="#its" aria-current="page">Try it</a><span class="mode-hint">New to ITS? Start with <a href="its-story.html">Learn it</a>, a step-by-step walkthrough of this same example.</span></nav>
+  <nav class="mode" aria-label="ITS: learn, try or code"><a href="its-story.html">Learn it</a><a href="#its" aria-current="page">Try it</a><a href="its-code.html">Code it</a><span class="mode-hint">New to ITS? Start with <a href="its-story.html">Learn it</a>, a step-by-step walkthrough of this same example.</span></nav>
   <p class="q">Did cannabis legalization change youth hospitalizations?</p>
   <p class="story">Each dot is one quarter of hospital data for youth below the legal age, 2015 to 2022. Legalization happens in October 2018 (gold line). ITS projects the pre-legalization secular trend forward as the counterfactual (dashed), and calls the gap between it and what was observed the effect in the exposed.</p>
   <div class="wrap">
