@@ -184,6 +184,7 @@ details.more li{margin:0 0 6px}
 .ic .icr{display:grid;grid-template-columns:78px 1fr;gap:8px}
 .ic .icl{padding-top:3px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 2px;vertical-align:1px}
+details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -194,6 +195,7 @@ details.more li{margin:0 0 6px}
   <h1 class="vh">Difference-in-differences</h1>
   <nav class="mode" aria-label="DiD: learn, try or code"><a href="did-story.html" aria-current="page">Learn it</a><a href="did-lab.html">Try it</a><a href="did-code.html">Code it</a></nav>
   <div class="question"><span class="ql">The question</span><p>Did legalizing cannabis edibles in October 2019 increase cannabis use among students in the provinces that allowed them?</p></div>
+  <p class="how">Scroll to build the analysis, one piece at a time ↓</p>
 </div>
 </header>
 
@@ -204,6 +206,16 @@ details.more li{margin:0 0 6px}
       <h2>Start with two groups, before and after</h2>
       <p>Each dot is the share of grade 7–11 students who used cannabis in the past year, from a national school survey. In <b>October 2019</b>, the <span class="ex">other provinces</span> legalized cannabis edibles and extracts; <span class="qc">Quebec</span> banned youth-friendly edibles such as chocolates and candies.</p>
       <p>We have one survey wave <b>before</b> (2018–19) and one <b>after</b> (2021–22). The other provinces are the <b>exposed group</b>; Quebec is the <b>comparison group</b>.</p>
+      <details class="more ctx">
+        <summary>Policy context (optional)</summary>
+        <ul>
+          <li><b>What changed:</b> dried cannabis was legalized across Canada in October 2018. A year later, in October 2019, a second phase allowed legal sales of edibles, beverages, extracts and topicals.</li>
+          <li><b>Quebec's ban:</b> Quebec banned youth-friendly edibles (chocolates, candies, desserts) and cannabis vaping products, to prevent accidental poisoning in children and avoid normalizing cannabis use. Other edibles weren't sold there until July 2022.</li>
+          <li><b>Another change in Quebec:</b> in January 2020 Quebec also raised its minimum legal age for cannabis to 21. Step 13 comes back to this.</li>
+          <li><b>Why DiD fits:</b> some provinces were exposed and one wasn't, at the same moment, and the same national school survey measured both groups before and after.</li>
+        </ul>
+        <p class="src">The real study, Mital &amp; Nguyen (2025), used this DiD with 106,032 students in grades 7–11 and found a 3.8 percentage-point (26%) increase in past-year cannabis use. <a href="https://doi.org/10.1001/jamanetworkopen.2025.5819">JAMA Netw Open 2025</a>. This page uses simulated data.</p>
+      </details>
     </div></section>
 
     <section class="step" data-step="2"><div class="card">

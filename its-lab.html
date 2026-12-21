@@ -49,6 +49,18 @@ header{position:relative}
 .home:hover{color:#fff;text-decoration:underline}
 @media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
 </style>
+<style>
+details.more{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.86rem}
+details.more summary{cursor:pointer;list-style:none;padding:7px 12px;font-weight:600;color:var(--accent);display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.86rem}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid currentColor;font-size:.85rem;line-height:1}
+details.more[open] summary::before{content:"\2212"}
+details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+details.more>p,details.more>ol{margin:0 12px 8px!important;line-height:1.45}
+details.more>ol{padding-left:18px}
+details.more li{margin:0 0 4px}
+details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
+</style>
 </head>
 <body>
 <header>
@@ -389,7 +401,13 @@ header{padding:6px max(2vw,16px) 14px}
 <main class="lab3">
 <nav class="atabs" id="atabs" aria-label="Assumptions"><span class="atl">Assumptions</span></nav>
 <section class="expl" id="expl">
-  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle"></h2><p id="aSub"></p></div>
+  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle"></h2><p id="aSub"></p>
+  <details class="more" id="purpose"><summary>What is this page for?</summary>
+    <p>In a real study you never see what would have happened without the policy, so you can't tell if your estimate is biased. Here the data are simulated, so the true counterfactual is known, and you can see exactly what goes wrong when an assumption fails.</p>
+    <p class="ph">How to use it</p>
+    <ol><li>Pick a tab. Each opens with its assumption <b>violated</b>.</li><li>Read the chart: the maroon <b>bias</b> bracket is the gap between the estimated and true counterfactuals.</li><li>Switch between <b>Holds</b> and <b>Violated</b>, then try the <b>Fix</b> and watch the bias disappear (or not).</li><li>Read <b>Why</b> for the cause and direction of the bias, and <b>How to check and fix</b> for what to do in a real study.</li></ol>
+    <p><b>What to take away:</b> what each assumption means, what a violation looks like, which violations you can check for, and what each fix assumes in turn.</p>
+  </details></div>
   <div class="ex read" id="readBox"><span class="exl">How to read the chart</span>
     <ul class="key">
       <li><svg viewBox="0 0 30 12"><line x1="1" x2="29" y1="6" y2="6" stroke="var(--blue)" stroke-width="3"/><circle cx="15" cy="6" r="3.2" fill="var(--blue)"/></svg><span><b>Observed</b> hospitalizations, youth below the legal age</span></li>
@@ -618,7 +636,7 @@ function draw() {
   $('defLbl').textContent = tab === 0 ? 'Start here' : tab === 5 ? 'Pre-period data' : `Assumption ${tab} \u00b7 ${T.name}`;
   $('whyTxt').innerHTML = why(M, bias, rerr);
   $('chkTxt').textContent = T.chk; $('fixTxt').textContent = T.fix;
-  $('chkBox').hidden = !tab; $('readBox').hidden = !!tab; document.querySelector('.ex.why').hidden = !tab;
+  $('chkBox').hidden = !tab; $('readBox').hidden = !!tab; $('purpose').hidden = !!tab; document.querySelector('.ex.why').hidden = !tab;
   $('winTip').hidden = true;
   $('winTip').textContent = ZONE[zoneOf(T0 - S.w0)].tip(T0 - S.w0);
 }
