@@ -446,7 +446,7 @@ const $ = id => document.getElementById(id);
 /* ---- waves (plotted at mid-cycle) and the default, round-number data from Learn it ---- */
 const WX = [2015, 2017, 2019, 2022], WL = ['2014–15', '2016–17', '2018–19', '2021–22'], PX = 2019.8, A = 3;
 const EFF = 4;                              /* true effect in the exposed (ATT), percentage points */
-const DEF = { steep: 0, fixTrend: 0, one: 0, agelaw: 0, conf: 0, pE: 80, pQ: 50, dCity: 4, fixConf: 0, spill: 0, fixSpill: 0, comp: 0, antic: 0, fixComp: 0, fixAntic: 0 };
+const DEF = { steep: 0, fixTrend: 0, one: 0, agelaw: 0, conf: 0, pE: 80, pQ: 30, dCity: 4, fixConf: 0, spill: 0, fixSpill: 0, comp: 0, antic: 0, fixComp: 0, fixAntic: 0 };
 const S = { ...DEF };
 
 function compute() {
@@ -502,6 +502,7 @@ function draw(full = true) {
   if (S.agelaw) note('+ Quebec: legal age 21');
   if (S.spill) note(S.fixSpill ? 'border regions dropped' : '+ spillover into Quebec');
   if (S.comp) note(S.fixComp ? 'reweighted to 2018–19 schools' : '+ different schools surveyed');
+  if (S.conf) note(S.fixConf ? 'adjusted for city' : '+ city use rises faster');
   /* shaded areas: the estimated effect (blue) and the bias (maroon) */
   g += `<polygon points="${poly([[xb, yb0], [xa, yo], [xa, yg]])}" fill="var(--blue)" opacity=".10"/>`;
   if (Math.abs(M.estCF - M.trueCF) > .05) g += `<polygon points="${poly([[xb, yb0], [xa, yg], [xa, yt], [x2, y02]])}" fill="var(--maroon)" opacity=".2"/>`;
@@ -567,11 +568,12 @@ function controls(M) {
     row(lab('Assumption'), seg([['Holds', 'good', !S.steep, () => { S.steep = 0; }], ['Violated<small>exposed rising faster</small>', 'bad', !!S.steep, () => S.steep = 1]]),
         lab('Fix'), seg([['Standard DiD', 'neu', !S.fixTrend, () => S.fixTrend = 0], ['Group-specific trends', 'good', !!S.fixTrend, () => S.fixTrend = 1]]));
   } else if (tab === 2) {
-    row(lab('Assumption'), seg([['Holds', 'good', !S.agelaw && !S.conf, () => { S.agelaw = 0; S.conf = 0; }], ['Violated<small>Quebec age-21 law</small>', 'bad', !!S.agelaw, () => { S.agelaw = 1; S.conf = 0; }], ['Violated<small>a confounder, X</small>', 'bad', !!S.conf, () => { S.conf = 1; S.agelaw = 0; }]]));
+    row(lab('Assumption'), seg([['Holds', 'good', !S.agelaw && !S.conf, () => { S.agelaw = 0; S.conf = 0; }], ['Violated<small>Quebec age-21 law</small>', 'bad', !!S.agelaw, () => { S.agelaw = 1; S.conf = 0; }], ['Violated<small>more city students</small>', 'bad', !!S.conf, () => { S.conf = 1; S.agelaw = 0; }]]));
     if (S.conf) {
-      const r = row(slider('pE', 'City students, exposed', 0, 100, 5, v => v + '%'), slider('pQ', 'Quebec', 0, 100, 5, v => v + '%'), slider('dCity', 'Change in city–rural gap after 2019', -6, 8, 1, v => sg(v) + ' pts'));
-      r.classList.add('sub2');
-      row(lab('Fix'), seg([['Unadjusted', 'neu', !S.fixConf, () => S.fixConf = 0], ['Adjust for X', 'good', !!S.fixConf, () => S.fixConf = 1]]));
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'linkbtn';
+      more.textContent = ui.sl ? 'Hide the numbers' : 'Change the numbers'; more.onclick = () => { ui.sl = !ui.sl; draw(); };
+      row(lab('Fix'), seg([['Unadjusted', 'neu', !S.fixConf, () => S.fixConf = 0], ['Adjust for city', 'good', !!S.fixConf, () => S.fixConf = 1]]), more);
+      if (ui.sl) { const r = row(slider('pE', 'City students: exposed', 0, 100, 5, v => v + '%'), slider('pQ', 'Quebec', 0, 100, 5, v => v + '%'), slider('dCity', 'Extra rise in city use', -6, 8, 1, v => sg(v) + ' pts')); r.classList.add('sub2'); }
     }
   } else if (tab === 3) {
     row(lab('Assumption'), seg([['Holds', 'good', !S.spill, () => { S.spill = 0; S.fixSpill = 0; }], ['Violated<small>spillover into Quebec</small>', 'bad', !!S.spill, () => S.spill = 1]]),
@@ -601,10 +603,10 @@ const TABS = {
        sub: () => S.steep ? 'Use in the exposed provinces was already rising 3 points per wave; in Quebec, 1.' : 'Both groups were rising 1 point per wave before edibles.',
        chk: () => 'Plot the pre-trends and estimate an event study; a non-significant pre-trend test is not proof.',
        fix: () => 'Choose a comparison group with similar trends, or model group-specific trends. That brings back the ITS problem: you now have to model the trend\u2019s shape and assume the gap would have continued.' },
-  2: { name: 'Time-varying confounding', tag: 'Exchangeability', title: 'Nothing else changed for only one group after the policy',
-       sub: () => S.agelaw ? 'In January 2020 Quebec raised its legal age for cannabis to 21. Suppose it lowered teen use in Quebec by 2 points.' : S.conf ? 'X = living in a city. The groups differ in their share of city students, and the city–rural gap in use changes after 2019.' : 'Only edibles legalization differs between the groups after 2019.',
-       chk: () => 'List every policy or event after 2019 that hit one group only; run falsification tests (negative control outcomes or populations).',
-       fix: () => S.conf ? 'Adjust for X (parallel trends conditional on X).' : 'A co-intervention in one group can\u2019t be removed after the fact; a falsification test can flag it, and a different comparison group can avoid it.' },
+  2: { name: 'Time-varying confounding', tag: 'Exchangeability', title: 'Nothing else changed differently for the two groups after the policy',
+       sub: () => S.agelaw ? 'In January 2020 Quebec raised its legal age for cannabis to 21. Suppose it lowered teen use in Quebec by 2 points.' : S.conf ? `After 2019, use rose ${sg(S.dCity)} points more among city students than rural students, as cannabis stores opened in cities (nothing to do with edibles). The exposed provinces have more city students: ${S.pE}% vs. ${S.pQ}% in Quebec.` : 'Only edibles legalization differs between the groups after 2019.',
+       chk: () => S.conf ? 'Compare the groups\u2019 characteristics (such as city vs. rural), and check whether outcomes changed differently in those subgroups after 2019.' : 'List every policy or event after 2019 that hit one group only; run falsification tests (negative control outcomes or populations).',
+       fix: () => S.conf ? 'Adjust for living in a city, so city students are compared with city students and rural with rural (parallel trends conditional on it). This only works if the confounder was measured.' : 'A co-intervention in one group can\u2019t be removed after the fact; a falsification test can flag it, and a different comparison group can avoid it.' },
   3: { name: 'Spillover', tag: 'Consistency', title: 'The policy doesn\u2019t reach the comparison group',
        sub: () => S.spill ? 'Gatineau teens buy edibles across the river in Ottawa, so Quebec is partly exposed: half the effect leaks into it.' : 'Quebec students have no access to legal edibles.',
        chk: () => 'Ask how the comparison group could be exposed: travel, online sales, family members.',
@@ -628,7 +630,7 @@ function why(M) {
   if (tab === 5) c.push(S.one ? 'With one wave before, the two groups\u2019 trends can\u2019t be compared, so the violation of parallel trends is invisible.' : S.steep ? 'The earlier waves show the exposed provinces were already rising faster: parallel trends fails.' : 'Parallel pre-trends: the earlier waves support the assumption, and DiD recovers the true effect.');
   if (S.steep && tab !== 5) c.push(S.fixTrend ? 'Projecting each group\u2019s own pre-trend removes the head start, assuming it would have continued.' : 'Exchangeability of changes fails: DiD reads the exposed provinces\u2019 faster pre-existing rise as an effect.');
   if (S.agelaw) c.push('Co-intervention in the comparison group only (time-varying confounding): Quebec\u2019s drop makes the counterfactual too low.');
-  if (S.conf) c.push(S.fixConf ? 'Comparing within levels of X removes the change in the city–rural gap.' : `Time-varying confounding: the exposed group has ${S.pE > S.pQ ? 'more' : S.pE < S.pQ ? 'fewer' : 'the same share of'} city students, and the city–rural gap changed by ${sg(S.dCity)} points. Bias = (${S.pE}% \u2212 ${S.pQ}%) \u00d7 ${sg(S.dCity)} = ${sg((S.pE - S.pQ) / 100 * S.dCity)}.`);
+  if (S.conf) c.push(S.fixConf ? 'Comparing city with city and rural with rural students removes the difference.' : `Time-varying confounding: the city effect lifts the exposed group by ${r1(S.pE / 100 * S.dCity)} points (${S.pE}% \u00d7 ${S.dCity}) but Quebec by only ${r1(S.pQ / 100 * S.dCity)} (${S.pQ}% \u00d7 ${S.dCity}). DiD subtracts Quebec\u2019s change, so the difference, ${sg((S.pE - S.pQ) / 100 * S.dCity)}, is counted as an effect of edibles.`);
   if (S.spill) c.push(S.fixSpill ? 'Without the border regions, Quebec is unexposed again.' : 'Interference (contamination): part of the effect shows up in Quebec\u2019s change and is subtracted.');
   if (S.comp) c.push(S.fixComp ? 'Reweighting to the same mix of schools removes the change in composition.' : 'The exposed sample changed composition, so part of its change reflects who was surveyed.');
   if (S.antic) c.push(S.fixAntic ? 'The 2016–17 baseline is before any anticipation.' : 'The 2018–19 baseline was already partly exposed, so the before–after change is too small.');
@@ -638,9 +640,9 @@ function why(M) {
 }
 
 const SET = { 0: {}, 5: { one: 1, steep: 1 }, 1: { steep: 1 }, 2: { agelaw: 1 }, 3: { spill: 1 }, 4: { comp: 1 } };
-let tab = 0;
+let tab = 0, ui = { sl: 0 };
 function go(n) {
-  tab = n; Object.assign(S, DEF, SET[n]);
+  tab = n; ui.sl = 0; Object.assign(S, DEF, SET[n]);
   document.querySelectorAll('#atabs button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.step === n));
   draw();
 }

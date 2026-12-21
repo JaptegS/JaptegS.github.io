@@ -371,7 +371,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
           <li><span class="mi">X</span> is distributed differently in the two groups, <b>and</b></li>
           <li>the effect of <span class="mi">X</span> on the outcome (or the distribution of <span class="mi">X</span>) changes over time.</li>
         </ul>
-        <p>If city students use cannabis 3 points more than others in every wave, the difference is constant and differencing removes it. If that gap widens after 2019 (say, as stores open in cities), and the exposed provinces have more city students, their use rises for reasons unrelated to edibles: time-varying confounding, which breaks parallel trends. Unlike a co-intervention, this one can be fixed: adjust for <span class="mi">X</span> (parallel trends conditional on <span class="mi">X</span>).</p>
+        <p>If city students use cannabis more than rural students by the same amount in every wave, the difference is constant and differencing removes it. But suppose that after 2019 city use rose 4 points more than rural use (say, as cannabis stores opened in cities), and 80% of students in the exposed provinces live in cities vs. 30% in Quebec. The exposed group rises 0.8 × 4 = 3.2 extra points and Quebec 0.3 × 4 = 1.2, so DiD counts the difference, +2, as an effect of edibles: time-varying confounding, which breaks parallel trends. Unlike a co-intervention, this one can be fixed: adjust for living in a city (parallel trends conditional on it), if it was measured.</p>
       </details>
     </div></section>
 
