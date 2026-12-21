@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if (location.hash === "#did") location.replace("did-story.html");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ITS and DiD simulator</title>
@@ -157,7 +158,7 @@ header{position:relative}
 <a class="home" href="teaching.html">← Teaching · Japteg Singh</a>
   <h1>Quasi-experimental designs simulator</h1>
   <p class="sub">Why we use quasi-experimental designs, when to use which, and what happens when their assumptions fail.</p>
-  <nav class="tabs" aria-label="Design"><a href="#start" id="tab-start">Why and when</a><a href="its-story.html" id="tab-its">Interrupted time series</a><a href="#did" id="tab-did">Difference-in-differences</a><a href="#rdd" id="tab-rdd">Regression discontinuity</a><a href="#sheet" id="tab-sheet">Cheat sheet</a></nav>
+  <nav class="tabs" aria-label="Design"><a href="#start" id="tab-start">Why and when</a><a href="its-story.html" id="tab-its">Interrupted time series</a><a href="did-story.html" id="tab-did">Difference-in-differences</a><a href="#rdd" id="tab-rdd">Regression discontinuity</a><a href="#sheet" id="tab-sheet">Cheat sheet</a></nav>
 </header>
 <main>
 
@@ -208,7 +209,7 @@ header{position:relative}
     <p><b>And RDD?</b> RDD borrows its counterfactual from people just on the other side of a cutoff, instead of from time. It's the closest of the three to a randomized trial: near the cutoff, which side you land on is close to chance.</p>
     <p><b>Try it:</b> in <a href="its-lab.html#c">ITS: Try it</a>, switch on "New hospital coding system", then "Add comparison group". You've just turned an ITS into a difference-in-differences, and the co-intervention cancels out the same way it does in DiD.</p>
   </div>
-  <div class="go"><a href="its-story.html">Start with ITS →</a><a class="alt" href="#did">Go to DiD →</a><a class="alt" href="#rdd">Go to RDD →</a></div>
+  <div class="go"><a href="its-story.html">Start with ITS →</a><a class="alt" href="did-story.html">Go to DiD →</a><a class="alt" href="#rdd">Go to RDD →</a></div>
 </section>
 
 <section class="view" id="v-its" hidden>
@@ -694,6 +695,7 @@ document.querySelectorAll(".try").forEach(b => b.addEventListener("click", () =>
 }));
 function route() {
   if (location.hash === "#its") { location.replace("its-lab.html"); return; }
+  if (location.hash === "#did") { location.replace("did-story.html"); return; }
   const v = ({"#its": "its", "#did": "did", "#rdd": "rdd", "#sheet": "sheet"})[location.hash] || "start";
   ["start", "its", "did", "rdd", "sheet"].forEach(k => { $("v-" + k).hidden = v !== k; $("tab-" + k).setAttribute("aria-current", v === k); });
   requestAnimationFrame(() => { drawIts(); drawDid(); drawRdd(); });

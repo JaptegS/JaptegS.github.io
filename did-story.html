@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difference-in-differences · Japteg Singh</title>
+<meta name="description" content="A scrolling, step-by-step introduction to difference-in-differences using a simulated example of cannabis edibles legalization in Canada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the hands-on simulator: McGill blue band, Fira Sans, blue = exposed series, gold = policy, maroon = threats */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1624);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#0b4f9c,#0b3f7e);--blue:light-dark(#3a7dc9,#6fa8ec);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#eef3fa,#16233a);--line:light-dark(#d5dde8,#2a3954);--grid:light-dark(#edf0f5,#1a2740);--cf:light-dark(#6b7383,#a3adbd);--accent:light-dark(#083d7a,#cfe2fb);--c0:light-dark(#3d8fe3,#5ea0ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(5vw,16px) 34px}
+.top{display:flex;justify-content:space-between;gap:16px;font-size:.9rem;margin-bottom:26px}
+.top a{color:#fff;text-decoration:none;font-weight:500;opacity:.9}
+.top a:hover{opacity:1;text-decoration:underline}
+.site{margin:0 0 8px;font-size:.95rem;font-weight:700}
+.site a{color:#fff;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.25);margin:0 0 18px}
+.tabs a{color:#d6e4f7;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:.92rem;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+:root[data-theme=dark] .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}}
+.mode{display:flex;justify-content:center;margin:0 0 26px}
+.mode a{font-weight:500;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.6);padding:6px 18px;min-height:40px;display:inline-flex;align-items:center}
+.mode a:first-child{border-radius:999px 0 0 999px}
+.mode a:last-child{border-radius:0 999px 999px 0;border-left:0}
+.mode a[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+.mode a:not([aria-current]):hover{background:rgba(255,255,255,.12)}
+@media(max-width:600px){.tabs a{padding:6px 10px;font-size:.82rem}}
+.intro{max-width:780px;margin:0 auto;text-align:center}
+.intro .k{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.intro h1{font-weight:700;font-size:clamp(28px,4.6vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+.intro p{color:#d6e4f7;margin:0 auto;max-width:620px}
+.intro .hint{margin-top:22px;font-size:.85rem;color:#d6e4f7}
+
+.intro h1{margin-bottom:22px}
+.question{background:rgba(255,255,255,.1);border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:16px 22px;text-align:left;max-width:680px;margin:0 auto}
+.question .ql{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.intro .question p{color:#fff;font-size:clamp(19px,2.3vw,23px);line-height:1.35;font-weight:500;margin:0;max-width:none}
+.intro .how{margin-top:16px;font-size:.95rem}
+.story{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:44px;max-width:1440px;margin:0 auto;padding:0 max(3vw,16px)}
+.steps{padding:4vh 0 50vh}
+.step:first-child{align-items:flex-start;padding-top:3vh}
+.step{min-height:75vh;display:flex;align-items:center}
+.step .card{background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:0 12px 12px 0;padding:20px 22px;opacity:.12;transition:opacity .3s ease,border-color .3s ease}
+.step.on .card{opacity:1;border-left-color:var(--accent);background:var(--panel)}
+.step .n{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.step h2{font-weight:700;font-size:1.35rem;line-height:1.2;margin:0 0 10px;color:var(--accent)}
+.step p{margin:0 0 10px}.step p:last-child{margin-bottom:0}
+.step b{font-weight:500}
+.step .num{font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.step .cfw{color:var(--cf);font-weight:500}
+.step .ww{color:var(--maroon);font-weight:500}
+.step .eq{font-size:1.05rem;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-variant-numeric:tabular-nums}
+.step .small-eq{font-size:.95rem;margin-top:12px}
+.step .c0{color:var(--c0);font-weight:700}
+.step .c2{color:var(--accent);font-weight:700}
+.dt{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.dt th{text-align:right;font-weight:500;color:var(--mute);border-bottom:2px solid var(--line);padding:3px 6px}
+.dt td{text-align:right;border-bottom:1px solid var(--line);padding:3px 6px}
+.dt th:first-child,.dt td:first-child{text-align:left}
+.dt tr.gap td{color:var(--mute);text-align:center;border-bottom:1px solid var(--line)}
+.dt tr.post td:nth-child(4),.dt tr.post td:nth-child(5){color:var(--accent);font-weight:700}
+.step .small{font-size:.82rem;color:var(--mute)}
+.defs{margin:0 0 8px;padding-left:18px}.defs li{margin:2px 0}
+.step .words{font-size:.95rem;line-height:1.5}
+.coef{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:2px;font-size:.92rem}
+.coef li>span{display:inline-block;min-width:92px;font-variant-numeric:tabular-nums}
+
+.interp{margin-top:12px!important;border-left:4px solid var(--gold);padding:6px 0 6px 12px;font-size:.98rem}
+.interp .il{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+
+.math,.eq.math,.mi{font-family:"STIX Two Text","Cambria Math","Times New Roman",serif}
+.eq.math{font-size:1.3rem;text-align:center;padding:10px 12px;letter-spacing:.01em}
+.math sub,.eq.math sub{font-size:.68em}
+.mi{font-style:italic}
+.coef .math{font-size:1.1em}
+
+.btn{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:500;padding:10px 18px;border-radius:999px}
+.btn:hover{filter:brightness(1.1)}
+
+.figure{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:16px 0 72px}
+.figure svg{max-height:calc(100vh - 150px)}
+.figure .cap{font-size:.8rem;color:var(--mute);margin:8px 0 0 62px}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{font-family:"Fira Sans",system-ui,sans-serif}
+.ax{stroke:var(--mute);stroke-width:1}
+.tick{font-size:12px;fill:var(--mute)}
+.ylab{font-size:13px;fill:var(--ink);font-weight:500}
+.grid{stroke:var(--grid);stroke-width:1}
+.pt{transition:opacity .5s ease}
+.fade{transition:opacity .6s ease}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease,opacity .4s ease}
+.draw.in{stroke-dashoffset:0}
+.lab{font-size:13px;font-weight:500}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+
+/* Step navigation bar */
+.stepnav{position:fixed;left:50%;bottom:16px;transform:translate(-50%,24px);opacity:0;pointer-events:none;z-index:20;display:flex;align-items:center;gap:4px;background:var(--navy);color:#fff;border-radius:999px;padding:4px;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);transition:opacity .25s ease,transform .25s ease}
+.stepnav.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.stepnav button{white-space:nowrap;font:inherit;font-size:.9rem;font-weight:500;color:#fff;background:none;border:0;border-radius:999px;min-height:40px;padding:6px 14px;cursor:pointer}
+.stepnav button:hover:not(:disabled){background:rgba(255,255,255,.15)}
+.stepnav button:disabled{opacity:.35;cursor:default}
+.stepnav button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.stepnav .count{font-size:.85rem;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#d6e4f7}
+@media(max-width:480px){.stepnav button{padding:6px 16px;font-size:1rem}.stepnav .t{display:none}.stepnav{bottom:10px}}
+
+.outro{max-width:780px;margin:0 auto;padding:0 max(5vw,16px) 60px;text-align:center;color:var(--mute);font-size:.88rem}
+
+@media(max-width:820px){
+  .story{grid-template-columns:minmax(0,1fr);gap:0}
+  .figure{grid-row:1;height:auto;top:0;z-index:5;background:var(--bg);padding:10px 0 6px;box-shadow:0 10px 14px -12px rgba(0,0,0,.25)}
+  .figure .cap{margin-left:0;font-size:.75rem}
+  .figure .cap .long{display:none}
+  .steps{grid-row:2;padding:10vh 0 40vh}
+  .step{min-height:70vh}
+  .step .card{opacity:.2}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+header{position:relative}
+.home{position:absolute;right:max(2vw,16px);top:12px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:500;text-decoration:none;z-index:2}
+.home:hover{color:#fff;text-decoration:underline}
+@media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
+
+/* ---------- shared header for Learn it and Try it ---------- */
+header{padding:6px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 8px}
+.intro{max-width:1200px;margin:0 auto;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.intro .mode{display:flex;justify-content:center;margin:0 0 10px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.intro .question{display:inline-flex;gap:14px;align-items:baseline;max-width:100%;margin:0 auto;padding:8px 18px;text-align:left;border-left-width:5px;border-radius:0 10px 10px 0}
+.intro .question .ql{display:inline;margin:0;white-space:nowrap;font-size:.7rem}
+.intro .question p{font-size:clamp(14px,1.25vw,16px);line-height:1.4;font-weight:500;max-width:none}
+.intro .how{margin:10px auto 0;font-size:.88rem}
+@media(max-width:760px){.intro .question{display:block}.intro .question .ql{display:block;margin:0 0 2px}}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.intro .mode{margin-top:6px}
+/* ---------- DiD Learn it ---------- */
+:root{--cmp:light-dark(#c76a12,#f0a55a)}
+.mode a+a,.mode a+span{border-left:0}
+.step .ex{color:var(--blue);font-weight:500}
+.step .qc,.step .qcn{color:var(--cmp);font-weight:500}
+.step .qcn{font-weight:700}
+.step .as{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.95rem}
+.step .as .al{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.dd{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:4px 0 10px;font-size:.95rem}
+.dd th{font-weight:500;color:var(--mute);text-align:right;padding:4px 8px;border-bottom:2px solid var(--line)}
+.dd td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+.dd th:first-child,.dd td:first-child{text-align:left}
+.dd tr.tot td{font-weight:700;border-bottom:0}
+.dd tr.tot td:last-child{color:var(--accent);background:var(--bg);border-radius:6px;font-size:1.05rem}
+.dt tr.hl td{font-weight:700}
+.dt tr.hl td:last-child{color:var(--accent)}
+.dt td.ex,.dd td.ex{color:var(--blue);font-weight:500}
+.dt td.qc,.dd td.qc{color:var(--cmp);font-weight:500}
+.asl{margin:0 0 10px;padding-left:20px}.asl li{margin:0 0 6px}
+.coef li .c2{color:var(--accent);font-weight:700}
+:root{--okc:light-dark(#1f7a4a,#7fd1a5)}
+.step .okn{color:var(--okc)}
+.step .eq .small-n{display:block;font-size:.95rem;color:var(--mute);margin-top:2px}
+details.more{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.92rem}
+details.more summary{cursor:pointer;list-style:none;padding:9px 14px;font-weight:500;color:var(--accent);display:flex;gap:10px;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;border:1px solid currentColor;font-size:.9rem;line-height:1}
+details.more[open] summary::before{content:"−"}
+details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+details.more>ul,details.more>p{margin:0 14px 10px}
+details.more>ul{padding-left:18px}
+details.more li{margin:0 0 6px}
+.ic{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:.9rem;line-height:1.45}
+.ic p{margin:0 0 4px!important}.ic p:last-child{margin:0!important}
+.ic .icn{font-weight:700;color:var(--accent);font-size:.95rem}
+.ic .icr{display:grid;grid-template-columns:78px 1fr;gap:8px}
+.ic .icl{padding-top:3px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 2px;vertical-align:1px}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="teaching.html">← Teaching · Japteg Singh</a>
+<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html">Interrupted time series</a><a href="did-story.html" aria-current="page">Difference-in-differences</a><a href="quasi-experimental.html#rdd">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
+<div class="intro">
+  <h1 class="vh">Difference-in-differences</h1>
+  <nav class="mode" aria-label="DiD: learn, try or code"><a href="did-story.html" aria-current="page">Learn it</a><a href="did-lab.html">Try it</a><a href="did-code.html">Code it</a></nav>
+  <div class="question"><span class="ql">The question</span><p>Did legalizing cannabis edibles in October 2019 increase cannabis use among students in the provinces that allowed them?</p></div>
+</div>
+</header>
+
+<div class="story">
+  <div class="steps">
+    <section class="step" data-step="1"><div class="card">
+      <p class="n">Step 1 · Two groups, two waves</p>
+      <h2>Start with two groups, before and after</h2>
+      <p>Each dot is the share of grade 7–11 students who used cannabis in the past year, from a national school survey. In <b>October 2019</b>, the <span class="ex">other provinces</span> legalized cannabis edibles and extracts; <span class="qc">Quebec</span> banned youth-friendly edibles such as chocolates and candies.</p>
+      <p>We have one survey wave <b>before</b> (2018–19) and one <b>after</b> (2021–22). The other provinces are the <b>exposed group</b>; Quebec is the <b>comparison group</b>.</p>
+    </div></section>
+
+    <section class="step" data-step="2"><div class="card">
+      <p class="n">Step 2 · Before and after</p>
+      <h2>Use rose by 5 points in the exposed provinces</h2>
+      <p>In the other provinces, past-year use went from <span class="num">14%</span> to <span class="num">19%</span>: a change of <span class="num">+5</span> percentage points.</p>
+      <p>But a before-after comparison credits the policy with <i>everything</i> that changed between 2019 and 2022, including COVID-19 and the secular trend in teen use: it is confounded by secular trends and other events over the same period.</p>
+    </div></section>
+
+    <section class="step" data-step="3"><div class="card">
+      <p class="n">Step 3 · After only</p>
+      <h2>Compare the groups after the policy?</h2>
+      <p>After 2019, use was <span class="num">19%</span> in the other provinces and <span class="num">18%</span> in Quebec: a difference of only <span class="num">+1</span>.</p>
+      <p>This comparison is confounded by stable differences between the groups. Quebec already had <i>higher</i> use before edibles (17% vs. 14%), so comparing levels hides most of the effect.</p>
+    </div></section>
+
+    <section class="step" data-step="4"><div class="card">
+      <p class="n">Step 4 · The comparison group's change</p>
+      <h2>What happened without edibles?</h2>
+      <p>Quebec had no legal youth-friendly edibles, but it went through the same period: COVID-19, school closures, a maturing legal market. Its use rose from <span class="num">17%</span> to <span class="num">18%</span>: <span class="num qcn">+1</span>.</p>
+      <p>That <span class="num qcn">+1</span> is our estimate of the change the exposed provinces would have had anyway.</p>
+    </div></section>
+
+    <section class="step" data-step="5"><div class="card">
+      <p class="n">Step 5 · The counterfactual</p>
+      <h2>Apply Quebec's change to the exposed group</h2>
+      <p>Start the exposed group at its own level (<span class="num">14%</span>) and add Quebec's change (<span class="num">+1</span>). The dashed line is the <span class="cfw">counterfactual</span>: <span class="num">15%</span> in 2021–22 without edibles.</p>
+      <p class="as"><span class="al">Assumption 1 · Parallel trends</span>Without the policy, both groups would have changed by the same amount. Their <i>levels</i> can differ; only their <i>changes</i> must match (exchangeability of changes).</p>
+    </div></section>
+
+    <section class="step" data-step="6"><div class="card">
+      <p class="n">Step 6 · The estimate</p>
+      <h2>The difference in the differences</h2>
+      <table class="dd">
+        <tr><th></th><th>2018–19</th><th>2021–22</th><th>Change</th></tr>
+        <tr><td class="ex">Other provinces</td><td>14</td><td>19</td><td>+5</td></tr>
+        <tr><td class="qc">Quebec</td><td>17</td><td>18</td><td>+1</td></tr>
+        <tr class="tot"><td>Difference</td><td>−3</td><td>+1</td><td>+4</td></tr>
+      </table>
+      <p class="eq">DiD = (19 − 14) − (18 − 17) = 5 − 1 = <b>+4</b></p>
+      <p class="interp"><span class="il">Interpretation</span>If parallel trends holds, legalizing edibles increased past-year cannabis use by <b>4 percentage points</b> among students in the exposed provinces: the effect in the exposed (ATT).</p>
+    </div></section>
+
+    <section class="step" data-step="7"><div class="card">
+      <p class="n">Step 7 · Why it works</p>
+      <h2>Two differences, two kinds of confounding removed</h2>
+      <p><b>First difference (over time, within each group):</b> removes anything about a group that stays constant, such as the <span class="num">−3</span> gap in level between the groups.</p>
+      <p><b>Second difference (between groups):</b> removes anything that changed for both groups over the same period, such as the common <span class="num">+1</span> shift.</p>
+      <p>What's left is the change specific to the exposed group, after the policy. That is only the policy's effect if nothing else changed for one group only.</p>
+    </div></section>
+
+    <section class="step" data-step="7"><div class="card">
+      <p class="n">Step 8 · Identifiability conditions</p>
+      <h2>Exchangeability, positivity, consistency</h2>
+      <p>DiD rests on the same three conditions as any causal analysis; only exchangeability changes form. <span class="mi">Y</span><sup>0</sup> is use without legal edibles, and the target is the effect in the exposed (ATT).</p>
+      <div class="ic">
+        <p class="icn">Exchangeability</p>
+        <p class="icr"><span class="icl">Cohort study</span><span>Exposed and unexposed have the same risk of the outcome (given covariates).</span></p>
+        <p class="icr"><span class="icl">DiD</span><span>Exchangeability of <i>changes</i>: the average change in <span class="mi">Y</span><sup>0</sup> is the same in both groups (parallel trends). Levels can differ.</span></p>
+      </div>
+      <div class="ic">
+        <p class="icn">Positivity</p>
+        <p class="icr"><span class="icl">Cohort study</span><span>Every covariate pattern includes exposed and unexposed people.</span></p>
+        <p class="icr"><span class="icl">DiD</span><span>Both groups are observed before and after, and the kinds of students being compared appear in both groups.</span></p>
+      </div>
+      <div class="ic">
+        <p class="icn">Consistency</p>
+        <p class="icr"><span class="icl">Cohort study</span><span>The exposure is well defined; the observed outcome is the potential outcome under the exposure received.</span></p>
+        <p class="icr"><span class="icl">DiD</span><span>Edibles legalization is one well-defined policy, and there is no interference: Quebec isn't exposed through spillover.</span></p>
+      </div>
+      <p class="small">Plus one condition specific to DiD, <b>no anticipation</b>: the policy doesn't change outcomes before it starts, so the "before" wave is truly unexposed.</p>
+    </div></section>
+
+    <section class="step" data-step="8"><div class="card">
+      <p class="n">Step 9 · Setting up the data</p>
+      <h2>Three columns</h2>
+      <ul class="defs">
+        <li><b>Treat</b> = 1 for the exposed provinces, 0 for Quebec</li>
+        <li><b>Post</b> = 1 for the wave after October 2019, 0 before</li>
+        <li><b>Treat × Post</b> = 1 only for the exposed group after the policy</li>
+      </ul>
+      <table class="dt">
+        <tr><th>Group</th><th>Wave</th><th>Use</th><th>Treat</th><th>Post</th><th>T×P</th></tr>
+        <tr><td class="qc">Quebec</td><td>2018–19</td><td>17</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td class="qc">Quebec</td><td>2021–22</td><td>18</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td class="ex">Other prov.</td><td>2018–19</td><td>14</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr class="hl"><td class="ex">Other prov.</td><td>2021–22</td><td>19</td><td>1</td><td>1</td><td>1</td></tr>
+      </table>
+      <p class="small">In practice each row is a student, so there are thousands of rows; the four group means here give the same estimate.</p>
+    </div></section>
+
+    <section class="step" data-step="9"><div class="card">
+      <p class="n">Step 10 · The model</p>
+      <h2>One regression for the 2×2</h2>
+      <p class="words">Use = Quebec before + group gap × Treat + common change × Post + DiD × (Treat × Post)</p>
+      <p class="eq math"><span class="mi">Y</span> = β<sub>0</sub> + β<sub>1</sub>Treat + β<sub>2</sub>Post + β<sub>3</sub>(Treat × Post) + <span class="mi">ε</span></p>
+      <ul class="coef">
+        <li><span><span class="math">β<sub>0</sub></span> = 17</span> Quebec before</li>
+        <li><span><span class="math">β<sub>1</sub></span> = −3</span> group difference before</li>
+        <li><span><span class="math">β<sub>2</sub></span> = +1</span> Quebec's change (common shift)</li>
+        <li><span class="c2"><span class="math">β<sub>3</sub></span> = +4</span> <b>the DiD estimate</b></li>
+      </ul>
+      <p class="small">The 2×2 table, this regression and a two-way fixed effects regression (province and wave fixed effects, as in the real study) all give the same +4.</p>
+      <p class="small">Unlike ITS, DiD doesn't model the shape of the trend: each wave gets its own value, and the comparison group supplies the counterfactual.</p>
+      <details class="more">
+        <summary>Why a linear model for a yes/no outcome? Scale matters</summary>
+        <p>Parallel trends depends on the scale. If the groups' changes are equal in percentage points, they generally aren't equal as odds: Quebec's 17% → 18% is an odds ratio of 1.07, while the exposed counterfactual 14% → 15% is 1.08.</p>
+        <p>So a logistic model with the same interaction rests on a different parallel trends assumption and estimates a different quantity. Choose the scale in advance. Most DiD analyses of prevalence use a linear probability model, which gives the effect as a difference in percentage points.</p>
+        <p>Real analyses also add covariates, survey weights and standard errors clustered by province; Code it shows how.</p>
+      </details>
+    </div></section>
+
+    <section class="step" data-step="10"><div class="card">
+      <p class="n">Step 11 · Checking parallel trends</p>
+      <h2>Add earlier waves</h2>
+      <p>With one wave before, you can't tell whether the groups were already diverging. Adding 2014–15 and 2016–17 shows both groups rising about <span class="num">1</span> point per wave: the <b>pre-trends are parallel</b>.</p>
+      <p class="as"><span class="al">Key point</span>DiD needs one wave before to <i>estimate</i> the effect, but at least two to <i>check</i> it. Parallel pre-trends support the assumption but can't prove it: it concerns what would have happened after 2019, which is never observed.</p>
+      <p class="small">A non-significant test of different pre-trends is not evidence of parallel trends; with few waves it has little power. An equivalence test asks the better question: is the difference small enough to ignore?</p>
+    </div></section>
+
+    <section class="step" data-step="11"><div class="card">
+      <p class="n">Step 12 · Assumption 1 · Parallel trends</p>
+      <h2>What if the trends weren't parallel?</h2>
+      <p>A different scenario: edibles had <b>no effect</b>, but use in the other provinces was already rising <span class="num">3</span> points per wave, while Quebec rose <span class="num">1</span>.</p>
+      <p>DiD assumes the exposed group would have risen by 1, so it reports a <span class="ww">spurious effect of +2</span>. The earlier waves reveal the steeper slope.</p>
+      <p class="eq">DiD estimate = true effect + bias<br><span class="small-n">+2 = 0 + 2</span></p>
+      <p class="small">The bias is the difference between the groups' changes <i>without</i> the policy: here the exposed group's +3 minus Quebec's +1, per wave.</p>
+      <p>Guard against it: plot the pre-trends, choose a comparison group with similar trends, estimate an event study, or model group-specific trends.</p>
+      <details class="more">
+        <summary>Go deeper: why did Quebec ban edibles, and does it matter?</summary>
+        <p>Parallel trends can fail because of <i>why</i> a group got (or avoided) the policy.</p>
+        <ul>
+          <li><b>Usually fine:</b> groups differ in stable ways, such as Quebec's higher level of use. Differencing over time removes it.</li>
+          <li><b>A problem:</b> the decision depended on where the outcome was heading. If a province acted because teen use there was already rising fast (or had just spiked and would fall back on its own), the groups' untreated trends differ.</li>
+          <li><b>A problem:</b> groups chose the policy based on how much they expected it to change the outcome.</li>
+        </ul>
+        <p>Here, Quebec banned youth-friendly edibles to prevent accidental poisoning in children and to avoid normalizing cannabis use. Ask: was that decision a response to Quebec's own trend in teen use? If not, the reason for the ban is less of a threat. The pre-trends give indirect evidence.</p>
+      </details>
+    </div></section>
+
+    <section class="step" data-step="12"><div class="card">
+      <p class="n">Step 13 · Assumption 2 · Time-varying confounding</p>
+      <h2>What if something else changed for one group?</h2>
+      <p>In January 2020, Quebec raised its minimum legal age for cannabis from 18 to 21: a co-intervention in the <span class="qc">comparison group only</span> (group-specific time-varying confounding).</p>
+      <p>Suppose it lowered teen use in Quebec by <span class="num ww">2</span> points. Quebec's change becomes <span class="num">−1</span> instead of +1, the counterfactual drops to <span class="num">13%</span>, and DiD reports <span class="num">+6</span>: a <span class="ww">bias of +2, away from the null</span>.</p>
+      <p class="eq">DiD estimate = true effect + bias<br><span class="small-n">+6 = 4 + 2</span></p>
+      <p>Pre-trends can't catch this: it happens after the policy. In the real study, the authors judged it unlikely to matter, because students in grades 7–11 were under 18 both before and after the change.</p>
+      <details class="more">
+        <summary>The other kind: a confounder whose effect changes</summary>
+        <p>Take a characteristic <span class="mi">X</span>, such as living in a city. It biases DiD only if <b>both</b> hold:</p>
+        <ul>
+          <li><span class="mi">X</span> is distributed differently in the two groups, <b>and</b></li>
+          <li>the effect of <span class="mi">X</span> on the outcome (or the distribution of <span class="mi">X</span>) changes over time.</li>
+        </ul>
+        <p>If city students use cannabis 3 points more than others in every wave, the difference is constant and differencing removes it. If that gap widens after 2019 (say, as stores open in cities), and the exposed provinces have more city students, their use rises for reasons unrelated to edibles: time-varying confounding, which breaks parallel trends. Unlike a co-intervention, this one can be fixed: adjust for <span class="mi">X</span> (parallel trends conditional on <span class="mi">X</span>).</p>
+      </details>
+    </div></section>
+
+    <section class="step" data-step="13"><div class="card">
+      <p class="n">Step 14 · Falsification tests</p>
+      <h2>Look for effects where there shouldn't be any</h2>
+      <p>To probe for problems like these, run the same DiD where the true effect should be zero.</p>
+      <ul class="defs">
+        <li><b>Placebo date:</b> pretend the policy started earlier and use only pre-policy waves. Here: (14 − 13) − (17 − 16) = <span class="num okn">0</span>, as it should be.</li>
+        <li><b>Negative control outcome:</b> the same groups, an outcome edibles shouldn't change but the rival explanation would. If a change in how one province ran the survey is the real cause, other behaviours measured in the same survey would shift too.</li>
+        <li><b>Negative control population:</b> the same outcome, in a group edibles shouldn't reach but that shares the rival explanation.</li>
+      </ul>
+      <p>An "effect" in a falsification test points to bias rather than to the policy.</p>
+    </div></section>
+
+    <section class="step" data-step="14"><div class="card">
+      <p class="n">Step 15 · A convincing DiD</p>
+      <h2>Five pieces of evidence</h2>
+      <ol class="asl">
+        <li><b>Exposure check:</b> the policy changed exposure first. In the real study, use of edibles rose by about 43% in the exposed provinces.</li>
+        <li><b>Pre-trends:</b> the groups moved in parallel before the policy (an event study).</li>
+        <li><b>Main result:</b> the DiD estimate, with confidence intervals that account for clustering.</li>
+        <li><b>Falsification:</b> no "effect" at a placebo date or on negative controls.</li>
+        <li><b>Mechanisms:</b> the pattern fits how the policy works. In the real study, harm perceptions also fell, consistent with normalization.</li>
+      </ol>
+      <p>No single piece proves the effect; together they make the case.</p>
+    </div></section>
+
+    <section class="step" data-step="15"><div class="card">
+      <p class="n">Your turn</p>
+      <h2>Now try it yourself</h2>
+      <p>Try it uses this same example. Start with the <b>pre-period waves</b>, then break one assumption at a time:</p>
+      <ol class="asl">
+        <li><b>Parallel trends</b> <span class="tag">exchangeability</span> both groups would have changed by the same amount.</li>
+        <li><b>Time-varying confounding</b> <span class="tag">exchangeability</span> nothing else changed for only one group after the policy.</li>
+        <li><b>Spillover</b> <span class="tag">consistency</span> the policy doesn't reach the comparison group (no interference).</li>
+        <li><b>Composition and anticipation</b> <span class="tag">exchangeability</span> <span class="tag">no anticipation</span> who is surveyed stays similar, and no one changes behaviour before the policy starts.</li>
+      </ol>
+      <a class="btn" href="did-lab.html">Try it yourself →</a>
+    </div></section>
+  </div>
+
+  <div class="figure">
+    <svg id="chart" viewBox="0 0 640 430" role="img" aria-label="Difference-in-differences chart that builds up as you scroll"></svg>
+    <p class="cap">Simulated data for teaching<span class="long">, loosely patterned on Mital &amp; Nguyen (2025); not their data</span>.</p>
+  </div>
+</div>
+
+<nav class="stepnav" id="stepnav" aria-label="Steps"><button type="button" id="prev" aria-label="Previous step">←<span class="t"> Previous</span></button><span class="count" id="count" aria-live="polite"></span><button type="button" id="next" aria-label="Next step"><span class="t">Next </span>→</button></nav>
+
+<p class="outro">Part of Japteg Singh's teaching on quasi-experimental methods · <a href="teaching.html">Back to Teaching</a></p>
+
+<script>
+{
+  /* ---- Simulated data (round numbers, loosely patterned on Mital & Nguyen 2025) ----
+     Waves plotted at mid-cycle: 2014–15 → 2015, 2016–17 → 2017, 2018–19 → 2019, 2021–22 → 2022.
+     Edibles legal (other provinces) Oct 2019. True effect in the exposed = +4 percentage points. */
+  const WX = [2015, 2017, 2019, 2022], WL = ['2014–15', '2016–17', '2018–19', '2021–22'];
+  const PX = 2019.8, B4 = 2019, AF = 2022;
+  const EX = [12, 13, 14, 19], QC = [15, 16, 17, 18];
+  const D2 = [2018.35, 2022.7], DF = [2014.35, 2022.7];
+
+  const W = 640, H = 430, L = 54, R = 120, Tp = 44, B = 62, Y0 = 6.5, Y1 = 21;
+  const ns = 'http://www.w3.org/2000/svg', svg = document.getElementById('chart');
+  const mk = (tag, a = {}, p = svg) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  let dom = D2.slice();
+  const sx = v => L + (v - dom[0]) / (dom[1] - dom[0]) * (W - L - R);
+  const sy = v => Tp + (Y1 - v) / (Y1 - Y0) * (H - Tp - B);
+
+  /* static axes */
+  [8, 10, 12, 14, 16, 18, 20].forEach(v => {
+    mk('line', { x1: L, x2: W - R + 10, y1: sy(v), y2: sy(v), class: 'grid' });
+    mk('text', { x: L - 10, y: sy(v) + 4, 'text-anchor': 'end', class: 'tick' }).textContent = v + '%';
+  });
+  mk('line', { x1: L, x2: W - R + 10, y1: H - B, y2: H - B, class: 'ax' });
+  mk('text', { x: (L + W - R) / 2, y: H - 14, 'text-anchor': 'middle', class: 'ylab' }).textContent = 'Survey wave';
+  mk('text', { x: 14, y: (Tp + H - B) / 2, 'text-anchor': 'middle', class: 'ylab', transform: `rotate(-90 14 ${(Tp + H - B) / 2})` }).textContent = 'Past-year cannabis use';
+  /* legend */
+  [[C0 => 'var(--blue)', 'Other provinces (exposed)'], [C0 => 'var(--cmp)', 'Quebec (comparison)']].forEach(([c, t], i) => {
+    const x = L + 6 + i * 200; mk('circle', { cx: x, cy: 16, r: 6, fill: c() }); mk('text', { x: x + 12, y: 20.5, class: 'lab' }).textContent = t;
+  });
+  const defs = mk('defs'); const cp = mk('clipPath', { id: 'plotclip' }, defs); mk('rect', { x: L, y: Tp, width: W - R + 10 - L, height: H - B - Tp }, cp);
+  const layers = { bg: mk('g', { 'clip-path': 'url(#plotclip)' }), mid: mk('g'), top: mk('g') };
+
+  /* ---- tiny scene engine: items in data space, tweened between steps ---- */
+  const C = { ex: 'var(--blue)', qc: 'var(--cmp)', cf: 'var(--cf)', gold: 'var(--gold)', nav: 'var(--accent)', bad: 'var(--maroon)', ink: 'var(--ink)', mute: 'var(--mute)' };
+  const cur = {};
+  const NUM = ['x', 'y', 'x2', 'y2', 'r', 'op'];
+  const create = it => {
+    const tag = it.k === 'band' ? 'rect' : it.k === 'pt' ? 'circle' : it.k === 'txt' ? 'text' : 'line';
+    const layer = it.layer || (it.k === 'band' ? 'bg' : it.k === 'line' ? 'mid' : 'top');
+    const e = mk(tag, {}, layers[layer]);
+    if (tag === 'text') e.setAttribute('class', 'lab halo');
+    return e;
+  };
+  const apply = (c) => {
+    const s = c.now, e = c.el;
+    e.style.opacity = s.op;
+    if (s.k === 'line') {
+      e.setAttribute('x1', sx(s.x) + (s.dx || 0)); e.setAttribute('x2', sx(s.x2) + (s.dx2 ?? s.dx ?? 0));
+      e.setAttribute('y1', s.py1 ?? sy(s.y)); e.setAttribute('y2', s.py2 ?? sy(s.y2));
+      e.setAttribute('stroke', s.c); e.setAttribute('stroke-width', s.w || 2.5);
+      e.setAttribute('stroke-dasharray', s.dash || 'none'); e.setAttribute('stroke-linecap', 'round');
+    } else if (s.k === 'pt') {
+      e.setAttribute('cx', sx(s.x)); e.setAttribute('cy', sy(s.y)); e.setAttribute('r', s.r || 6);
+      e.setAttribute('fill', s.hollow ? 'var(--bg)' : s.c); e.setAttribute('stroke', s.c); e.setAttribute('stroke-width', s.hollow ? 2.2 : 0);
+      if (s.dash) e.setAttribute('stroke-dasharray', s.dash); else e.removeAttribute('stroke-dasharray');
+    } else if (s.k === 'txt') {
+      e.setAttribute('x', sx(s.x) + (s.dx || 0)); e.setAttribute('y', (s.py ?? sy(s.y)) + (s.dy || 0) + 4);
+      e.setAttribute('text-anchor', s.a || 'start'); e.setAttribute('fill', s.c || C.ink);
+      e.style.fontSize = (s.fs || 13) + 'px'; e.style.fontWeight = s.fw || 500;
+      if (e.textContent !== s.t) e.textContent = s.t;
+    } else if (s.k === 'band') {
+      e.setAttribute('x', sx(s.x)); e.setAttribute('width', Math.max(0, sx(s.x2) - sx(s.x)));
+      e.setAttribute('y', Tp); e.setAttribute('height', H - B - Tp); e.setAttribute('fill', s.c); e.setAttribute('fill-opacity', s.fo || 1);
+    }
+  };
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  let raf = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const render = (scene) => {
+    const d0 = dom.slice(), d1 = scene.dom, seen = new Set();
+    scene.items.forEach(it => {
+      seen.add(it.id);
+      let c = cur[it.id];
+      if (!c) { c = cur[it.id] = { el: create(it), now: { ...it, op: 0 } }; }
+      c.from = { ...c.now }; c.to = { op: 1, ...it }; c.dead = false;
+    });
+    for (const id in cur) if (!seen.has(id)) { const c = cur[id]; c.from = { ...c.now }; c.to = { ...c.now, op: 0 }; c.dead = true; }
+    cancelAnimationFrame(raf);
+    const t0 = performance.now(), dur = reduce ? 1 : 700;
+    const frame = now => {
+      const p = Math.min(1, (now - t0) / dur), q = ease(p);
+      dom = [d0[0] + (d1[0] - d0[0]) * q, d0[1] + (d1[1] - d0[1]) * q];
+      for (const id in cur) {
+        const c = cur[id], n = { ...c.to };
+        NUM.forEach(k => { if (typeof c.to[k] === 'number' && typeof c.from[k] === 'number') n[k] = c.from[k] + (c.to[k] - c.from[k]) * q; });
+        c.now = n; apply(c);
+      }
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else for (const id in cur) if (cur[id].dead) { cur[id].el.remove(); delete cur[id]; }
+    };
+    raf = requestAnimationFrame(frame);
+  };
+
+  /* ---- item helpers ---- */
+  const pt = (id, x, y, c, o = {}) => ({ id, k: 'pt', x, y, c, ...o });
+  const ln = (id, x, y, x2, y2, c, o = {}) => ({ id, k: 'line', x, y, x2, y2, c, ...o });
+  const tx = (id, x, y, t, c, o = {}) => ({ id, k: 'txt', x, y, t, c, ...o });
+  /* vertical bracket at data x (plus pixel offset dx) from y1 to y2, label beside it */
+  const br = (id, x, y1, y2, c, label, o = {}) => {
+    const dx = o.dx ?? 14, side = o.side ?? (dx >= 0 ? 1 : -1), cap = 5;
+    return [
+      ln(id + 'v', x, y1, x, y2, c, { dx, w: 3 }),
+      ln(id + 'a', x, y1, x, y1, c, { dx: dx - cap, dx2: dx + cap, w: 2.5 }),
+      ln(id + 'b', x, y2, x, y2, c, { dx: dx - cap, dx2: dx + cap, w: 2.5 }),
+      tx(id + 't', x, (y1 + y2) / 2, label, c, { dx: dx + side * 9, a: side > 0 ? 'start' : 'end', fw: 700, ...(o.t || {}) }),
+    ];
+  };
+  const ref = (id, x, y, x2, c) => ln(id, x, y, x2, y, c, { w: 1.4, dash: '2 4', op: .9 });
+
+  const axisX = (full) => WX.map((x, i) => (full || i >= 2) ? tx('xt' + i, x, 0, WL[i], C.mute, { py: H - B + 16, a: 'middle', fs: 12, fw: 400 }) : null).filter(Boolean)
+    .concat(WX.map((x, i) => (full || i >= 2) ? ln('xk' + i, x, 0, x, 0, C.mute, { py1: H - B, py2: H - B + 5, w: 1 }) : null).filter(Boolean));
+  const policy = (lab = 'Edibles legal, Oct 2019') => [
+    { id: 'post', k: 'band', x: PX, x2: 2030, c: 'var(--panel)', fo: .75 },
+    ln('pl', PX, 0, PX, 0, C.gold, { py1: Tp, py2: H - B, w: 2.5 }),
+    tx('plt', PX, 0, lab, C.ink, { py: Tp + 10, dx: 8 }),
+  ];
+  const groupLabels = (ey, qy, o = {}) => [
+    tx('lex', AF, ey, o.ex || 'Other provinces', C.ex, { dx: 14, fw: 700, ...(o.exo || {}) }),
+    tx('lqc', AF, qy, o.qc || 'Quebec', C.qc, { dx: 14, fw: 700, ...(o.qco || {}) }),
+  ];
+  const val = (id, x, y, t, c, dy = -16, o = {}) => tx(id, x, y, t, c, { dy, a: 'middle', fs: 12.5, fw: 700, ...o });
+  const dots2 = (fade = {}) => [
+    pt('e2', B4, 14, C.ex, { op: fade.e2 ?? 1 }), pt('e3', AF, 19, C.ex, { op: fade.e3 ?? 1 }),
+    pt('q2', B4, 17, C.qc, { op: fade.q2 ?? 1 }), pt('q3', AF, 18, C.qc, { op: fade.q3 ?? 1 }),
+  ];
+  const lines2 = (o = {}) => [
+    ln('le', B4, 14, AF, 19, C.ex, { w: 3, op: o.e ?? 1 }),
+    ln('lq', B4, 17, AF, 18, C.qc, { w: 3, op: o.q ?? 1 }),
+  ];
+  const cfLine = (y2 = 15, lab = 'Counterfactual 15%') => [
+    ln('cf', B4, 14, AF, y2, C.cf, { w: 2.6, dash: '7 6' }),
+    tx('cft', AF, y2, lab, C.cf, { dx: -6, dy: 20, a: 'end' }),
+  ];
+
+  const S = {
+    0: () => ({ dom: D2, items: [...axisX(false)] }),
+    1: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2(),
+      val('v2', B4, 14, '14%', C.ex, 20), val('v3', AF, 19, '19%', C.ex), val('w2', B4, 17, '17%', C.qc), val('w3', AF, 18, '18%', C.qc, 20)] }),
+    2: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2({ q2: .2, q3: .2 }), ln('le', B4, 14, AF, 19, C.ex, { w: 3 }),
+      ref('r1', B4, 14, AF, C.ex), ...br('b1', AF, 14, 19, C.nav, 'Before–after +5'),
+      val('v2', B4, 14, '14%', C.ex, 20), val('v3', AF, 19, '19%', C.ex)] }),
+    3: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2({ e2: .2, q2: .2 }),
+      ...br('b2', AF, 18, 19, C.nav, 'After only +1'), val('v3', AF, 19, '19%', C.ex), val('w3', AF, 18, '18%', C.qc, 20)] }),
+    4: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2({ e2: .35, e3: .35 }), ln('lq', B4, 17, AF, 18, C.qc, { w: 3 }),
+      ref('r2', B4, 17, AF, C.qc), ...br('b3', AF, 17, 18, C.qc, 'Quebec +1'),
+      val('w2', B4, 17, '17%', C.qc), val('w3', AF, 18, '18%', C.qc, -16, { dx: -18 })] }),
+    5: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2({ e3: .35 }), ln('lq', B4, 17, AF, 18, C.qc, { w: 3 }), ...cfLine(),
+      pt('cfp', AF, 15, C.cf, { hollow: true, r: 6 }),
+      tx('p1', 2020.5, 17 + 1.5 / 3, '+1', C.qc, { dy: -14, a: 'middle', fw: 700 }), tx('p2', 2020.5, 14 + 1.5 / 3, '+1', C.cf, { dy: -14, a: 'middle', fw: 700 }),
+      val('v2', B4, 14, '14%', C.ex, 20)] }),
+    6: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2(), ...lines2(), ...cfLine(15, 'Counterfactual'), pt('cfp', AF, 15, C.cf, { hollow: true }),
+      { id: 'eff', k: 'line', x: AF, y: 15, x2: AF, y2: 19, c: 'var(--blue)', w: 10, op: .18, layer: 'mid' },
+      ...br('b4', AF, 15, 19, C.nav, 'DiD +4', { t: { fs: 15 } })] }),
+    7: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2(), ...lines2(), ...cfLine(15, 'Counterfactual'), pt('cfp', AF, 15, C.cf, { hollow: true }),
+      ...br('g1', B4, 14, 17, C.mute, '', { dx: -14 }), tx('g1l', B4, 14, 'Group gap −3', C.mute, { dx: -14, dy: 24, a: 'middle', fw: 700 }),
+      tx('p1', 2020.5, 17 + 1.5 / 3, '+1', C.qc, { dy: -14, a: 'middle', fw: 700 }), tx('p2', 2020.5, 14 + 1.5 / 3, '+1', C.cf, { dy: -14, a: 'middle', fw: 700 }),
+      tx('p3', 2020.5, 0, 'common change', C.mute, { py: H - B - 14, a: 'middle', fs: 12 }),
+      ...br('b4', AF, 15, 19, C.nav, 'DiD +4')] }),
+    8: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2(),
+      tx('c1', B4, 14, 'Treat 1 · Post 0', C.ex, { dy: 22, a: 'middle', fs: 12 }), tx('c2', AF, 19, 'Treat 1 · Post 1', C.ex, { dy: -20, a: 'middle', fs: 12, fw: 700 }),
+      tx('c3', B4, 17, 'Treat 0 · Post 0', C.qc, { dy: -20, a: 'middle', fs: 12 }), tx('c4', AF, 18, 'Treat 0 · Post 1', C.qc, { dy: 22, a: 'middle', fs: 12 }),
+      tx('c5', AF, 19, '← Treat × Post = 1', C.nav, { dx: 14, fs: 12, fw: 700 })] }),
+    9: () => ({ dom: D2, items: [...axisX(false), ...policy(), ...dots2(), ...lines2(), ...cfLine(15, 'Counterfactual'), pt('cfp', AF, 15, C.cf, { hollow: true }),
+      pt('b0r', B4, 17, 'var(--c0)', { hollow: true, r: 11 }), tx('b0t', B4, 17, 'β₀ = 17', 'var(--c0)', { dy: -24, a: 'middle', fw: 700 }),
+      ...br('g1', B4, 14, 17, 'var(--c0)', 'β₁ = −3', { dx: -16 }),
+      tx('b2t', 2020.6, 17.55, 'β₂ = +1', C.qc, { dy: -16, a: 'middle', fw: 700 }),
+      ...br('b4', AF, 15, 19, C.nav, 'β₃ = +4', { t: { fs: 15 } })] }),
+    10: () => ({ dom: DF, items: [...axisX(true), ...policy(),
+      ...[0, 1, 2, 3].map(i => pt('e' + i, WX[i], EX[i], C.ex)), ...[0, 1, 2, 3].map(i => pt('q' + i, WX[i], QC[i], C.qc)),
+      ln('pe', 2015, 12, B4, 14, C.ex, { w: 3 }), ln('pq', 2015, 15, B4, 17, C.qc, { w: 3 }), ...lines2(), ...cfLine(15, 'Counterfactual'), pt('cfp', AF, 15, C.cf, { hollow: true }),
+      tx('pt1', 2017, 13, '+1 per wave', C.ex, { dy: 22, a: 'middle', fw: 700 }), tx('pt2', 2017, 16, '+1 per wave', C.qc, { dy: -18, a: 'middle', fw: 700 }),
+      tx('pt3', 2017, 0, 'Parallel pre-trends', C.ink, { py: Tp + 30, a: 'middle', fw: 700 }),
+      ...br('b4', AF, 15, 19, C.nav, 'DiD +4')] }),
+    11: () => ({ dom: DF, items: [...axisX(true), ...policy('Edibles legal (no effect)'),
+      ...[0, 1, 2, 3].map(i => pt('e' + i, WX[i], [8, 11, 14, 17][i], C.ex)), ...[0, 1, 2, 3].map(i => pt('q' + i, WX[i], QC[i], C.qc)),
+      ln('pe', 2015, 8, B4, 14, C.ex, { w: 3 }), ln('pq', 2015, 15, B4, 17, C.qc, { w: 3 }), ln('le', B4, 14, AF, 17, C.ex, { w: 3 }), ln('lq', B4, 17, AF, 18, C.qc, { w: 3 }),
+      ln('cf', B4, 14, AF, 15, C.cf, { w: 2.6, dash: '7 6' }), pt('cfp', AF, 15, C.cf, { hollow: true }),
+      tx('pt1', 2016.1, 9.6, '+3 per wave', C.ex, { dx: 10, dy: 12, fw: 700 }), tx('pt2', 2017, 16, '+1 per wave', C.qc, { dy: -18, a: 'middle', fw: 700 }),
+      tx('pt3', 2017, 0, 'Pre-trends not parallel', C.bad, { py: Tp + 30, a: 'middle', fw: 700 }),
+      tx('cft', 2020.5, 14.5, 'DiD counterfactual', C.cf, { dy: 16, a: 'middle', fs: 12 }),
+      ...br('bb', AF, 15, 17, C.bad, 'Spurious +2')] }),
+    12: () => ({ dom: D2, items: [...axisX(false), ...policy(),
+      pt('e2', B4, 14, C.ex), pt('e3', AF, 19, C.ex), pt('q2', B4, 17, C.qc),
+      pt('qg', AF, 18, C.qc, { hollow: true, dash: '2 3', op: .8 }), ln('lqg', B4, 17, AF, 18, C.qc, { w: 1.6, dash: '2 4', op: .6 }),
+      pt('q3', AF, 16, C.qc), ln('lq', B4, 17, AF, 16, C.qc, { w: 3 }),
+      ln('le', B4, 14, AF, 19, C.ex, { w: 3 }),
+      ln('cf', B4, 14, AF, 13, C.cf, { w: 2.6, dash: '7 6' }), pt('cfp', AF, 13, C.cf, { hollow: true }),
+      ln('tcf', B4, 14, AF, 15, C.ink, { w: 1.8, dash: '1 5', op: .8 }), pt('tcp', AF, 15, C.ink, { hollow: true, r: 4 }),
+      ...br('ql', AF, 18, 16, C.bad, 'age-21 law −2', { dx: -14 }),
+      tx('cft', 2020.5, 13.5, 'DiD counterfactual', C.cf, { dy: 16, a: 'middle', fs: 12 }),
+      tx('tct', 2020.5, 14.5, 'true counterfactual', C.ink, { dy: -12, a: 'middle', fs: 12 }),
+      ...br('b4', AF, 13, 19, C.nav, 'DiD +6'), ...br('bb', AF, 13, 15, C.bad, 'bias +2', { dx: -14 })] }),
+    13: () => ({ dom: DF, items: [...axisX(true),
+      { id: 'post', k: 'band', x: PX, x2: 2030, c: 'var(--panel)', fo: .75, op: .35 },
+      ln('pl', PX, 0, PX, 0, C.gold, { py1: Tp, py2: H - B, w: 2.5, op: .25 }), tx('plt', PX, 0, 'Edibles legal, Oct 2019', C.ink, { py: Tp + 10, dx: 8, op: .3 }),
+      ln('fp', 2018, 0, 2018, 0, C.gold, { py1: Tp, py2: H - B, w: 2.5, dash: '6 5' }), tx('fpt', 2018, 0, 'Placebo date', C.ink, { py: Tp + 10, dx: -8, a: 'end' }),
+      ...[0, 1, 2, 3].map(i => pt('e' + i, WX[i], EX[i], C.ex, { op: i === 3 ? .2 : 1 })), ...[0, 1, 2, 3].map(i => pt('q' + i, WX[i], QC[i], C.qc, { op: i === 3 ? .2 : 1 })),
+      ln('pe', 2015, 12, B4, 14, C.ex, { w: 3 }), ln('pq', 2015, 15, B4, 17, C.qc, { w: 3 }),
+      ln('le', B4, 14, AF, 19, C.ex, { w: 3, op: .15 }), ln('lq', B4, 17, AF, 18, C.qc, { w: 3, op: .15 }),
+      ln('pcf', 2017, 13, B4, 14, C.cf, { w: 2.6, dash: '7 6' }),
+      tx('pdt', B4, 14, 'Placebo DiD = 0', 'var(--okc)', { dy: 26, a: 'middle', fw: 700, fs: 14 }),
+      tx('pdn', 2017.6, 0, 'pre-policy waves only', C.mute, { py: H - B - 14, a: 'middle', fs: 12 })] }),
+    14: () => ({ dom: DF, items: [...axisX(true), ...policy(),
+      ...[0, 1, 2, 3].map(i => pt('e' + i, WX[i], EX[i], C.ex)), ...[0, 1, 2, 3].map(i => pt('q' + i, WX[i], QC[i], C.qc)),
+      ln('pe', 2015, 12, B4, 14, C.ex, { w: 3 }), ln('pq', 2015, 15, B4, 17, C.qc, { w: 3 }), ...lines2(), ...cfLine(15, 'Counterfactual'), pt('cfp', AF, 15, C.cf, { hollow: true }),
+      ...br('b4', AF, 15, 19, C.nav, 'DiD +4')] }),
+    15: () => ({ dom: DF, items: [...axisX(true), ...policy(),
+      ...[0, 1, 2, 3].map(i => pt('e' + i, WX[i], EX[i], C.ex)), ...[0, 1, 2, 3].map(i => pt('q' + i, WX[i], QC[i], C.qc)),
+      ln('pe', 2015, 12, B4, 14, C.ex, { w: 3 }), ln('pq', 2015, 15, B4, 17, C.qc, { w: 3 }), ...lines2(), ...cfLine(15, 'Counterfactual'), pt('cfp', AF, 15, C.cf, { hollow: true }),
+      ...br('b4', AF, 15, 19, C.nav, 'DiD +4')] }),
+  };
+  const setStep = s => render((S[s] || S[0])());
+  setStep(0);
+
+  const steps = [...document.querySelectorAll('.step')];
+  const nav = document.getElementById('stepnav'), prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count');
+  let curStep = -1;
+  const update = i => {
+    if (i === curStep) return; curStep = i;
+    steps.forEach((x, k) => x.classList.toggle('on', k === i));
+    setStep(+steps[i].dataset.step);
+    count.textContent = `Step ${i + 1} of ${steps.length}`;
+    prev.disabled = i === 0; next.disabled = i === steps.length - 1;
+  };
+  const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) update(steps.indexOf(en.target)); }); }, { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach(s => io.observe(s));
+  const live = new Set();
+  const navIO = new IntersectionObserver(entries => { entries.forEach(en => en.isIntersecting ? live.add(en.target) : live.delete(en.target)); nav.classList.toggle('show', live.size > 0); }, { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach(st => navIO.observe(st));
+  const go = i => { i = Math.max(0, Math.min(steps.length - 1, i)); steps[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); };
+  prev.addEventListener('click', () => go(curStep - 1));
+  next.addEventListener('click', () => go(curStep + 1));
+  document.addEventListener('keydown', e => {
+    if (!nav.classList.contains('show') || e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(curStep + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(curStep - 1); }
+  });
+}
+
+</script>
+</body>
+</html>
