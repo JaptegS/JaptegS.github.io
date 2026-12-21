@@ -166,6 +166,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
 
 .asl{margin:0 0 10px;padding-left:20px}.asl li{margin:0 0 6px}
 .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 2px;vertical-align:1px}
+.stepnav .navsep{width:1px;height:22px;background:rgba(255,255,255,.3);margin:0 2px}
 </style>
 </head>
 <body>
@@ -335,7 +336,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
   </div>
 </div>
 
-<nav class="stepnav" id="stepnav" aria-label="Steps"><button type="button" id="prev" aria-label="Previous step">←<span class="t"> Previous</span></button><span class="count" id="count" aria-live="polite"></span><button type="button" id="next" aria-label="Next step"><span class="t">Next </span>→</button></nav>
+<nav class="stepnav" id="stepnav" aria-label="Steps"><button type="button" id="prev" aria-label="Previous step">←<span class="t"> Previous</span></button><span class="count" id="count" aria-live="polite"></span><button type="button" id="next" aria-label="Next step"><span class="t">Next </span>→</button><span class="navsep" aria-hidden="true"></span><button type="button" id="totop" aria-label="Back to top" title="Back to top">↑<span class="t"> Top</span></button></nav>
 
 <p class="outro">Part of Japteg Singh's lecture on quasi-experimental methods · <a href="teaching.html">Back to Lectures</a></p>
 
@@ -552,6 +553,9 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   });
 }
+</script>
+<script>
+document.getElementById('totop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 </script>
 </body>
 </html>

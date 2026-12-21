@@ -392,6 +392,11 @@ details.more>ol{padding-left:18px}
 details.more li{margin:0 0 4px}
 details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
 </style>
+<style>.atabs .resetbtn{margin-left:auto;padding:6px 14px;color:var(--mute);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}.atabs .resetbtn:hover{color:var(--ink);background:var(--card)}.atabs .resetbtn span{font-size:1rem;line-height:1}</style>
+<style>/* wider Try it layout so the chart is landscape on large screens */
+.lab3{max-width:min(1680px,96vw)!important}
+@media(min-width:1101px){.lab3{grid-template-columns:350px minmax(0,1fr)!important}}
+</style>
 </head>
 <body>
 <header>
@@ -554,7 +559,10 @@ function controls(M) {
     return w;
   };
   if (tab === 5) {
-    row(lab('Pre-period waves'), seg([['1 wave<small>2018–19 only</small>', 'neu', !!S.one, () => S.one = 1], ['3 waves<small>2014–15 to 2018–19</small>', 'good', !S.one, () => S.one = 0]]));
+    row(lab('Pre-period waves'), seg([
+      ['1 wave<small>problem hidden</small>', 'neu', !!S.one && !!S.steep, () => { S.one = 1; S.steep = 1; }],
+      ['3 waves<small>problem revealed</small>', 'bad', !S.one && !!S.steep, () => { S.one = 0; S.steep = 1; }],
+      ['3 waves<small>parallel</small>', 'good', !S.one && !S.steep, () => { S.one = 0; S.steep = 0; }]]));
   } else if (tab === 1) {
     row(lab('Assumption'), seg([['Holds', 'good', !S.steep, () => { S.steep = 0; }], ['Violated<small>exposed rising faster</small>', 'bad', !!S.steep, () => S.steep = 1]]),
         lab('Fix'), seg([['Standard DiD', 'neu', !S.fixTrend, () => S.fixTrend = 0], ['Group-specific trends', 'good', !!S.fixTrend, () => S.fixTrend = 1]]));
@@ -586,7 +594,7 @@ function setRes(M) {
 const TABS = {
   0: { title: 'Every assumption holds', tag: '', sub: () => 'Simulated data, so we know the true counterfactual: what use in the exposed provinces would have been without legal edibles. The true effect is +4 points. Start with the pre-period waves, then break one assumption at a time and see how far the DiD estimate moves from the truth.', chk: () => '', fix: () => '' },
   5: { name: 'Pre-period waves', tag: '', title: 'You need more than one wave before to check parallel trends',
-       sub: () => S.one ? 'Only 2018–19 before the policy. The chart looks like a clean DiD.' : 'Add 2014–15 and 2016–17: use in the exposed provinces was rising 3 points per wave, Quebec 1.',
+       sub: () => S.one ? 'Only 2018–19 before the policy. The chart looks like a clean DiD.' : S.steep ? 'Add 2014–15 and 2016–17: use in the exposed provinces was rising 3 points per wave, Quebec 1.' : 'For comparison: both groups rising 1 point per wave before 2019.',
        chk: () => 'Plot every pre-policy wave for both groups; estimate an event study.',
        fix: () => 'Collect or find earlier waves. If the pre-trends differ, see Assumption 1.' },
   1: { name: 'Parallel trends', tag: 'Exchangeability', title: 'Without the policy, both groups would have changed by the same amount',
@@ -617,7 +625,7 @@ function texts(M) {
 }
 function why(M) {
   const c = [];
-  if (tab === 5) c.push(S.one ? 'With one wave before, the two groups\u2019 trends can\u2019t be compared, so the violation of parallel trends is invisible.' : 'The earlier waves show the exposed provinces were already rising faster: parallel trends fails.');
+  if (tab === 5) c.push(S.one ? 'With one wave before, the two groups\u2019 trends can\u2019t be compared, so the violation of parallel trends is invisible.' : S.steep ? 'The earlier waves show the exposed provinces were already rising faster: parallel trends fails.' : 'Parallel pre-trends: the earlier waves support the assumption, and DiD recovers the true effect.');
   if (S.steep && tab !== 5) c.push(S.fixTrend ? 'Projecting each group\u2019s own pre-trend removes the head start, assuming it would have continued.' : 'Exchangeability of changes fails: DiD reads the exposed provinces\u2019 faster pre-existing rise as an effect.');
   if (S.agelaw) c.push('Co-intervention in the comparison group only (time-varying confounding): Quebec\u2019s drop makes the counterfactual too low.');
   if (S.conf) c.push(S.fixConf ? 'Comparing within levels of X removes the change in the city–rural gap.' : `Time-varying confounding: the exposed group has ${S.pE > S.pQ ? 'more' : S.pE < S.pQ ? 'fewer' : 'the same share of'} city students, and the city–rural gap changed by ${sg(S.dCity)} points. Bias = (${S.pE}% \u2212 ${S.pQ}%) \u00d7 ${sg(S.dCity)} = ${sg((S.pE - S.pQ) / 100 * S.dCity)}.`);
@@ -637,6 +645,7 @@ function go(n) {
   draw();
 }
 [1, 2, 3, 4, 5].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; b.innerHTML = n < 5 ? `<span class="tn">${n}</span>${TABS[n].name}` : TABS[n].name; b.onclick = () => go(tab === n ? 0 : n); if (n === 5) { b.className = 'extra'; $('atabs').insertAdjacentHTML('afterbegin', '<span class="atsep"></span>'); $('atabs').prepend(b); } else $('atabs').appendChild(b); });
+{ const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'resetbtn'; rb.innerHTML = '<span aria-hidden="true">\u21ba</span> Reset'; rb.title = 'Back to the start: every assumption holds'; rb.onclick = () => go(0); $('atabs').appendChild(rb); }
 $('chkBox').open = matchMedia('(min-width: 901px)').matches;
 new ResizeObserver(() => draw()).observe(svg);
 go(0);

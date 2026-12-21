@@ -395,6 +395,14 @@ footer .links a:hover { color: var(--accent); }
 a.start-card, a.start-card:hover, a.start-card:focus, a.start-card:visited { color: var(--paper); background: var(--accent); text-decoration: none; }
 a.start-card:hover { filter: brightness(1.08); }
 a.start-card * { color: inherit; }
+
+/* let the design cards use more of a wide screen than the 820px text column */
+@media (min-width: 1100px) {
+  .topic { margin-left: -100px; margin-right: -100px; }
+  .lecture .desc { max-width: 68ch; }
+  .cards { gap: 22px; }
+  .c-art { padding: 26px 28px 22px; }
+}
 </style>
 </head>
 <body>
