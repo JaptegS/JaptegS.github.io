@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interrupted time series · Try it · Japteg Singh</title>
-<meta name="description" content="Interactive interrupted time series: choose how the exposure acted, choose the analysis model, break assumptions, and add a comparison group.">
+<meta name="description" content="Interactive interrupted time series: choose how the exposure acted, choose the analysis model, break assumptions, and add a comparison series.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
 <style>
 /* Same look as the ITS story and the simulator: McGill blue band, Fira Sans.
    blue = exposed series, grey dashed = estimated counterfactual, gold = policy,
-   orange = comparison group, maroon = bias */
+   orange = comparison series, maroon = bias */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1624);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#0b4f9c,#0b3f7e);--blue:light-dark(#3a7dc9,#6fa8ec);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#eef3fa,#16233a);--line:light-dark(#d5dde8,#2a3954);--grid:light-dark(#edf0f5,#1a2740);--cf:light-dark(#6b7383,#a3adbd);--accent:light-dark(#083d7a,#cfe2fb);--c0:light-dark(#3d8fe3,#5ea0ee);--cmp:light-dark(#c76a12,#f0a55a);--okc:light-dark(#1f5f3f,#7fd1a5);--okbg:light-dark(#e3f2ea,#14301f);--badbg:light-dark(#f7e4ec,#3a1626)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -67,12 +67,28 @@ details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
 .lab3{max-width:min(1680px,96vw)!important}
 @media(min-width:1101px){.lab3{grid-template-columns:350px minmax(0,1fr)!important}}
 </style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
 </head>
 <body>
 <header>
 <a class="home" href="teaching.html">← Teaching · Japteg Singh</a>
 <p class="site"><a href="quasi-experimental.html#start">Quasi-experimental designs</a></p>
-<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html" aria-current="page">Interrupted time series</a><a href="did-story.html">Difference-in-differences</a><a href="quasi-experimental.html#rdd">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
+<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html" aria-current="page">Interrupted time series</a><a href="did-story.html">Difference-in-differences</a><a href="rdd-story.html">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
 
 <div class="intro">
   <h1 class="vh">Interrupted time series</h1>
@@ -400,7 +416,7 @@ header{padding:6px max(2vw,16px) 14px}
 @media(max-width:1100px){
   .lab3{display:flex;flex-direction:column}
   .lab3 .expl{display:contents}
-  .lab3 .def{order:1}.lab3 .card3{order:2}.lab3 #readBox,.lab3 .why{order:3}.lab3 #chkBox{order:4}
+  .lab3 .def{order:1}.lab3 .card3{order:2}.lab3 #readBox,.lab3 .why{order:3}.lab3 #chkBox{order:4}#glossBox{order:5}
 }
 .mode a+a{border-left:0}
 </style>
@@ -411,8 +427,9 @@ header{padding:6px max(2vw,16px) 14px}
   <details class="more" id="purpose"><summary>What is this page for?</summary>
     <p>In a real study you never see what would have happened without the policy, so you can't tell if your estimate is biased. Here the data are simulated, so the true counterfactual is known, and you can see exactly what goes wrong when an assumption fails.</p>
     <p class="ph">How to use it</p>
-    <ol><li>Pick a tab. Each opens with its assumption <b>violated</b>.</li><li>Read the chart: the maroon <b>bias</b> bracket is the gap between the estimated and true counterfactuals.</li><li>Switch between <b>Holds</b> and <b>Violated</b>, then try the <b>Fix</b> and watch the bias disappear (or not).</li><li>Read <b>Why</b> for the cause and direction of the bias, and <b>How to check and fix</b> for what to do in a real study.</li></ol>
+    <ol><li>Pick a tab. Each numbered tab opens with its assumption <b>violated</b>.</li><li>Read the chart: the maroon <b>bias</b> bracket is the gap between the estimated and true counterfactuals.</li><li>Switch between <b>Holds</b> and <b>Violated</b>, then try the <b>Fix</b> and watch the bias disappear (or not).</li><li>Read <b>Why</b> for the cause and direction of the bias, and <b>How to check and fix</b> for what to do in a real study.</li></ol>
     <p><b>What to take away:</b> what each assumption means, what a violation looks like, which violations you can check for, and what each fix assumes in turn.</p>
+    <p class="small">Dotted terms open a definition; all terms are under <b>Key terms</b>.</p>
   </details></div>
   <div class="ex read" id="readBox"><span class="exl">How to read the chart</span>
     <ul class="key">
@@ -425,6 +442,7 @@ header{padding:6px max(2vw,16px) 14px}
   </div>
   <div class="ex why"><span class="exl">Why</span><p id="whyTxt" aria-live="polite"></p></div>
   <details class="ex" id="chkBox"><summary class="exl">How to check and fix</summary><p><b class="cfk">Check:</b> <span id="chkTxt"></span></p><p><b class="cfk">Fix:</b> <span id="fixTxt"></span></p></details>
+  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss></dl></details>
 </section>
 <section class="card3">
   <div class="fig"><svg id="chart" role="img" aria-label="Interrupted time series chart"></svg></div>
@@ -563,7 +581,7 @@ function draw() {
   if (moved) g += `<line x1="${xt}" x2="${xt}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4" opacity=".55"/><text x="${xt + (TA < T0 ? 6 : -6)}" y="${H - m.b - 8}" text-anchor="${TA < T0 ? 'start' : 'end'}" class="halo" fill="var(--mute)" font-size="12">Actual legalization, ${qName(T0)}</text>`;
   g += `<line x1="${xp}" x2="${xp}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gold)" stroke-width="2.5"/><text x="${xp + 6}" y="${m.t + 14}" class="halo" fill="var(--ink)" font-weight="500">${moved ? 'Analysis date, ' + qName(TA) : 'Legalization'}</text>`;
   if (S.coding) g += `<text x="${xt + 6}" y="${m.t + 30}" class="halo" fill="var(--maroon)" font-weight="500">+ coding change</text>`;
-  if (S.event) g += `<text x="${xt + 6}" y="${m.t + (S.coding ? 46 : 30)}" class="halo" fill="var(--maroon)" font-weight="500">+ youth-only campaign</text>`;
+  if (S.event) g += `<text x="${xt + 6}" y="${m.t + (S.coding ? 46 : 30)}" class="halo" fill="var(--maroon)" font-weight="500">+ cannabis prevention campaign</text>`;
   /* true counterfactual (dotted) */
   if (!hide) g += `<path d="${P([...Array(N - T0 + 1)].map((_, i) => [T0 - 1 + i, M.trueCF(T0 - 1 + i)]))}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="2 4" opacity=".7"/>`;
   /* comparison group */
@@ -623,11 +641,11 @@ function draw() {
     row(lab('Pre-period data'), seg([['Too few<small>3 quarters</small>', 'neu', S.w0 === T0 - 3, () => S.w0 = T0 - 3], ['Just right<small>15 quarters</small>', 'good', S.w0 === OFF, () => S.w0 = OFF], ['Too much<small>20 quarters</small>', 'bad', S.w0 === 0, () => S.w0 = 0]]), lab('or drag the slider under the chart'));
   } else if (tab === 2) {
     row(lab('Assumption'), seg([['Holds', 'good', !S.coding, () => S.coding = 0], ['Violated<small>new coding system</small>', 'bad', !!S.coding, () => S.coding = 1]]),
-        lab('Fix'), seg([['No comparison', 'neu', !S.cmp, () => S.cmp = 0], ['Add comparison group', 'good', !!S.cmp, () => S.cmp = 1]]));
+        lab('Fix'), seg([['No comparison', 'neu', !S.cmp, () => S.cmp = 0], ['Add comparison series', 'good', !!S.cmp, () => S.cmp = 1]]));
   } else if (tab === 3) {
     row(lab('Model you fit'), seg([['level', 'Change in level', 'β<sub>2</sub><i>D</i>'], ['slope', 'Change in slope', 'β<sub>3</sub><i>P</i>'], ['both', 'Level and slope', 'standard model'], ['lag', 'Lagged slope', 'β<sub>3</sub>(<i>P</i> − 5)<sub>+</sub>']].map(([k, n, sub]) => [`<span class="sp">${spark(k)}</span>${n}<small>${sub}</small>`, k === 'lag' ? 'good' : 'bad', S.imp === k, () => S.imp = k])));
   } else if (tab === 4) {
-    row(lab('Assumption'), seg([['Holds', 'good', !S.event && !S.spill, () => { S.event = 0; S.spill = 0; }], ['Violated<small>youth-only campaign</small>', 'bad', !!S.event, () => { S.event = 1; S.spill = 0; }], ['Violated<small>spillover</small>', 'bad', !!S.spill, () => { S.event = 0; S.spill = 1; }]]));
+    row(lab('Assumption'), seg([['Holds', 'good', !S.event && !S.spill, () => { S.event = 0; S.spill = 0; }], ['Violated<small>cannabis-only campaign</small>', 'bad', !!S.event, () => { S.event = 1; S.spill = 0; }], ['Violated<small>misclassified visits</small>', 'bad', !!S.spill, () => { S.event = 0; S.spill = 1; }]]));
   }
   /* the estimate, true effect and bias at Q1 2022, from rounded values so the arithmetic adds up */
   const rO = Math.round(M0.pred(M0.bE, N - 1, true)), rG = Math.round(M0.guess(N - 1)), rTO = Math.round(M0.trueCF(N - 1) + M0.truth), rT = Math.round(M0.trueCF(N - 1));
@@ -638,10 +656,10 @@ function draw() {
   (cb.lastElementChild || row()).appendChild(res);
 
   /* titles and explanation */
-  $('aTitle').textContent = T.title; $('aSub').textContent = T.sub();
+  $('aTitle').textContent = T.title; setHTML($('aSub'), T.sub());
   $('defLbl').textContent = tab === 0 ? 'Start here' : tab === 5 ? 'Pre-period data' : `Assumption ${tab} \u00b7 ${T.name}`;
-  $('whyTxt').innerHTML = why(M, bias, rerr);
-  $('chkTxt').textContent = T.chk; $('fixTxt').textContent = T.fix;
+  setHTML($('whyTxt'), why(M, bias, rerr));
+  setHTML($('chkTxt'), T.chk); setHTML($('fixTxt'), T.fix);
   { const TG = { 1: 'Exchangeability', 2: 'Exchangeability', 3: 'Model specification', 4: 'Exchangeability \u00b7 No interference' }; $('aTag').textContent = TG[tab] || ''; $('aTag').hidden = !TG[tab]; }
   $('chkBox').hidden = !tab; $('readBox').hidden = !!tab; $('purpose').hidden = !!tab; document.querySelector('.ex.why').hidden = !tab;
   $('winTip').hidden = true;
@@ -651,14 +669,14 @@ function draw() {
 /* Why: one cause sentence plus the direction of the bias, in epidemiology terms */
 function why(M, bias, rerr) {
   const c = [], nPre = T0 - S.w0;
-  if (S.curve && !S.cmp) c.push(S.model === 'quad' ? 'The quadratic term models the curving secular trend, so the counterfactual is projected correctly.' : 'Misspecified secular trend: a straight line can\u2019t follow the curve, so it projects the counterfactual too high.');
-  if (S.curve && S.cmp) c.push('The comparison group shares the curving trend, so it cancels out.');
+  if (S.curve && !S.cmp) c.push(S.model === 'quad' ? 'The quadratic term models the curving secular trend, so the counterfactual is projected correctly.' : '<button type="button" class="tm" data-t="misspec" aria-expanded="false">Misspecified secular trend</button>: a straight line can\u2019t follow the curve, so it projects the counterfactual too high.');
+  if (S.curve && S.cmp) c.push('The comparison series shares the curving trend, so it cancels out.');
   if (S.w0 < OFF) c.push('Too much pre-period data: the 2013\u201314 decline flattens the baseline slope, so the counterfactual is too low.');
   if (S.w0 > OFF && nPre <= 5) c.push(`Only ${nPre} pre-period points: the baseline slope is imprecise. That is random error, not bias.`);
-  if (S.coding) c.push(S.cmp ? 'The coding change affected both groups, so the comparison group removes it.' : 'Co-intervention (time-varying confounding): the coding change is attributed to legalization.');
-  if (S.event) c.push('Co-intervention in the exposed group only: the youth-only campaign is attributed to legalization, and the comparison group can\u2019t remove it.');
-  if (S.spill) c.push('Contamination: the comparison group was partly exposed, so its change absorbs part of the effect.');
-  if (fitImp() !== S.shape) c.push(`Misspecified impact model: the model fits ${IMP_TIP[fitImp()]}, but the effect was ${IMP_TIP[S.shape]}.`);
+  if (S.coding) c.push(S.cmp ? 'The coding change affected both series, so the comparison series removes it.' : '<button type="button" class="tm" data-t="coint" aria-expanded="false">Co-intervention</button> <span class="nw">(<button type="button" class="tm" data-t="tvc" aria-expanded="false">time-varying confounding</button>)</span>: the coding change is attributed to legalization.');
+  if (S.event) c.push('Co-intervention in the cannabis series only: the prevention campaign is attributed to legalization, and the comparison series can\u2019t remove it.');
+  if (S.spill) c.push('Contamination <span class="nw">(<button type="button" class="tm" data-t="interference" aria-expanded="false">interference</button>)</span>: the comparison series was partly affected by legalization, so its change absorbs part of the effect.');
+  if (fitImp() !== S.shape) c.push(`Misspecified <button type="button" class="tm" data-t="impact" aria-expanded="false">impact model</button>: the model fits ${IMP_TIP[fitImp()]}, but the effect was ${IMP_TIP[S.shape]}.`);
   else if (tab === 3) c.push('The impact model matches how the effect unfolded, specified in advance.');
   if (!c.length) c.push('Every assumption holds, so the estimated counterfactual equals the true counterfactual.');
   const dir = Math.abs(bias) < 1 ? '<b class="ok">No bias.</b>' : `<b class="bad">Bias ${f0(bias)}, ${bias * M.truth > 0 ? 'away from' : 'toward'} the null:</b> the drop looks ${bias < 0 ? 'bigger' : 'smaller'} than it is.`;
@@ -676,29 +694,31 @@ svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', en
 svg.addEventListener('keydown', e => { const h = e.target.closest('[data-drag]'); if (!h) return; const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!d) return; e.preventDefault(); hinted = true;
   S.w0 = Math.max(0, Math.min(T0 - 2, S.w0 + d));
   const k = h.dataset.drag; draw(); svg.querySelector(`[data-drag=${k}]`)?.focus({ preventScroll: true }); });
+/* only rewrite text when it changes, so an open definition survives a redraw */
+function setHTML(el, h) { if (el.dataset.src !== h) { el.innerHTML = h; el.dataset.src = h; } }
 /* ---------- assumptions ---------- */
 const TABS = {
-  0: { title: 'Every assumption holds', sub: () => 'This page uses simulated data, so we know the true counterfactual: what really would have happened without legalization. Start with the pre-period data, then break one assumption at a time and see how far the ITS estimate moves from the truth.', chk: '', fix: '' },
+  0: { title: 'Every assumption holds', sub: () => 'This page uses simulated data, so we know the true <button type="button" class="tm" data-t="counterfactual" aria-expanded="false">counterfactual</button>: what really would have happened without legalization. Start with the <button type="button" class="tm" data-t="preperiod" aria-expanded="false">pre-period</button> data, then break one assumption at a time and see how far the ITS estimate moves from the truth.', chk: '', fix: '' },
   1: { name: 'Trend', title: 'Without legalization, the trend would have continued in the shape we model',
-       sub: () => S.curve ? 'Hospitalizations were levelling off before legalization, but the model fits a straight line.' : 'The true trend is straight, and the model fits a straight line.',
+       sub: () => S.curve ? 'Hospitalizations were levelling off before legalization, but the model fits a straight line: a <button type="button" class="tm" data-t="misspec" aria-expanded="false">misspecified trend</button>.' : 'The true trend is straight, and the model fits a straight line.',
        chk: 'Plot the whole series and look for curvature or earlier changes in trend; check that the estimate holds up under other trend models.',
-       fix: 'Model the curve, or add a comparison group that shares it. Projecting a curve far ahead is risky.' },
+       fix: 'Model the curve, or add a <button type="button" class="tm" data-t="comparison" aria-expanded="false">comparison series</button> that shares it. Projecting a curve far ahead is risky <span class="nw">(<button type="button" class="tm" data-t="extrap" aria-expanded="false">extrapolation</button>)</span>.' },
   5: { name: 'Pre-period data', title: 'The quarters before legalization show the trend that would have continued',
        sub: () => S.w0 < OFF ? 'The model uses 20 quarters, reaching back to 2013\u201314, when hospitalizations were falling.' : S.w0 > OFF ? `The model uses only ${T0 - S.w0} quarters before legalization.` : 'The model uses the 15 quarters since the current trend began in 2015.',
        chk: 'Plot the whole series and look for earlier changes in trend; count how many points you have before and after.',
        fix: 'Start where the current trend began, and keep enough points; guidance often suggests 8 to 12 before and after.' },
   2: { name: 'Co-interventions', title: 'Nothing else that affects hospitalizations changed at the same time',
-       sub: () => S.coding ? 'A new hospital coding system started the same quarter and records 10 fewer hospitalizations per 100,000.' : 'Only legalization happened in Q4 2018.',
-       chk: 'Find out what else changed around the policy date: other policies, funding, how the outcome was recorded.',
-       fix: 'Add a comparison group that lived through the same change, here youth above the legal age.' },
+       sub: () => S.coding ? 'A new hospital coding system started the same quarter and records 10 fewer hospitalizations per 100,000: a <button type="button" class="tm" data-t="coint" aria-expanded="false">co-intervention</button>.' : 'Only legalization happened in Q4 2018.',
+       chk: 'Find out what else changed around the policy date: other policies, funding, how the outcome was recorded <span class="nw">(<button type="button" class="tm" data-t="misclass" aria-expanded="false">outcome misclassification</button>)</span>.',
+       fix: 'Add a comparison series that lived through the same change but not the policy: here, hospitalizations for non-cannabis causes (such as appendicitis) in the same youth.' },
   3: { name: 'Impact model', title: 'The model describes how legalization actually changed hospitalizations',
-       sub: () => 'Stores opened slowly, so the true effect began about 5 quarters after legalization (true effect \u221248 by Q1 2022). Which impact model would you fit?',
+       sub: () => 'Stores opened slowly, so the true effect began about 5 quarters after legalization (true effect \u221248 by Q1 2022). Which <button type="button" class="tm" data-t="impact" aria-expanded="false">impact model</button> would you fit?',
        chk: 'Decide the impact model before seeing the data, from how the policy was rolled out.',
-       fix: 'Specify the lag or shape in advance; don\u2019t pick whichever model fits best.' },
-  4: { name: 'Comparison group', title: 'Without legalization, both groups would have changed in the same way',
-       sub: () => S.event ? 'A youth-only prevention campaign started the same quarter, in the exposed group only.' : S.spill ? 'Older youth buy cannabis for younger ones, so the comparison group is partly exposed.' : 'Youth above the legal age are the comparison group; anything that hit both groups cancels.',
-       chk: 'Was anything aimed at only one group? Could the comparison group be exposed?',
-       fix: 'No design can fix this after the fact; choose a comparison group that rules it out.' },
+       fix: 'Specify the <button type="button" class="tm" data-t="lag" aria-expanded="false">lag</button> or shape in advance; don\u2019t pick whichever model fits best.' },
+  4: { name: 'Comparison series', title: 'Without legalization, both series would have changed in the same way',
+       sub: () => S.event ? 'A youth cannabis prevention campaign started the same quarter: it lowers cannabis hospitalizations but not the comparison series.' : S.spill ? 'Some cannabis-related visits (such as vomiting from heavy use) are coded as other abdominal conditions, so the comparison series is partly affected by legalization.' : 'The comparison series: hospitalizations for non-cannabis causes (such as appendicitis) in the same youth. It shares coding changes and other shocks, but legalization shouldn\u2019t affect it.',
+       chk: 'Did anything affect only one series? Could legalization affect the comparison series too <span class="nw">(<button type="button" class="tm" data-t="interference" aria-expanded="false">interference</button>)</span>?',
+       fix: 'No design can fix this after the fact; choose a comparison series that rules it out.' },
 };
 const SET = { 0: {}, 1: { curve: 1 }, 2: { coding: 1 }, 3: { shape: 'lag', imp: 'both' }, 4: { cmp: 1, event: 1 }, 5: { w0: 0 } };
 let tab = 0;
@@ -713,6 +733,35 @@ const wide = matchMedia('(min-width: 901px)').matches; $('chkBox').open = wide;
 new ResizeObserver(draw).observe(svg);
 go(0);
 }
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["preperiod", "Pre-intervention period", "The time points before the intervention. They are used to estimate the baseline trend."], ["baseline", "Baseline (secular) trend", "How the outcome was already changing before the intervention, for reasons unrelated to it."], ["prepost", "Pre-post comparison", "One average before versus one average after. It credits the intervention with any trend or other change over the same period."], ["interruption", "Interruption", "The point in time when the intervention starts. Before it the whole population is unexposed; after it, exposed."], ["counterfactual", "Counterfactual", "What would have happened to the same population without the intervention. It is never observed; in ITS it is the projected baseline trend."], ["exch", "Exchangeability", "The exposed and unexposed (here, the population before and after) would have the same outcome had they had the same exposure. ITS gets it from the projected trend."], ["extrap", "Extrapolation", "Projecting a trend beyond the data used to fit it. The further ahead, the less reliable."], ["level", "Change in level", "An immediate step up or down in the outcome when the intervention starts (β₂)."], ["slope", "Change in slope", "A change in how fast the outcome changes per period after the intervention (β₃)."], ["segmented", "Segmented regression", "A regression with one line before and one after the intervention, fitted together using time (T), a policy indicator (D) and time since the policy (P)."], ["tvc", "Time-varying confounding", "Something other than the intervention that changes over time and affects the outcome. In ITS, anything that changes at about the same time as the policy."], ["coint", "Co-intervention", "Another change (a policy, programme or coding change) that starts at about the same time as the intervention."], ["misclass", "Outcome misclassification", "The outcome is recorded wrongly. A change in coding can change recorded rates without changing true rates."], ["seasonality", "Seasonality", "Regular ups and downs by time of year. If not modelled, it can be mistaken for an effect or hide one."], ["autocorr", "Autocorrelation", "Errors at neighbouring time points tend to be alike, so they aren’t independent. Ordinary regression then understates standard errors."], ["dw", "Durbin–Watson test", "A test for correlation between residuals one time point apart. About 2 means none; below 2, positive autocorrelation."], ["misspec", "Misspecified trend", "The model’s shape for the baseline trend (such as a straight line) doesn’t match the real one, so the counterfactual is wrong."], ["impact", "Impact model", "The assumed shape of the effect: an immediate level change, a slope change, a delay or a temporary effect. Choose it in advance."], ["lag", "Lag", "A delay between the start of the intervention and its effect."], ["comparison", "Comparison series (controlled ITS)", "A second series that lives through the same other changes but not the intervention. Its change is subtracted from the exposed series."], ["interference", "No interference", "The intervention doesn’t affect the comparison series (or other units than the exposed ones)."], ["ols", "OLS", "Ordinary least squares: the usual linear regression, which assumes independent errors."], ["vcov", "Variance–covariance matrix", "The variances of the model’s coefficients and the covariances between them. Needed for the standard error of a combination such as β₂ + 13β₃."], ["acf", "ACF plot", "Autocorrelation function: the correlation between residuals k time points apart, for each lag k."], ["neweywest", "Newey–West standard errors", "Standard errors that allow for autocorrelation (and unequal variance) up to a chosen lag, keeping the OLS estimates."], ["ar1", "AR(1) errors", "Each period’s error is a fraction (φ) of the previous one plus new noise. GLS can model this directly."], ["gls", "GLS", "Generalized least squares: regression that models correlated errors, so both estimates and standard errors account for them."], ["sensitivity", "Sensitivity analysis", "Refitting under other reasonable choices (trend shape, start date, impact model) to see whether the result holds."], ["forking", "Forking paths", "Choosing among many possible analyses after seeing the data. The reported CI and p-value no longer account for the search."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+  });
+})();
 </script>
 </body>
 </html>

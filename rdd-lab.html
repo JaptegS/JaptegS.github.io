@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regression discontinuity · Try it · Japteg Singh</title>
+<meta name="description" content="Interactive regression discontinuity: change the bandwidth, break one assumption at a time and see the bias, using a simulated example of the legal age for cannabis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the ITS story and the simulator: McGill blue band, Fira Sans.
+   blue = exposed series, grey dashed = estimated counterfactual, gold = policy,
+   orange = comparison group, maroon = bias */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1624);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#0b4f9c,#0b3f7e);--blue:light-dark(#3a7dc9,#6fa8ec);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#eef3fa,#16233a);--line:light-dark(#d5dde8,#2a3954);--grid:light-dark(#edf0f5,#1a2740);--cf:light-dark(#6b7383,#a3adbd);--accent:light-dark(#083d7a,#cfe2fb);--c0:light-dark(#3d8fe3,#5ea0ee);--cmp:light-dark(#c76a12,#f0a55a);--okc:light-dark(#1f5f3f,#7fd1a5);--okbg:light-dark(#e3f2ea,#14301f);--badbg:light-dark(#f7e4ec,#3a1626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+header{background:var(--navy);color:#fff;padding:14px max(5vw,16px) 28px}
+.site{margin:0 0 8px;font-size:.95rem;font-weight:700}
+.site a{color:#fff;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.25);margin:0 0 18px}
+.tabs a{color:#d6e4f7;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:.92rem;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+.mode{display:flex;justify-content:center;margin:0 0 20px}
+.mode a{font-weight:500;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.6);padding:6px 18px;min-height:40px;display:inline-flex;align-items:center}
+.mode a:first-child{border-radius:999px 0 0 999px}
+.mode a:last-child{border-radius:0 999px 999px 0;border-left:0}
+.mode a[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+.mode a:not([aria-current]):hover{background:rgba(255,255,255,.12)}
+.intro{max-width:780px;margin:0 auto;text-align:center}
+.intro h1{font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+.intro p{color:#d6e4f7;margin:0 auto;max-width:640px}
+.intro h1{margin-bottom:18px}
+.question{background:rgba(255,255,255,.1);border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:14px 20px;text-align:left;max-width:680px;margin:0 auto}
+.question .ql{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.intro .question p{color:#fff;font-size:clamp(18px,2.2vw,21px);line-height:1.35;font-weight:500;margin:0;max-width:none}
+.intro .how{margin-top:14px;font-size:.95rem}
+@media(max-width:600px){.tabs a{padding:6px 10px;font-size:.82rem}}
+header{position:relative}
+.home{position:absolute;right:max(2vw,16px);top:12px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:500;text-decoration:none;z-index:2}
+.home:hover{color:#fff;text-decoration:underline}
+@media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
+</style>
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px;max-width:1280px;margin:0 auto;padding:28px max(4vw,16px) 60px;align-items:start}
+.controls{display:grid;gap:18px}
+.sec{scroll-margin-top:60px}
+.sec{border:1px solid var(--line);border-radius:14px;padding:18px 20px;scroll-margin-top:16px}
+.sec h2{margin:0 0 4px;font-size:1.15rem;line-height:1.25;color:var(--accent);display:flex;gap:10px;align-items:baseline}
+.sec h2 .L{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:.9rem}
+.sec>p{margin:6px 0 10px}
+.sec .sub{color:var(--mute);font-size:.92rem}
+.small{font-size:.85rem;color:var(--mute)}
+.math,.mi{font-family:"STIX Two Text","Cambria Math","Times New Roman",serif}
+.mi{font-style:italic}
+.eq{font-family:"STIX Two Text","Cambria Math",serif;font-size:1.15rem;text-align:center;background:var(--panel);border-radius:10px;padding:8px 10px;margin:10px 0 6px}
+.eq sub{font-size:.68em}
+.c0{color:var(--c0);font-weight:600}.c2{color:var(--accent);font-weight:600}
+</style>
+<style>
+.caveat{border-left:3px solid var(--maroon);padding:2px 0 2px 10px;margin:10px 0 0}
+.mini{margin:14px 0 6px;font-size:.88rem;font-weight:500;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1 1 0;font:inherit;font-size:.9rem;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;min-height:44px;cursor:pointer;line-height:1.2}
+.seg button:last-child{border-right:0}
+.seg button small{display:block;color:var(--mute);font-size:.78rem}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg button[aria-pressed=true] small{color:#d6e4f7}
+</style>
+<style>
+.sw{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font:inherit;font-size:.88rem;font-weight:500;padding:6px 14px 6px 8px;min-height:40px;border-radius:999px;border:1px solid var(--maroon);background:var(--bg);color:var(--maroon);cursor:pointer}
+.sw::before{content:"";width:30px;height:18px;border-radius:999px;background:var(--line);box-shadow:inset 0 0 0 2px var(--line);transition:background .2s}
+.sw[aria-pressed=true]{background:var(--badbg)}
+.sw[aria-pressed=true]::before{background:var(--maroon);box-shadow:inset 0 0 0 2px var(--maroon),inset 12px 0 0 2px var(--bg)}
+.sw:not([aria-pressed=true])::before{box-shadow:inset 0 0 0 2px var(--line),inset -12px 0 0 2px var(--bg)}
+.sw.fix{border-color:var(--okc);color:var(--okc)}
+.sw.fix[aria-pressed=true]{background:var(--okbg)}
+.sw.fix[aria-pressed=true]::before{background:var(--okc);box-shadow:inset 0 0 0 2px var(--okc),inset 12px 0 0 2px var(--bg)}
+.ns{display:block;margin-top:4px;font-size:.84rem;color:var(--mute)}
+.tryfirst{margin:10px 0 0;font-size:.88rem;background:var(--panel);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:8px 12px}
+.noise{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.noise p{margin:0 0 4px}
+.sw.rnd{border-color:var(--navy);color:var(--navy)}
+.sw.rnd[aria-pressed=true]{background:var(--panel)}
+.sw.rnd[aria-pressed=true]::before{background:var(--navy);box-shadow:inset 0 0 0 2px var(--navy),inset 12px 0 0 2px var(--bg)}
+.linkbtn{font:inherit;font-size:.88rem;font-weight:500;background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:36px}
+</style>
+<style>
+/* one screen: compact header, chart and step panel fill the rest; no page scrolling on desktop */
+header{padding:8px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 10px}
+.intro .mode{margin:0 0 10px}
+.intro{display:block;max-width:760px;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);margin:0 0 8px}
+.question{padding:8px 16px;margin:0 auto;max-width:700px}
+.intro .question p{font-size:clamp(14px,1.4vw,16px)}
+.steps{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;min-height:0;overflow:hidden}
+.stepbody{flex:1;overflow-y:auto;padding:0}
+.listhead{margin:0;padding:12px 18px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--mute)}
+.item{border-bottom:1px solid var(--line)}
+.ihead{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:12px 18px;cursor:pointer}
+.ihead:hover{background:var(--panel)}
+.ihead b{font-weight:500;display:block;line-height:1.3}
+.ihead small{display:block;color:var(--mute);font-size:.82rem}
+.ihead .num{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);font-size:.8rem;font-weight:700;margin-top:1px}
+.item.open .ihead{background:var(--panel)}
+.item.open .ihead .num{background:var(--navy);color:#fff}
+.item.open.broken .ihead .num{background:var(--maroon)}
+.ibody{display:none;padding:4px 18px 16px 54px}
+.item.open .ibody{display:block}
+.ibody .viol{font-size:.92rem;margin:10px 0 0;border-left:3px solid var(--maroon);padding:2px 0 2px 10px}
+.ibody .cf{margin-top:12px}
+.seg.hv button[data-bad][aria-pressed=true]{background:var(--maroon)}
+.ibody p{margin:8px 0 0}
+.step .lbl,.ibody .lbl{margin:12px 0 6px;font-size:.88rem;font-weight:500;color:var(--mute)}
+.step .cf,.ibody .cf{font-size:.9rem;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+@media(min-width:901px) and (min-height:620px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none}
+  .lab{flex:1;min-height:0;height:auto;padding:14px max(2vw,16px);gap:14px 20px;align-items:stretch;grid-template-rows:auto minmax(0,1fr)}
+  .steps{height:100%}
+  .lab .figwrap{position:static;max-height:none;height:100%;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+  .lab .figwrap .score{flex:none;max-height:34%;overflow-y:auto}
+  .lab .figwrap .fig{min-height:170px!important}
+  .lab .figwrap .fig{flex:1;height:auto;min-height:220px}
+  footer{display:none}
+}
+.figwrap{position:sticky;top:12px;display:grid;gap:10px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+.fig{position:relative;height:min(50vh,480px);min-height:300px;border:1px solid var(--line);border-radius:14px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.hdl{cursor:grab;outline:none}.hdl:focus-visible rect:nth-child(2),.hdl:focus-visible circle:nth-child(2){stroke:var(--ink);stroke-width:3}
+svg.dragging,svg.dragging .hdl{cursor:grabbing}
+.draghint{font-size:.8rem;color:var(--mute);margin:0}
+.wins{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;font-weight:500}
+.wins{display:grid;gap:6px}.wins .seg{width:100%}.wins .seg button{font-size:.88rem;min-height:44px;padding:5px 8px}.wins .seg button small{display:block;font-size:.75rem;opacity:.8;font-weight:400}
+.wintip{margin:0;font-size:.84rem;font-weight:400;color:var(--ink);line-height:1.4}
+.predrow{display:flex;gap:10px;align-items:center;justify-content:space-between}
+svg text{font-family:"Fira Sans",system-ui,sans-serif;font-size:12.5px}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.score{border-radius:14px;padding:8px 14px;background:var(--okbg);border-left:6px solid var(--okc);transition:background .2s,border-color .2s}
+.score.off{background:var(--badbg);border-left-color:var(--maroon)}
+.row3{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+.big{font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.score.off .big{color:var(--maroon)}
+.lab2{font-size:.8rem;color:var(--mute)}
+.nums{font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--mute)}
+.nums b{color:var(--ink);font-weight:500}
+.score ul{margin:8px 0 0;padding:0;list-style:none;font-size:.9rem;display:grid;gap:3px}
+.score li{padding-left:22px;position:relative}
+.score li::before{position:absolute;left:0;top:0;font-weight:700}
+.score li.bad::before{content:"✕";color:var(--maroon)}
+.score li.ok::before{content:"✓";color:var(--okc)}
+.score li.rnd::before{content:"~";color:var(--navy)}
+.cap{font-size:.78rem;color:var(--mute);margin:0}
+.var{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.varhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vbtn{font:inherit;font-size:.88rem;font-weight:500;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.vbtn[aria-pressed=true]{background:var(--bg);color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+#varSvg{display:block;width:100%;height:96px;margin-top:4px}
+.var .small{font-size:.8rem}
+@media(max-width:900px){
+  .lab{grid-template-columns:minmax(0,1fr);gap:18px}
+  .figwrap{grid-row:1;position:static;max-height:none;overflow:visible;padding:0}
+  .fig{height:32vh;min-height:220px}
+  .score{padding:6px 12px}.big{font-size:24px}.score ul{display:none}.draghint{display:none}.pick button{font-size:.78rem;padding:4px 9px;min-height:34px}.score .q{font-size:.85rem;margin:2px 0 6px}.score .fb{font-size:.78rem}.row3{flex-wrap:nowrap;gap:14px;align-items:center}.nums{font-size:.82rem;line-height:1.3}.lab2{font-size:.7rem}
+  .cap{display:none}
+}
+</style>
+<style>
+/* ---------- visual refresh ---------- */
+:root{--canvas:light-dark(#f2f4f8,#0a111c);--card:light-dark(#ffffff,#111c2b);--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 20px rgba(16,24,40,.07)}
+body{background:var(--canvas)}
+.lab{padding:18px max(2vw,16px) 18px;gap:18px}
+.steps,.fig,.score,.var{background:var(--card);border:0;box-shadow:var(--shadow);border-radius:16px}
+.steps{overflow:hidden}
+.listhead{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.listhead h2{margin:0 0 4px;font-size:1.05rem;color:var(--ink);letter-spacing:.01em}
+.listhead p{margin:0;font-size:.86rem;color:var(--mute);line-height:1.45}
+.listhead p b{color:var(--ink);font-weight:500}
+.item{border-bottom:1px solid var(--line);position:relative}
+.item:last-child{border-bottom:0}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent;transition:background .2s}
+.item.open::before{background:var(--navy)}
+.item.open.broken::before{background:var(--maroon)}
+.ihead{padding:14px 20px 14px 18px;gap:14px;align-items:center}
+.ihead:hover{background:light-dark(#f7f9fc,#152233)}
+.item.open .ihead{background:transparent;padding-bottom:8px}
+.ihead .num{width:28px;height:28px;font-size:.85rem;background:light-dark(#e8edf4,#1e2b3c);color:var(--mute);margin:0;transition:background .2s,color .2s}
+.ihead .it{display:block}
+.ihead .eyebrow{display:block;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
+.ihead b{font-weight:500;font-size:.98rem;line-height:1.35}
+.item.open .ihead b{font-weight:600}
+.ibody{padding:0 20px 18px 60px}
+.ibody .term{display:inline-block;margin:0 0 12px;font-size:.78rem;font-weight:500;color:var(--accent);background:light-dark(#eaf1fb,#16263b);border-radius:999px;padding:3px 10px}
+.ibody .seg{margin:0}
+.ibody .viol{margin:12px 0 0;font-size:.9rem;line-height:1.5;border:0;padding:10px 12px;border-radius:10px;background:light-dark(#fbf1f5,#2a1621)}
+.ibody .viol b{color:var(--maroon);font-weight:600}
+.ibody .viol.plain{background:light-dark(#f4f6fa,#152233)}
+.ibody .viol.plain b{color:var(--ink)}
+.ibody .lbl{margin:14px 0 6px}
+.cfx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cfx>div{font-size:.84rem;line-height:1.45;color:var(--ink);background:light-dark(#f4f6fa,#152233);border-radius:10px;padding:9px 11px}
+.cfx span{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.also{margin:0;padding:14px 20px 4px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line)}
+.score{padding:12px 18px;border-left:0;position:relative;overflow:hidden}
+.score::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--okc)}
+.score.off{background:var(--card)}
+.score.off::before{background:var(--maroon)}
+.score .big{font-size:34px}
+.score:not(.off) .big{color:var(--okc)}
+.wintip{font-size:.85rem;color:var(--mute);margin:0 4px}
+.draghint{margin:0 4px}
+.item:not(.open),.also{display:none}
+.item.open .ihead{cursor:default;pointer-events:none;padding-top:16px}
+.item .ihead .num{display:none}
+.ibody{padding-left:22px!important}
+.ihead{padding-left:22px!important}
+.atabs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.atl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.atsep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.atabs button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);background:var(--card);border:0;border-radius:999px;padding:6px 14px 6px 6px;box-shadow:var(--shadow);cursor:pointer;min-height:38px;transition:background .15s,color .15s}
+.atabs button:hover{background:light-dark(#eef3fa,#16263b)}
+.atabs .tn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:light-dark(#e8edf4,#1e2b3c);color:var(--mute);font-size:.8rem;font-weight:700}
+.atabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+.atabs button[aria-pressed=true] .tn{background:rgba(255,255,255,.2);color:#fff}
+.listhead{background:light-dark(#f7f9fc,#152233)}
+.seg button[data-good][aria-pressed=true]{background:var(--okc);color:#fff}
+.seg.fixseg button:not([data-good])[aria-pressed=true]{background:light-dark(#e8edf4,#1e2b3c);color:var(--ink)}
+.seg.fixseg button:not([data-good])[aria-pressed=true] small{color:var(--mute)}
+.ibody .lbl.fixl{color:var(--okc);font-weight:600}
+.imps{display:grid;gap:6px}
+.imps button{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.imps button:hover{border-color:var(--navy)}
+.imps .sp svg{display:block;width:64px;height:24px}
+.imps .tx b{display:block;font-weight:500;font-size:.9rem;line-height:1.25}
+.imps .tx small{display:block;color:var(--mute);font-size:.78rem}
+.imps .eqm{font-family:"STIX Two Text",Georgia,serif;font-size:.95rem;white-space:nowrap}
+.imps button[data-bad][aria-pressed=true]{border-color:var(--maroon);background:light-dark(#fbf1f5,#2a1621);box-shadow:inset 3px 0 0 var(--maroon)}
+.imps button[data-good][aria-pressed=true]{border-color:var(--okc);background:light-dark(#eef7f1,#12261b);box-shadow:inset 3px 0 0 var(--okc)}
+.vlist{margin:12px 0 0;padding-left:20px;display:grid;gap:10px;font-size:.9rem;line-height:1.5}
+.vlist li::marker{color:var(--mute);font-weight:700}
+.vlist .linkbtn{margin-top:4px}
+.ibody .lbl.sub{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-weight:600}
+.nextlink{display:inline-block;margin-top:14px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+.nextlink:hover{background:light-dark(#eef3fa,#16263b)}
+header{padding:6px max(2vw,16px) 10px}
+.tabs{margin:0 0 6px}
+.intro h1{font-size:clamp(20px,2vw,26px);margin:0 0 6px}
+.intro .mode{margin:0 0 8px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.question{padding:6px 14px}
+.question .ql{font-size:.68rem}
+.intro .question p{font-size:clamp(13.5px,1.2vw,15px);line-height:1.4}
+@media(max-width:900px){.atabs{grid-row:1;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.atabs button{flex:none}.atl{display:none}.lab .figwrap{grid-row:2}.lab .steps{grid-row:3}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--mute);padding:2px 4px;flex:none}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:30px;height:12px;flex:none}
+.legend b{color:var(--ink);font-weight:600}
+.item.startitem .ibody{padding-top:18px!important}
+.ihd{margin:0 0 6px!important;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.alist{display:grid;gap:8px;margin-top:14px}
+.alist button{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.alist button:hover{border-color:var(--navy);background:light-dark(#f4f7fc,#16263b)}
+.alist .tn{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:light-dark(#e8edf4,#1e2b3c);color:var(--mute);font-size:.8rem;font-weight:700}
+.alist b{display:block;font-weight:600;font-size:.92rem}
+.alist span span,.alist button>span:last-child{font-size:.86rem;color:var(--mute);line-height:1.4}
+.alist button>span:last-child b{color:var(--ink)}
+.item:not(.open) .ihead b{display:none}
+.item:not(.open) .ihead .eyebrow{font-size:.96rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);margin:0}
+.item:not(.open) .ihead{padding-top:11px;padding-bottom:11px}
+@media(max-width:900px){.cfx{grid-template-columns:1fr}.ibody{padding-left:20px}}
+
+/* ---------- shared header for Learn it and Try it ---------- */
+header{padding:6px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 8px}
+.intro{max-width:1200px;margin:0 auto;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.intro .mode{display:flex;justify-content:center;margin:0 0 10px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.intro .question{display:inline-flex;gap:14px;align-items:baseline;max-width:100%;margin:0 auto;padding:8px 18px;text-align:left;border-left-width:5px;border-radius:0 10px 10px 0}
+.intro .question .ql{display:inline;margin:0;white-space:nowrap;font-size:.7rem}
+.intro .question p{font-size:clamp(14px,1.25vw,16px);line-height:1.4;font-weight:500;max-width:none}
+.intro .how{margin:10px auto 0;font-size:.88rem}
+@media(max-width:760px){.intro .question{display:block}.intro .question .ql{display:block;margin:0 0 2px}}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.intro .mode{margin-top:6px}
+
+/* ---------- redesigned Try it ---------- */
+.lab3{max-width:1240px;margin:0 auto;padding:16px max(2vw,16px) 22px;display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr) auto}
+.card3{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 18px 12px;display:flex;flex-direction:column;min-height:0}
+.c3head h2{margin:0;font-size:1.08rem;font-weight:600;color:var(--ink);line-height:1.3}
+.c3head p{margin:2px 0 4px;font-size:.9rem;color:var(--mute);line-height:1.45}
+.card3 .fig{border:0;border-radius:0;height:min(56vh,520px);min-height:260px;box-shadow:none;background:none}
+.cbar{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.crow.sub2{border-top:1px dashed var(--line);padding-top:8px}
+.crow.sub2 .cl:first-child{color:var(--ink);font-weight:600}
+.cl{font-size:.82rem;color:var(--mute);font-weight:500}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg2 button{font:inherit;font-size:.86rem;color:var(--ink);background:none;border:0;padding:5px 12px;min-height:38px;cursor:pointer;line-height:1.2;display:inline-flex;flex-direction:column;justify-content:center;align-items:center}
+.seg2 button+button{border-left:1px solid var(--line)}
+.seg2 button small{font-size:.72rem;color:var(--mute)}
+.seg2 button:hover{background:light-dark(#f4f7fc,#16263b)}
+.seg2 button.bad[aria-pressed=true]{background:var(--maroon);color:#fff}
+.seg2 button.good[aria-pressed=true]{background:var(--okc);color:#fff}
+.seg2 button.neu[aria-pressed=true]{background:light-dark(#e8edf4,#1e2b3c)}
+.seg2 button[aria-pressed=true] small{color:inherit;opacity:.85}
+.seg2 .sp svg{display:block;width:54px;height:18px;margin-bottom:2px}
+.res{margin-left:auto;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--mute)}
+.res b{font-size:1rem}
+.res.bad b{color:var(--maroon)}.res.ok b{color:var(--okc)}
+.expl{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.ex{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;font-size:.88rem;line-height:1.5}
+.ex p{margin:4px 0 0}
+.exl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);cursor:pointer}
+.why .exl,.read .exl,.calc .exl{cursor:default}
+.calc .eqn{margin:6px 0 0;font-variant-numeric:tabular-nums;line-height:1.45}
+.calc .eqn span{font-weight:600;color:var(--ink)}
+.calc .eqn b{font-weight:700}.calc b.bad{color:var(--maroon)}.calc b.ok{color:var(--okc)}
+.calc .note{margin:6px 0 0;font-size:.78rem;color:var(--mute)}
+.cbars{display:block;width:100%;max-width:300px;height:auto;margin:8px 0 2px}
+.cbars .bl{font-size:12px;fill:var(--mute);font-weight:500}
+.cbars .bv{font-size:12px;font-weight:700;fill:var(--ink)}
+.calc .eqn{font-size:.82rem}
+.cfk{font-weight:600;color:var(--ink)}
+#chkBox p{margin:4px 0 0}
+.key{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+.key li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;line-height:1.4}
+.key svg{width:30px;height:12px;margin-top:4px}
+.key b{font-weight:600;color:var(--ink)}
+.why b.bad{color:var(--maroon)}.why b.ok{color:var(--okc)}
+.atabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+@media(min-width:901px) and (min-height:620px){
+  .lab3{flex:1;min-height:0;width:100%}
+  .card3 .fig{flex:1;height:auto;min-height:200px}
+}
+@media(max-width:900px){.expl{grid-template-columns:1fr}.res{margin-left:0;width:100%}.card3 .fig{height:300px}}
+
+/* chart less flat: explanation moves to a column on the right of the chart */
+@media(min-width:1101px){
+  .lab3{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+  .lab3 .atabs{grid-column:1/-1}
+  .lab3 .expl{grid-template-columns:1fr;align-content:start;overflow-y:auto}
+}
+.atabs button.extra{padding:6px 14px}
+.atabs button.extra[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#fff}
+
+/* explanation column on the left, chart on the right */
+.def h2{margin:6px 0 4px;font-size:1.02rem;font-weight:600;line-height:1.35;color:var(--ink)}
+.def p{margin:0;color:var(--mute)}
+.def .exl{color:var(--accent)}
+@media(min-width:1101px){
+  .lab3{grid-template-columns:330px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)}
+  .lab3 .expl{grid-column:1;grid-row:2}
+  .lab3 .card3{grid-column:2;grid-row:2}
+}
+@media(max-width:1100px){
+  .lab3{display:flex;flex-direction:column}
+  .lab3 .expl{display:contents}
+  .lab3 .def{order:1}.lab3 .card3{order:2}.lab3 #readBox,.lab3 .why{order:3}.lab3 #chkBox{order:4}#glossBox{order:5}
+}
+.mode a+a{border-left:0}
+</style>
+<style>
+.mode a+a{border-left:0}
+.atag{display:inline-block;margin:6px 0 0;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.sl{display:inline-flex;align-items:center;gap:8px;font-size:.84rem}
+.sl input{width:110px;accent-color:var(--navy)}
+.sl b{min-width:48px;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:900px){.sl{width:100%}.sl input{flex:1}}
+</style>
+<style>
+details.more{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.86rem}
+details.more summary{cursor:pointer;list-style:none;padding:7px 12px;font-weight:600;color:var(--accent);display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.86rem}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid currentColor;font-size:.85rem;line-height:1}
+details.more[open] summary::before{content:"\2212"}
+details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+details.more>p,details.more>ol{margin:0 12px 8px!important;line-height:1.45}
+details.more>ol{padding-left:18px}
+details.more li{margin:0 0 4px}
+details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
+</style>
+<style>.atabs .resetbtn{margin-left:auto;padding:6px 14px;color:var(--mute);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}.atabs .resetbtn:hover{color:var(--ink);background:var(--card)}.atabs .resetbtn span{font-size:1rem;line-height:1}</style>
+<style>/* wider Try it layout so the chart is landscape on large screens */
+.lab3{max-width:min(1680px,96vw)!important}
+@media(min-width:1101px){.lab3{grid-template-columns:350px minmax(0,1fr)!important}}
+</style>
+<style>.res .moe{color:var(--mute);font-weight:500;margin-left:6px}</style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="teaching.html">← Teaching · Japteg Singh</a>
+<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html">Interrupted time series</a><a href="did-story.html">Difference-in-differences</a><a href="rdd-story.html" aria-current="page">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
+<div class="intro">
+  <h1 class="vh">Regression discontinuity</h1>
+  <nav class="mode" aria-label="RDD: learn, try or code"><a href="rdd-story.html">Learn it</a><a href="rdd-lab.html" aria-current="page">Try it</a><a href="rdd-code.html">Code it</a></nav>
+  <div class="question"><span class="ql">The question</span><p>Does gaining legal access to cannabis at age 19 increase cannabis-related emergency department visits?</p></div>
+</div>
+</header>
+
+<main class="lab3">
+<nav class="atabs" id="atabs" aria-label="Assumptions"><span class="atl">Assumptions</span></nav>
+<section class="expl" id="expl">
+  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle"></h2><p id="aSub"></p>
+  <details class="more" id="purpose"><summary>What is this page for?</summary>
+    <p>In a real study you never see what would have happened without the policy, so you can't tell if your estimate is biased. Here the data are simulated, so the true counterfactual is known, and you can see exactly what goes wrong when an assumption fails.</p>
+    <p class="ph">How to use it</p>
+    <ol><li>Pick a tab. Each numbered tab opens with its assumption <b>violated</b>; <b>Bandwidth</b> and <b>Sharp or fuzzy</b> show a choice rather than a violation.</li><li>Read the chart: compare the <b>estimated jump</b> at 19 with the <b>true jump</b>; the difference is the <b>bias</b>.</li><li>Switch between <b>Holds</b> and <b>Violated</b>, then try the <b>Fix</b> and watch the bias disappear (or not).</li><li>Read <b>Why</b> for the cause and direction of the bias, and <b>How to check and fix</b> for what to do in a real study.</li></ol>
+    <p><b>What to take away:</b> what each assumption means, what a violation looks like, which violations you can check for, and what each fix assumes in turn.</p>
+    <p class="small">The fitted lines ignore the random scatter of the dots (except the polynomial, whose problem is chasing it), so the bias you see comes from the assumption, not chance. Dotted terms open a definition; all terms are under <b>Key terms</b>.</p>
+  </details><span class="atag" id="aTag" hidden></span></div>
+  <div class="ex read" id="readBox"><span class="exl">How to read the chart</span>
+    <ul class="key">
+      <li><svg viewBox="0 0 30 12"><circle cx="15" cy="6" r="3.6" fill="var(--blue)"/></svg><span><b>Each dot</b>: ED visits per 100,000 at one month of age</span></li>
+      <li><svg viewBox="0 0 30 12"><line x1="15" x2="15" y1="0" y2="12" stroke="var(--gold)" stroke-width="2.5"/></svg><span><b>The cutoff</b>: legal age 19</span></li>
+      <li><svg viewBox="0 0 30 12"><rect x="2" y="1" width="26" height="10" fill="var(--gold)" opacity=".2"/></svg><span><b>Bandwidth</b>: the months used to fit the lines</span></li>
+      <li><svg viewBox="0 0 30 12"><line x1="1" x2="29" y1="6" y2="6" stroke="var(--blue)" stroke-width="3"/></svg><span><b>Fitted lines</b>; the gap between them at 19 is the <b>estimated jump</b></span></li>
+      <li><svg viewBox="0 0 30 12"><line x1="15" x2="15" y1="1" y2="11" stroke="var(--ink)" stroke-width="2"/></svg><span><b>True jump</b> (+3): known only because the data are simulated</span></li>
+      <li><svg viewBox="0 0 30 12"><text x="15" y="10" text-anchor="middle" font-size="10" font-weight="700" fill="var(--maroon)">bias</text></svg><span><b>Bias</b>: estimated jump minus true jump</span></li>
+    </ul>
+  </div>
+  <div class="ex why"><span class="exl">Why</span><p id="whyTxt" aria-live="polite"></p></div>
+  <details class="ex" id="chkBox"><summary class="exl">How to check and fix</summary><p><b class="cfk">Check:</b> <span id="chkTxt"></span></p><p><b class="cfk">Fix:</b> <span id="fixTxt"></span></p></details>
+  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss></dl></details>
+</section>
+<section class="card3">
+  <div class="fig"><svg id="chart" role="img" aria-label="Difference-in-differences chart"></svg></div>
+  <div class="cbar" id="cbar"></div>
+</section>
+</main>
+
+<footer style="max-width:1280px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:.85rem"><a href="teaching.html">← Teaching</a> · <a href="rdd-story.html">Learn it</a> · Simulated data, patterned on regression discontinuity studies of the legal drinking age · Japteg Singh</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+/* ---- Simulated data: cannabis-related ED visits per 100,000 per month, by month of age from 17 to 21 ---- */
+const NOISE = [0.32, 1.28, -1.52, 1.4, -0.08, -0.73, -0.74, -0.99, -0.28, 0.6, 0.38, 0.41, -1.57, -1.48, 1.15, 0.64, 1.66, 0.82, -1.08, 0.86, 0.29, -0.07, -0.96, -0.28, -0.44, 0.47, -0.16, 1.11, -0.86, 0.22, 0.27, -0.86, -1.1, 0.78, 0.39, -0.16, 0.34, -0.54, 0.26, -0.43, 0.27, 0.97, -0.12, 0.91, -0.65, 0.0, -0.88, 0.22];                       /* fixed noise, the same as Learn it */
+const M = NOISE.map((_, i) => i - 24), AGE = m => 19 + m / 12;
+const EFF = 3;                                  /* true effect of legal cannabis access at 19 */
+const DEF = { bw: 12, curve: 0, model: 'local', alcohol: 0, fixAlc: 0, sort: 0, donut: 0, fuzzy: 0, wald: 0 };
+const S = { ...DEF };
+
+function y0(m) { return 20 + 0.1 * m + (S.curve ? 0.00015 * m * m * m : 0); }          /* untreated outcome */
+function data() {
+  return M.map((m, i) => {
+    let v = y0(m) + (m >= 0 ? EFF : 0);
+    if (S.alcohol) v += S.fixAlc ? (m >= -12 ? 1 : 0) : (m >= 0 ? 1 : 0);              /* alcohol legal at 19 (Ontario) or 18 (Manitoba) */
+    if (S.sort) v += (m === -2 || m === -1) ? -1.5 : (m === 0 || m === 1) ? 1.5 : 0;  /* high-risk 18-year-olds recorded as 19 */
+    return v;
+  });
+}
+/* fit y = a + b m on a set of months (b, optionally c for a polynomial in m/12) */
+function fitSide(ys, keep, deg = 1) {
+  const pts = M.map((m, i) => [m / 12, ys[i], m]).filter(p => keep(p[2]));
+  const k = deg + 1, A = [...Array(k)].map(() => Array(k).fill(0)), r = Array(k).fill(0);
+  pts.forEach(([x, y]) => { for (let a = 0; a < k; a++) { r[a] += y * x ** a; for (let b = 0; b < k; b++) A[a][b] += x ** (a + b); } });
+  for (let c = 0; c < k; c++) { let p = c; for (let q = c + 1; q < k; q++) if (Math.abs(A[q][c]) > Math.abs(A[p][c])) p = q; [A[c], A[p]] = [A[p], A[c]]; [r[c], r[p]] = [r[p], r[c]];
+    for (let q = 0; q < k; q++) if (q !== c) { const f = A[q][c] / A[c][c]; for (let t = c; t < k; t++) A[q][t] -= f * A[c][t]; r[q] -= f * r[c]; } }
+  const coef = r.map((v, c) => v / A[c][c]);
+  const n = pts.length, xs = pts.map(p => p[0]), mx = xs.reduce((s, x) => s + x, 0) / n, sxx = xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+  return { coef, n, var0: deg === 1 ? 0.64 * (1 / n + mx * mx / sxx) : null, at: x => coef.reduce((s, c, j) => s + c * x ** j, 0) };
+}
+function compute() {
+  const ys = data();
+  const bw = S.model === 'local' ? S.bw : 24, deg = S.model === 'poly' ? 4 : 1;
+  const inL = m => m < 0 && m >= -bw && !(S.donut && m >= -2), inR = m => m >= 0 && m < bw && !(S.donut && m <= 1);
+  const yf = deg > 1 ? ys.map((v, i) => v + NOISE[i]) : ys;          /* a polynomial's problem is chasing noise, so fit it to the noisy data */
+  const L = fitSide(yf, inL, deg), R = fitSide(yf, inR, deg);
+  const est = R.at(0) - L.at(0);
+  const se = L.var0 != null ? Math.sqrt(L.var0 + R.var0) : null;
+  return { ys, L, R, est, bias: est - EFF, moe: se != null ? 1.96 * se : null, bw, inL, inR, deg };
+}
+
+/* ---------- chart ---------- */
+const svg = $('chart');
+const r1 = v => Math.round(v * 10) / 10;
+const sg = v => { const x = r1(v); return x === 0 ? '0' : (x > 0 ? '+' : '\u2212') + Math.abs(x).toFixed(1).replace(/\.0$/, ''); };
+function draw(full = true) {
+  const K = compute();
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const narrow = W < 560, m = { l: 50, r: narrow ? 30 : 150, t: 30, b: 50 };
+  const fuzzyView = S.fuzzy;
+  const pts = fuzzyView ? M.map((mm, i) => 30 + 0.2 * mm + (mm >= 0 ? 10 : 0) + NOISE[i] * 1.5) : K.ys.map((v, i) => v + NOISE[i]);
+  const lo = fuzzyView ? 20 : Math.floor((Math.min(...pts) - 1) / 2) * 2, hi = fuzzyView ? 50 : Math.ceil((Math.max(...pts) + 1) / 2) * 2;
+  const xs = a => m.l + (a - 16.9) / (21.05 - 16.9) * (W - m.l - m.r), ys = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const xc = xs(19), right = W - m.r + 12;
+  let bwT = '';
+  let g = `<rect x="${xc}" y="${m.t}" width="${right - xc}" height="${H - m.t - m.b}" fill="var(--panel)" opacity=".6"/>`;
+  if (!fuzzyView) { const bwm = K.bw; g += `<rect x="${xs(AGE(-bwm))}" y="${m.t}" width="${xs(AGE(bwm)) - xs(AGE(-bwm))}" height="${H - m.t - m.b}" fill="var(--gold)" opacity=".09"/>`;
+    bwT = S.model === 'local'
+      ? `<text x="${xc}" y="${S.sort ? H - m.b - 60 : H - m.b - 10}" text-anchor="middle" class="halo" fill="var(--ink)" font-size="12" font-weight="600">bandwidth \u00b1 ${bwm} months</text>`
+      : `<text x="${xs(AGE(-bwm)) + 6}" y="${H - m.b - 10}" class="halo" fill="var(--ink)" font-size="12" font-weight="600">all data</text>`; }
+  const step = fuzzyView ? 5 : 2;
+  for (let v = lo; v <= hi; v += step) g += `<line x1="${m.l}" x2="${right}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${ys(v) + 4}" text-anchor="end" fill="var(--mute)" font-size="12">${v}${fuzzyView ? '%' : ''}</text>`;
+  g += `<line x1="${m.l}" x2="${right}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--mute)" opacity=".6"/>`;
+  [17, 18, 19, 20, 21].forEach(a => g += `<text x="${xs(a)}" y="${H - m.b + 18}" text-anchor="middle" fill="var(--mute)" font-size="12">${a}</text>`);
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--ink)" font-weight="500">Age (years)</text>`;
+  g += `<text transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" fill="var(--ink)" font-weight="500">${fuzzyView ? 'Past-year cannabis use (%)' : 'ED visits per 100,000 per month'}</text>`;
+  /* cutoff tags */
+  const tag = (x, t, c = 'var(--gold)') => { const w = t.length * 6.6 + 14; g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="${c}" stroke-width="3"/><rect x="${x - w / 2}" y="${m.t - 24}" width="${w}" height="20" rx="10" fill="${c}"/><text x="${x}" y="${m.t - 10}" text-anchor="middle" fill="#1d2430" font-size="12" font-weight="600">${t}</text>`; };
+  if (S.alcohol && S.fixAlc) { tag(xs(18), 'Alcohol 18'); tag(xc, 'Cannabis 19'); }
+  else tag(xc, S.alcohol ? 'Cannabis and alcohol 19' : narrow ? 'Legal age 19' : 'Legal age 19');
+  /* density bars for sorting */
+  if (S.sort) M.forEach((mm, i) => { let h = 34 + 2 * Math.sin(i * 1.7); if (mm === -2 || mm === -1) h -= S.donut ? 0 : 14; if (mm === 0 || mm === 1) h += S.donut ? 0 : 14; if (S.donut && mm >= -2 && mm <= 1) return;
+    g += `<rect x="${xs(AGE(mm)) + 1}" y="${H - m.b - h}" width="${Math.max(1, xs(AGE(mm + 1)) - xs(AGE(mm)) - 2)}" height="${h}" fill="${(mm >= -2 && mm <= 1) ? 'var(--maroon)' : 'var(--mute)'}" opacity="${(mm >= -2 && mm <= 1) ? .45 : .28}"/>`; });
+  /* points */
+  pts.forEach((v, i) => { const mm = M[i]; const inside = fuzzyView || K.inL(mm) || K.inR(mm); const dropped = S.donut && mm >= -2 && mm <= 1;
+    g += dropped ? `<circle cx="${xs(AGE(mm))}" cy="${ys(v)}" r="4" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="2 2"/>` : `<circle cx="${xs(AGE(mm))}" cy="${ys(v)}" r="4.2" fill="var(--blue)" opacity="${inside ? .9 : .25}" stroke="var(--card)" stroke-width="1.2"/>`; });
+  const path = (f, a, b) => { let d = ''; for (let k = 0; k <= 40; k++) { const mm = a + (b - a) * k / 40; d += (k ? 'L' : 'M') + xs(AGE(mm)).toFixed(1) + ' ' + ys(f(mm)).toFixed(1); } return d; };
+  const br = (x, y1, y2, c, w, lab, side, rot) => { let s = `<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="${c}" stroke-width="${w}"/><line x1="${x - 4}" x2="${x + 4}" y1="${y1}" y2="${y1}" stroke="${c}" stroke-width="2"/><line x1="${x - 4}" x2="${x + 4}" y1="${y2}" y2="${y2}" stroke="${c}" stroke-width="2"/>`;
+    s += rot ? `<text transform="translate(${x - 8} ${(y1 + y2) / 2}) rotate(-90)" text-anchor="middle" class="halo" fill="${c}" font-size="12" font-weight="600">${lab}</text>` : `<text x="${x + side * 9}" y="${(y1 + y2) / 2 + 5}" text-anchor="${side > 0 ? 'start' : 'end'}" class="halo" fill="${c}" font-size="14" font-weight="700">${lab}</text>`; return s; };
+  if (fuzzyView) {
+    g += `<path d="${path(mm => 30 + 0.2 * mm, -24, -0.01)}" fill="none" stroke="var(--blue)" stroke-width="3.2"/><path d="${path(mm => 40 + 0.2 * mm, 0, 23)}" fill="none" stroke="var(--blue)" stroke-width="3.2"/>`;
+    g += br(xc + 14, ys(30), ys(40), 'var(--accent)', 3, 'use +10 points', 1);
+  } else {
+    const bwm = K.bw, a = -bwm, b = bwm - 1;
+    g += `<path d="${path(mm => K.L.at(mm / 12), a, -0.01)}" fill="none" stroke="var(--blue)" stroke-width="3.2"/><path d="${path(mm => K.R.at(mm / 12), 0, b)}" fill="none" stroke="var(--blue)" stroke-width="3.2"/>`;
+    /* estimate (left, grey) vs true jump + bias stacked on the right */
+    const yA = ys(K.L.at(0)), yB = ys(K.R.at(0)), yT = ys(K.L.at(0) + EFF);
+    g += br(xc - 20, yA, yB, 'var(--cf)', 2, 'estimate ' + sg(K.est), -1, true);
+    g += br(xc + 14, yA, yT, 'var(--ink)', 2.4, 'true +3', 1);
+    if (Math.abs(K.bias) >= .05) g += br(xc + 14 + (narrow ? 0 : 0), yT, yB, 'var(--maroon)', 3.2, 'bias ' + sg(K.bias), 1).replace(/x="(\d+(\.\d+)?)" y="([^"]+)" text-anchor="start"/, (m0, x, _, y) => `x="${+x}" y="${+y + (Math.abs(yB - yT) < 22 ? (yB < yT ? -12 : 12) : 0)}" text-anchor="start"`);
+    else g += `<text x="${xc + 23}" y="${yA - 8}" class="halo" fill="var(--okc)" font-size="14" font-weight="700">no bias</text>`;
+    if (S.alcohol && !S.fixAlc) g += `<text x="${xc + 8}" y="${m.t + 18}" class="halo" fill="var(--maroon)" font-size="12.5" font-weight="600">+ alcohol legal at 19</text>`;
+    if (S.sort && !S.donut) g += `<text x="${xc + 8}" y="${m.t + 18}" class="halo" fill="var(--maroon)" font-size="12.5" font-weight="600">+ bunching just above 19</text>`;
+    if (S.donut) g += `<text x="${xc + 8}" y="${m.t + 18}" class="halo" fill="var(--okc)" font-size="12.5" font-weight="600">donut: 2 months each side dropped</text>`;
+  }
+  g += bwT;
+  svg.innerHTML = g;
+  svg.setAttribute('aria-label', fuzzyView ? 'Chart: past-year cannabis use by age, jumping 10 points at 19' : `Chart: estimated jump ${sg(K.est)}, true effect +3, bias ${sg(K.bias)}`);
+  if (full) controls(K); else setRes(K); texts(K);
+}
+
+/* ---------- controls ---------- */
+function controls(K) {
+  const cb = $('cbar'); cb.innerHTML = '';
+  const lab = t => { const e = document.createElement('span'); e.className = 'cl'; e.textContent = t; return e; };
+  const seg = opts => { const e = document.createElement('span'); e.className = 'seg2'; opts.forEach(([html, cls, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.setAttribute('aria-pressed', on); b.onclick = () => { fn(); draw(); }; e.appendChild(b); }); return e; };
+  const row = (...els) => { const r = document.createElement('div'); r.className = 'crow'; els.forEach(x => r.appendChild(x)); cb.appendChild(r); return r; };
+  if (tab === 5) {
+    row(lab('Bandwidth'), seg([['\u00b1 6 months<small>less bias, more noise</small>', 'neu', S.bw === 6, () => S.bw = 6], ['\u00b1 12 months', 'good', S.bw === 12, () => S.bw = 12], ['\u00b1 24 months<small>more bias, less noise</small>', 'neu', S.bw === 24, () => S.bw = 24]]));
+  } else if (tab === 1) {
+    row(lab('Assumption'), seg([['Holds', 'good', !S.alcohol, () => { S.alcohol = 0; S.fixAlc = 0; }], ['Violated<small>alcohol also legal at 19</small>', 'bad', !!S.alcohol, () => S.alcohol = 1]]),
+        ...(S.alcohol ? [lab('Fix'), seg([['Ontario', 'neu', !S.fixAlc, () => S.fixAlc = 0], ['Manitoba<small>alcohol at 18</small>', 'good', !!S.fixAlc, () => S.fixAlc = 1]])] : []));
+  } else if (tab === 2) {
+    row(lab('Assumption'), seg([['Holds<small>straight age trend</small>', 'good', !S.curve, () => S.curve = 0], ['Violated<small>the trend curves</small>', 'bad', !!S.curve, () => S.curve = 1]]),
+        lab('Model'), seg([['Straight lines<small>all data</small>', 'neu', S.model === 'line', () => S.model = 'line'], ['Polynomial<small>4th order</small>', 'neu', S.model === 'poly', () => S.model = 'poly'], ['Local linear<small>\u00b1 12 months</small>', 'good', S.model === 'local', () => S.model = 'local']]));
+  } else if (tab === 3) {
+    row(lab('Assumption'), seg([['Holds', 'good', !S.sort, () => { S.sort = 0; S.donut = 0; }], ['Violated<small>bunching above 19</small>', 'bad', !!S.sort, () => S.sort = 1]]),
+        ...(S.sort ? [lab('Fix'), seg([['All months', 'neu', !S.donut, () => S.donut = 0], ['Donut<small>drop \u00b1 2 months</small>', 'good', !!S.donut, () => S.donut = 1]])] : []));
+  } else if (tab === 4) {
+    row(lab('Show'), seg([['ED visits<small>the outcome</small>', 'neu', !S.fuzzy, () => { S.fuzzy = 0; }], ['Cannabis use<small>the exposure</small>', 'neu', !!S.fuzzy, () => S.fuzzy = 1]]),
+        lab('Read the jump as'), seg([['Effect of access', 'good', !S.wald, () => S.wald = 0], ['Effect of use<small>divide by the jump in use</small>', 'good', !!S.wald, () => S.wald = 1]]));
+  }
+  const res = document.createElement('span'); res.id = 'res';
+  (cb.lastElementChild || row()).appendChild(res); setRes(K);
+}
+function setRes(K) {
+  const res = $('res'); if (!res) return;
+  if (tab === 4) { res.className = 'res ok'; res.innerHTML = S.wald ? '<b>Effect of use</b> = jump +3 \u00f7 jump in use 0.10 = <b>+30</b> per 100,000 users' : '<b>Effect of access</b> = jump at 19 = <b>+3</b> per 100,000'; return; }
+  res.className = 'res ' + (Math.abs(K.bias) >= .05 ? 'bad' : 'ok');
+  res.innerHTML = `<b>Bias ${sg(K.bias)}</b> = estimate ${sg(K.est)} \u2212 true effect (+3)` + (K.moe != null && tab === 5 ? ` <span class="moe">\u00b7 margin of error \u00b1${K.moe.toFixed(1)}</span>` : '');
+}
+
+/* ---------- explanation ---------- */
+const TABS = {
+  0: { title: 'Every assumption holds', tag: '', sub: () => 'Simulated data, so we know the truth: legal access at 19 raises cannabis-related ED visits by 3 per 100,000 per month. Start with the <button type="button" class="tm" data-t="bandwidth" aria-expanded="false">bandwidth</button>, then break one assumption at a time and see how far the estimated <button type="button" class="tm" data-t="jump" aria-expanded="false">jump</button> moves from the truth.', chk: () => '', fix: () => '' },
+  5: { name: 'Bandwidth', tag: '', title: 'How far from 19 should you look?',
+       sub: () => 'Here the age trend curves a little. A narrow window follows it closely but uses few months; a wide one uses many months but forces a straight line over a curve: a <button type="button" class="tm" data-t="biasvar" aria-expanded="false">bias\u2013variance trade-off</button>.',
+       chk: () => 'Report the estimate across several bandwidths. rdrobust in R chooses one from the data that balances bias and noise.',
+       fix: () => 'Choose a modest bandwidth in advance and show that the estimate is stable around it.' },
+  1: { name: 'Continuity', tag: 'Exchangeability', title: 'Nothing else jumps at 19',
+       sub: () => S.alcohol ? (S.fixAlc ? 'In Manitoba, alcohol is legal at 18 and cannabis at 19, so the jump at 19 is cannabis alone.' : 'In Ontario, alcohol also becomes legal at 19 (a <span class="nw"><button type="button" class="tm" data-t="compound" aria-expanded="false">compound treatment</button>)</span> and adds 1 point to the jump.') : 'Only legal cannabis access changes at 19, so the outcome would be smooth through 19 without it <span class="nw">(<button type="button" class="tm" data-t="continuity" aria-expanded="false">continuity</button>)</span>.',
+       chk: () => 'List every rule that changes at the cutoff. The data can\u2019t reveal this one: the alcohol jump looks exactly like a cannabis jump.',
+       fix: () => 'Find a setting where the cutoffs differ <span class="nw">(<button type="button" class="tm" data-t="diffdisc" aria-expanded="false">difference-in-discontinuities</button>)</span>, or report the jump as the effect of everything that changes at 19.' },
+  2: { name: 'Functional form', tag: 'Model specification', title: 'The model follows the age trend near 19',
+       sub: () => (S.curve ? 'The age trend curves: steeper at 17 and 21, flatter around 19. ' : 'The age trend is a straight line. ') + (S.model === 'line' ? 'Straight lines are fitted to all 4 years.' : S.model === 'poly' ? 'A 4th-order <button type="button" class="tm" data-t="polynomial" aria-expanded="false">polynomial</button> is fitted to each side.' : 'Straight lines are fitted within \u00b1 12 months.'),
+       chk: () => 'Look at the dots near 19, compare fits across bandwidths, and be wary of high-order polynomials.',
+       fix: () => 'Use <button type="button" class="tm" data-t="loclin" aria-expanded="false">local linear regression</button> within a modest bandwidth: the standard approach.' },
+  3: { name: 'No sorting', tag: 'Exchangeability', title: 'People can\u2019t choose their side of the cutoff',
+       sub: () => S.sort ? 'Suppose some high-risk 18-year-olds give their age as 19 at the ED <span class="nw">(<button type="button" class="tm" data-t="sorting" aria-expanded="false">sorting</button>)</span>. They move from just below to just above the cutoff (the bars at the bottom).' : 'Age comes from health records, so nobody can move across 19.',
+       chk: () => 'Plot the number of people at each age <span class="nw">(<button type="button" class="tm" data-t="density" aria-expanded="false">density test</button>)</span> and look for bunching on one side of the cutoff.',
+       fix: () => 'Drop the months closest to the cutoff <span class="nw">(<button type="button" class="tm" data-t="donut" aria-expanded="false">donut RDD</button>)</span>, or use a running variable that can\u2019t be manipulated.' },
+  4: { name: 'Sharp or fuzzy', tag: 'Consistency', title: 'Know what the jump is the effect of',
+       sub: () => S.fuzzy ? 'Cannabis use doesn\u2019t switch from 0 to 100% at 19: it jumps by 10 percentage points (30% \u2192 40%). For use, the design is <button type="button" class="tm" data-t="fuzzy" aria-expanded="false">fuzzy</button>.' : 'At 19, legal access switches from no to yes for everyone: a <button type="button" class="tm" data-t="sharp" aria-expanded="false">sharp</button> design. The jump of +3 is the effect of access.',
+       chk: () => 'Ask whether the exposure you care about switches fully at the cutoff. Plot it against age, as in the Cannabis use view.',
+       fix: () => 'For the effect of use, divide the jump in the outcome by the jump in use: a fuzzy RDD, which is an <button type="button" class="tm" data-t="iv" aria-expanded="false">instrumental variable</button> estimate.' },
+};
+/* only rewrite text when it changes, so an open definition survives a redraw */
+function setHTML(el, h) { if (el.dataset.src !== h) { el.innerHTML = h; el.dataset.src = h; } }
+function texts(K) {
+  const T = TABS[tab];
+  $('defLbl').textContent = tab === 0 ? 'Start here' : tab === 5 ? 'Bandwidth' : `Assumption ${tab} \u00b7 ${T.name}`;
+  $('aTitle').textContent = T.title; setHTML($('aSub'), T.sub());
+  $('aTag').textContent = T.tag; $('aTag').hidden = !T.tag;
+  setHTML($('whyTxt'), why(K));
+  setHTML($('chkTxt'), T.chk()); setHTML($('fixTxt'), T.fix());
+  $('chkBox').hidden = !tab; $('readBox').hidden = !!tab; $('purpose').hidden = !!tab; document.querySelector('.ex.why').hidden = !tab;
+}
+function why(K) {
+  if (tab === 4) return S.wald ? 'Only 10 in 100 people start using at 19, so the +3 jump is spread over them: about +30 per 100,000 users. Reading +3 as the effect of use would understate it 10-fold. <b class="ok">Both are valid; they answer different questions.</b>' : 'The jump of +3 is the effect of legal <i>access</i>, like an <button type="button" class="tm" data-t="itt" aria-expanded="false">intention-to-treat</button> effect. It is not the effect of <i>using</i> cannabis, because most people\u2019s use doesn\u2019t change at 19. Switch the chart to Cannabis use to see.';
+  const c = [];
+  if (tab === 5) c.push(S.bw === 6 ? 'With \u00b1 6 months the lines stay close to the curve, so bias is small, but only 6 months are used on each side, so the <button type="button" class="tm" data-t="moe" aria-expanded="false">margin of error</button> is wide.' : S.bw === 24 ? 'With \u00b1 24 months the straight lines can\u2019t follow the curve, so the jump is off, even though the <button type="button" class="tm" data-t="moe" aria-expanded="false">margin of error</button> is narrow.' : 'With \u00b1 12 months, bias and noise are both modest.');
+  if (S.alcohol) c.push(S.fixAlc ? 'With alcohol legal at 18, the jump at 19 isolates cannabis.' : 'Compound treatment: the jump at 19 includes the effect of legal alcohol.');
+  if (tab === 2) c.push(S.model === 'line' ? (S.curve ? 'Straight lines over all 4 years can\u2019t follow the curve near 19.' : 'With a straight trend, straight lines fit well.') : S.model === 'poly' ? 'A 4th-order polynomial chases noise at the edges of each side, and 19 is an edge.' : 'Local lines only need the trend to be roughly straight near 19.');
+  if (S.sort) c.push(S.donut ? 'Dropping the months nearest 19 removes the people who moved across the cutoff.' : 'The people who moved across 19 differ from those who didn\u2019t, so the two sides are no longer comparable.');
+  if (!c.length) c.push('Nothing else changes at 19, the model follows the trend, and nobody sorts across the cutoff, so the jump equals the true effect.');
+  const dir = Math.abs(K.bias) < .05 ? '<b class="ok">No bias.</b>' : `<b class="bad">Bias ${sg(K.bias)}, ${K.bias > 0 ? 'away from' : 'toward'} the null:</b> the effect looks ${K.bias > 0 ? 'bigger' : 'smaller'} than it is.`;
+  return `${c.join(' ')} ${dir}`;
+}
+
+const SET = { 0: {}, 5: { curve: 1, bw: 6 }, 1: { alcohol: 1 }, 2: { curve: 1, model: 'line' }, 3: { sort: 1 }, 4: {} };
+let tab = 0;
+function go(n) {
+  tab = n; Object.assign(S, DEF, SET[n]);
+  document.querySelectorAll('#atabs button[data-step]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.step === n));
+  draw();
+}
+[1, 2, 3, 4, 5].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; b.innerHTML = n < 5 ? `<span class="tn">${n}</span>${TABS[n].name}` : TABS[n].name; b.onclick = () => go(tab === n ? 0 : n); if (n === 5) { b.className = 'extra'; $('atabs').insertAdjacentHTML('afterbegin', '<span class="atsep"></span>'); $('atabs').prepend(b); } else $('atabs').appendChild(b); });
+{ const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'resetbtn'; rb.innerHTML = '<span aria-hidden="true">\u21ba</span> Reset'; rb.title = 'Back to the start: every assumption holds'; rb.onclick = () => go(0); $('atabs').appendChild(rb); }
+$('chkBox').open = matchMedia('(min-width: 901px)').matches;
+new ResizeObserver(() => draw()).observe(svg);
+go(0);
+}
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["running", "Running variable", "The variable that decides exposure by crossing a threshold. Here, age in months. Also called the forcing or assignment variable."], ["cutoff", "Cutoff", "The value of the running variable where exposure switches on. Here, the 19th birthday."], ["jump", "Jump (discontinuity)", "The gap between the fitted lines from each side, measured exactly at the cutoff. It is the RDD estimate."], ["counterfactual", "Counterfactual", "What would have happened to the same people without the exposure. It is never observed, so it has to be estimated."], ["continuity", "Continuity", "Without the exposure, the average outcome would change smoothly through the cutoff: nothing else jumps there. It is RDD’s version of exchangeability."], ["local", "Local effect", "The effect for people at the cutoff (here, people turning 19). It may not apply far from the cutoff."], ["centring", "Centring", "Subtracting the cutoff from the running variable (age − 19), so the intercept and the jump are measured at the cutoff itself."], ["bandwidth", "Bandwidth", "How far either side of the cutoff the data are used, here in months. Narrow: less bias, more noise. Wide: the reverse."], ["biasvar", "Bias–variance trade-off", "Choices that reduce bias (such as a narrower bandwidth) often add random error, and the reverse."], ["moe", "Margin of error", "Half the width of the 95% confidence interval (1.96 × standard error). It reflects random error, not bias."], ["loclin", "Local linear regression", "A straight line fitted on each side of the cutoff, using only data within the bandwidth. The standard RDD estimator."], ["polynomial", "Global polynomial", "A curve (age, age², age³, …) fitted to all the data on each side. High orders can bend sharply at the cutoff and give misleading jumps."], ["compound", "Compound treatment", "Two or more exposures that change at the same cutoff, so one jump mixes their effects. Here, legal cannabis and legal alcohol at 19 in Ontario."], ["diffdisc", "Difference-in-discontinuities", "The jump at a cutoff in one setting minus the jump at the same cutoff in another setting, where fewer things change there. It separates their effects."], ["sorting", "Sorting (manipulation)", "People placing themselves on their preferred side of the cutoff, for example by misreporting age or retaking a test. The two sides then stop being comparable."], ["density", "Density test", "A check for sorting: is there a jump in the number of people at the cutoff? Also called the McCrary test (rddensity in R)."], ["placebo", "Placebo cutoff", "A value of the running variable where nothing changes. A jump there points to bias or chance."], ["balance", "Covariate balance", "Characteristics fixed before the cutoff, such as sex, should not jump at it. A jump suggests the two sides differ."], ["donut", "Donut RDD", "Re-estimating after dropping the observations closest to the cutoff, where sorting or other oddities are most likely."], ["sharp", "Sharp RDD", "Crossing the cutoff switches exposure from 0 to 1 for everyone."], ["fuzzy", "Fuzzy RDD", "Crossing the cutoff changes the probability of exposure, but not from 0 to 1. Effect of exposure = jump in outcome ÷ jump in exposure."], ["itt", "Intention-to-treat effect", "The effect of being eligible (here, legal access), whatever people actually do."], ["iv", "Instrumental variable", "Something that changes the exposure and affects the outcome only through it. In a fuzzy RDD, being above the cutoff is the instrument."], ["robust", "Robust standard errors", "Standard errors that don’t assume the scatter around the line is the same at every age (heteroskedasticity-consistent)."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+  });
+})();
+</script>
+</body>
+</html>

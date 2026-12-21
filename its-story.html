@@ -168,12 +168,28 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
 .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 2px;vertical-align:1px}
 .stepnav .navsep{width:1px;height:22px;background:rgba(255,255,255,.3);margin:0 2px}
 </style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
 </head>
 <body>
 <header>
 <a class="home" href="teaching.html">← Teaching · Japteg Singh</a>
 <p class="site"><a href="quasi-experimental.html#start">Quasi-experimental designs</a></p>
-<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html" aria-current="page">Interrupted time series</a><a href="did-story.html">Difference-in-differences</a><a href="quasi-experimental.html#rdd">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
+<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html" aria-current="page">Interrupted time series</a><a href="did-story.html">Difference-in-differences</a><a href="rdd-story.html">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
 <div class="intro">
   <h1 class="vh">Interrupted time series</h1>
   <nav class="mode" aria-label="ITS: learn, try or code"><a href="its-story.html" aria-current="page">Learn it</a><a href="its-lab.html">Try it</a><a href="its-code.html">Code it</a></nav>
@@ -187,8 +203,9 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     <section class="step" data-step="1"><div class="card">
       <p class="n">Step 1 · The outcome</p>
       <h2>Start with the outcome over time</h2>
-      <p>Each dot is the quarterly rate of hospitalizations per 100,000 youth below the legal age. Here are the 15 quarters of the <b>pre-intervention period</b>, from 2015 to the third quarter of 2018.</p>
-      <p>An interrupted time series needs repeated measures of the outcome before and after the intervention, not a single pre-post comparison.</p>
+      <p>Each dot is the quarterly rate of hospitalizations per 100,000 youth below the legal age. Here are the 15 quarters of the <b><button type="button" class="tm" data-t="preperiod" aria-expanded="false">pre-intervention period</button></b>, from 2015 to the third quarter of 2018.</p>
+      <p>An interrupted time series needs repeated measures of the outcome before and after the intervention, not a single <button type="button" class="tm" data-t="prepost" aria-expanded="false">pre-post comparison</button>.</p>
+      <p class="small tmhint">Terms with a dotted underline open a short definition. All terms are under <b>Key terms</b>.</p>
       <details class="more ctx">
         <summary>Policy context (optional)</summary>
         <ul>
@@ -199,26 +216,30 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
         </ul>
         <p class="src">The real study, Myran et al. (2025), used a controlled ITS comparing people below and above the legal age: legalization was associated with fewer cannabis-related hospitalizations below the legal age and continued increases above it. <a href="https://doi.org/10.2105/AJPH.2025.308090">Am J Public Health 2025</a>. This page uses simulated data.</p>
       </details>
+      <details class="more gloss">
+        <summary>Key terms</summary>
+        <dl class="gl" data-gloss></dl>
+      </details>
     </div></section>
 
     <section class="step" data-step="2"><div class="card">
       <p class="n">Step 2 · Baseline trend</p>
       <h2>Hospitalizations were already rising</h2>
-      <p>The baseline (pre-intervention) trend shows the rate was increasing before the policy, by about <span class="num" data-v="preSlope"></span> per 100,000 per quarter.</p>
+      <p>The <button type="button" class="tm" data-t="baseline" aria-expanded="false">baseline (pre-intervention) trend</button> shows the rate was increasing before the policy, by about <span class="num" data-v="preSlope"></span> per 100,000 per quarter.</p>
       <p>That's why a simple pre-post comparison would be biased: it would attribute the secular trend to the policy.</p>
     </div></section>
 
     <section class="step" data-step="3"><div class="card">
       <p class="n">Step 3 · The interruption</p>
       <h2>October 2018: legalization</h2>
-      <p>The intervention starts at a defined point in time. The whole population is unexposed before it and exposed after it.</p>
+      <p>The intervention starts at a defined point in time: the <button type="button" class="tm" data-t="interruption" aria-expanded="false">interruption</button>. The whole population is unexposed before it and exposed after it.</p>
       <p>There's no separate comparison group here: the population's own baseline trend serves as the comparison.</p>
     </div></section>
 
     <section class="step" data-step="4"><div class="card">
       <p class="n">Step 4 · The counterfactual</p>
       <h2>What would have happened without legalization?</h2>
-      <p>We project the baseline trend forward. This <span class="cfw">dashed line</span> is the counterfactual: the expected outcome in the exposed population had the intervention not occurred.</p>
+      <p>We project the baseline trend forward. This <span class="cfw">dashed line</span> is the <button type="button" class="tm" data-t="counterfactual" aria-expanded="false">counterfactual</button>: the expected outcome in the exposed population had the intervention not occurred.</p>
       <p><b>Assumption 1 · Trend:</b> in the absence of the intervention, the baseline trend would have continued unchanged, <b>and we have modelled its shape correctly</b>. Here we assume it is a straight line.</p>
     </div></section>
 
@@ -234,7 +255,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
       <div class="ic">
         <p class="icn">Positivity</p>
         <p class="icr"><span class="icl">Cohort study</span><span>Every covariate pattern includes exposed and unexposed people.</span></p>
-        <p class="icr"><span class="icl">ITS</span><span>Fails by design: after October 2018 everyone is exposed. ITS replaces it with <b>extrapolation</b>, so the trend model and enough pre-policy points matter, and projections far ahead are risky. A comparison series helps.</span></p>
+        <p class="icr"><span class="icl">ITS</span><span>Fails by design: after October 2018 everyone is exposed. ITS replaces it with <b><button type="button" class="tm" data-t="extrap" aria-expanded="false">extrapolation</button></b>, so the trend model and enough pre-policy points matter, and projections far ahead are risky. A comparison series helps.</span></p>
       </div>
       <div class="ic">
         <p class="icn">Consistency</p>
@@ -252,13 +273,13 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     <section class="step" data-step="6"><div class="card">
       <p class="n">Step 7 · Change in level</p>
       <h2>An immediate change in level</h2>
-      <p>The <b>change in level</b> is: the immediate effect at the start of the intervention, an absolute change of <span class="num" data-v="level"></span> hospitalizations per 100,000.</p>
+      <p>The <b><button type="button" class="tm" data-t="level" aria-expanded="false">change in level</button></b> is: the immediate effect at the start of the intervention, an absolute change of <span class="num" data-v="level"></span> hospitalizations per 100,000.</p>
     </div></section>
 
     <section class="step" data-step="7"><div class="card">
       <p class="n">Step 8 · Change in slope</p>
       <h2>A change in slope</h2>
-      <p>The post-intervention trend is also flatter. The <b>change in slope</b> is <span class="num" data-v="slope"></span> hospitalizations per 100,000 per quarter.</p>
+      <p>The post-intervention trend is also flatter. The <b><button type="button" class="tm" data-t="slope" aria-expanded="false">change in slope</button></b> is <span class="num" data-v="slope"></span> hospitalizations per 100,000 per quarter.</p>
           </div></section>
 
     <section class="step" data-step="8"><div class="card">
@@ -278,7 +299,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     <section class="step" data-step="9"><div class="card">
       <p class="n">Step 10 · The model</p>
       <h2>One equation for both lines</h2>
-      <p>Everything you've seen comes from one segmented regression model. In words:</p>
+      <p>Everything you've seen comes from one <button type="button" class="tm" data-t="segmented" aria-expanded="false">segmented regression</button> model. In words:</p>
       <p class="eq words">Rate = <span class="c0">starting level</span> + <span class="c0">baseline slope</span> × <i class="mi">T</i> + <span class="c2">change in level</span> × <i class="mi">D</i> + <span class="c2">change in slope</span> × <i class="mi">P</i></p>
       <p>In symbols:</p>
       <p class="eq math"><i>Y</i><sub><i>t</i></sub> = <span class="c0">β<sub>0</sub></span> + <span class="c0">β<sub>1</sub></span><i>T</i><sub><i>t</i></sub> + <span class="c2">β<sub>2</sub></span><i>D</i><sub><i>t</i></sub> + <span class="c2">β<sub>3</sub></span><i>P</i><sub><i>t</i></sub> + ε<sub><i>t</i></sub></p>
@@ -303,17 +324,17 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     <section class="step" data-step="11"><div class="card">
       <p class="n">Step 12 · Assumption 2 · Co-interventions</p>
       <h2>Was it really the policy?</h2>
-      <p>The main threat is <span class="ww">time-varying confounding</span>: something else that changed at the same time (a co-intervention). Suppose a new hospital coding system also started in Q4 2018 and lowered <i>recorded</i> hospitalizations by <span class="num ww" data-v="coding"></span> per 100,000.</p>
-      <p>Of the <span class="num" data-v="gapEnd"></span> gap, legalization would then account for <span class="num" data-v="policyEnd"></span> and the <span class="ww">coding change</span> for the rest, through outcome misclassification. The data look identical either way, so ITS alone can't separate the two.</p>
-      <p>Other threats: seasonality, other events during follow-up such as COVID-19, and <b>autocorrelation</b>. Neighbouring quarters tend to be alike, so ordinary regression understates the standard errors; check the residuals (for example, a Durbin-Watson test) and correct for it.</p>
+      <p>The main threat is <span class="ww"><button type="button" class="tm" data-t="tvc" aria-expanded="false">time-varying confounding</button></span>: something else that changed at the same time (a <span class="nw"><button type="button" class="tm" data-t="coint" aria-expanded="false">co-intervention</button>)</span>. Suppose a new hospital coding system also started in Q4 2018 and lowered <i>recorded</i> hospitalizations by <span class="num ww" data-v="coding"></span> per 100,000.</p>
+      <p>Of the <span class="num" data-v="gapEnd"></span> gap, legalization would then account for <span class="num" data-v="policyEnd"></span> and the <span class="ww">coding change</span> for the rest, through <button type="button" class="tm" data-t="misclass" aria-expanded="false">outcome misclassification</button>. The data look identical either way, so ITS alone can't separate the two.</p>
+      <p>Other threats: <button type="button" class="tm" data-t="seasonality" aria-expanded="false">seasonality</button>, other events during follow-up such as COVID-19, and <b><button type="button" class="tm" data-t="autocorr" aria-expanded="false">autocorrelation</button></b>. Neighbouring quarters tend to be alike, so ordinary regression understates the standard errors; check the residuals (for example, a <span class="nw"><button type="button" class="tm" data-t="dw" aria-expanded="false">Durbin–Watson test</button>)</span> and correct for it.</p>
     </div></section>
 
     <section class="step" data-step="12"><div class="card">
       <p class="n">Step 13 · Assumption 1 · Trend</p>
       <h2>What if the trend was curving?</h2>
       <p>Here is a different scenario: the baseline trend was already <span class="ww">levelling off and starting to fall</span>, and legalization had <b>no effect</b>. The post-intervention dots simply continue the curve.</p>
-      <p>A straight line through the pre-intervention period projects the counterfactual too high, so the model reports a <span class="ww">spurious effect of <span data-v="spur"></span></span> per 100,000. This is a <b>misspecified secular trend</b>.</p>
-      <p>Guard against it: plot the data first, use many pre-intervention points, model curvature (for example, a quadratic term for time), and add a comparison series.</p>
+      <p>A straight line through the pre-intervention period projects the counterfactual too high, so the model reports a <span class="ww">spurious effect of <span data-v="spur"></span></span> per 100,000. This is a <b><button type="button" class="tm" data-t="misspec" aria-expanded="false">misspecified secular trend</button></b>.</p>
+      <p>Guard against it: plot the data first, use many pre-intervention points, model curvature (for example, a quadratic term for time), and add a <button type="button" class="tm" data-t="comparison" aria-expanded="false">comparison series</button>.</p>
     </div></section>
 
     <section class="step" data-step="13"><div class="card">
@@ -324,7 +345,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
         <li><b>Trend</b> <span class="tag">exchangeability</span></li>
         <li><b>Co-interventions</b> <span class="tag">exchangeability</span></li>
         <li><b>Impact model</b> <span class="tag">model specification</span></li>
-        <li><b>Comparison group</b> <span class="tag">exchangeability</span> <span class="tag">no interference</span></li>
+        <li><b>Comparison series</b> <span class="tag">exchangeability</span> <span class="tag">no interference</span></li>
       </ol>
       <a class="btn" href="its-lab.html">Try it yourself →</a>
     </div></section>
@@ -556,6 +577,35 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
 </script>
 <script>
 document.getElementById('totop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["preperiod", "Pre-intervention period", "The time points before the intervention. They are used to estimate the baseline trend."], ["baseline", "Baseline (secular) trend", "How the outcome was already changing before the intervention, for reasons unrelated to it."], ["prepost", "Pre-post comparison", "One average before versus one average after. It credits the intervention with any trend or other change over the same period."], ["interruption", "Interruption", "The point in time when the intervention starts. Before it the whole population is unexposed; after it, exposed."], ["counterfactual", "Counterfactual", "What would have happened to the same population without the intervention. It is never observed; in ITS it is the projected baseline trend."], ["exch", "Exchangeability", "The exposed and unexposed (here, the population before and after) would have the same outcome had they had the same exposure. ITS gets it from the projected trend."], ["extrap", "Extrapolation", "Projecting a trend beyond the data used to fit it. The further ahead, the less reliable."], ["level", "Change in level", "An immediate step up or down in the outcome when the intervention starts (β₂)."], ["slope", "Change in slope", "A change in how fast the outcome changes per period after the intervention (β₃)."], ["segmented", "Segmented regression", "A regression with one line before and one after the intervention, fitted together using time (T), a policy indicator (D) and time since the policy (P)."], ["tvc", "Time-varying confounding", "Something other than the intervention that changes over time and affects the outcome. In ITS, anything that changes at about the same time as the policy."], ["coint", "Co-intervention", "Another change (a policy, programme or coding change) that starts at about the same time as the intervention."], ["misclass", "Outcome misclassification", "The outcome is recorded wrongly. A change in coding can change recorded rates without changing true rates."], ["seasonality", "Seasonality", "Regular ups and downs by time of year. If not modelled, it can be mistaken for an effect or hide one."], ["autocorr", "Autocorrelation", "Errors at neighbouring time points tend to be alike, so they aren’t independent. Ordinary regression then understates standard errors."], ["dw", "Durbin–Watson test", "A test for correlation between residuals one time point apart. About 2 means none; below 2, positive autocorrelation."], ["misspec", "Misspecified trend", "The model’s shape for the baseline trend (such as a straight line) doesn’t match the real one, so the counterfactual is wrong."], ["impact", "Impact model", "The assumed shape of the effect: an immediate level change, a slope change, a delay or a temporary effect. Choose it in advance."], ["lag", "Lag", "A delay between the start of the intervention and its effect."], ["comparison", "Comparison series (controlled ITS)", "A second series that lives through the same other changes but not the intervention. Its change is subtracted from the exposed series."], ["interference", "No interference", "The intervention doesn’t affect the comparison series (or other units than the exposed ones)."], ["ols", "OLS", "Ordinary least squares: the usual linear regression, which assumes independent errors."], ["vcov", "Variance–covariance matrix", "The variances of the model’s coefficients and the covariances between them. Needed for the standard error of a combination such as β₂ + 13β₃."], ["acf", "ACF plot", "Autocorrelation function: the correlation between residuals k time points apart, for each lag k."], ["neweywest", "Newey–West standard errors", "Standard errors that allow for autocorrelation (and unequal variance) up to a chosen lag, keeping the OLS estimates."], ["ar1", "AR(1) errors", "Each period’s error is a fraction (φ) of the previous one plus new noise. GLS can model this directly."], ["gls", "GLS", "Generalized least squares: regression that models correlated errors, so both estimates and standard errors account for them."], ["sensitivity", "Sensitivity analysis", "Refitting under other reasonable choices (trend shape, start date, impact model) to see whether the result holds."], ["forking", "Forking paths", "Choosing among many possible analyses after seeing the data. The reported CI and p-value no longer account for the search."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+  });
+})();
 </script>
 </body>
 </html>

@@ -187,11 +187,27 @@ details.more li{margin:0 0 6px}
 details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute)}
 .stepnav .navsep{width:1px;height:22px;background:rgba(255,255,255,.3);margin:0 2px}
 </style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
 </head>
 <body>
 <header>
 <a class="home" href="teaching.html">← Teaching · Japteg Singh</a>
-<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html">Interrupted time series</a><a href="did-story.html" aria-current="page">Difference-in-differences</a><a href="quasi-experimental.html#rdd">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
+<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html">Interrupted time series</a><a href="did-story.html" aria-current="page">Difference-in-differences</a><a href="rdd-story.html">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
 <div class="intro">
   <h1 class="vh">Difference-in-differences</h1>
   <nav class="mode" aria-label="DiD: learn, try or code"><a href="did-story.html" aria-current="page">Learn it</a><a href="did-lab.html">Try it</a><a href="did-code.html">Code it</a></nav>
@@ -206,7 +222,8 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
       <p class="n">Step 1 · Two groups, two waves</p>
       <h2>Start with two groups, before and after</h2>
       <p>Each dot is the share of grade 7–11 students who used cannabis in the past year, from a national school survey. In <b>October 2019</b>, the <span class="ex">other provinces</span> legalized cannabis edibles and extracts; <span class="qc">Quebec</span> banned youth-friendly edibles such as chocolates and candies.</p>
-      <p>We have one survey wave <b>before</b> (2018–19) and one <b>after</b> (2021–22). The other provinces are the <b>exposed group</b>; Quebec is the <b>comparison group</b>.</p>
+      <p>We have one <button type="button" class="tm" data-t="wave" aria-expanded="false">survey wave</button> <b>before</b> (2018–19) and one <b>after</b> (2021–22). The other provinces are the <b><button type="button" class="tm" data-t="exposed" aria-expanded="false">exposed group</button></b>; Quebec is the <b><button type="button" class="tm" data-t="compgroup" aria-expanded="false">comparison group</button></b>.</p>
+      <p class="small tmhint">Terms with a dotted underline open a short definition. All terms are under <b>Key terms</b>.</p>
       <details class="more ctx">
         <summary>Policy context (optional)</summary>
         <ul>
@@ -217,13 +234,17 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
         </ul>
         <p class="src">The real study, Mital &amp; Nguyen (2025), used this DiD with 106,032 students in grades 7–11 and found a 3.8 percentage-point (26%) increase in past-year cannabis use. <a href="https://doi.org/10.1001/jamanetworkopen.2025.5819">JAMA Netw Open 2025</a>. This page uses simulated data.</p>
       </details>
+      <details class="more gloss">
+        <summary>Key terms</summary>
+        <dl class="gl" data-gloss></dl>
+      </details>
     </div></section>
 
     <section class="step" data-step="2"><div class="card">
       <p class="n">Step 2 · Before and after</p>
       <h2>Use rose by 5 points in the exposed provinces</h2>
-      <p>In the other provinces, past-year use went from <span class="num">14%</span> to <span class="num">19%</span>: a change of <span class="num">+5</span> percentage points.</p>
-      <p>But a before-after comparison credits the policy with <i>everything</i> that changed between 2019 and 2022, including COVID-19 and the secular trend in teen use: it is confounded by secular trends and other events over the same period.</p>
+      <p>In the other provinces, past-year use went from <span class="num">14%</span> to <span class="num">19%</span>: a change of <span class="num">+5</span> <button type="button" class="tm" data-t="pp" aria-expanded="false">percentage points</button>.</p>
+      <p>But a before-after comparison credits the policy with <i>everything</i> that changed between 2019 and 2022, including COVID-19 and the <button type="button" class="tm" data-t="secular" aria-expanded="false">secular trend</button> in teen use: it is confounded by secular trends and other events over the same period.</p>
     </div></section>
 
     <section class="step" data-step="3"><div class="card">
@@ -243,8 +264,8 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     <section class="step" data-step="5"><div class="card">
       <p class="n">Step 5 · The counterfactual</p>
       <h2>Apply Quebec's change to the exposed group</h2>
-      <p>Start the exposed group at its own level (<span class="num">14%</span>) and add Quebec's change (<span class="num">+1</span>). The dashed line is the <span class="cfw">counterfactual</span>: <span class="num">15%</span> in 2021–22 without edibles.</p>
-      <p class="as"><span class="al">Assumption 1 · Parallel trends</span>Without the policy, both groups would have changed by the same amount. Their <i>levels</i> can differ; only their <i>changes</i> must match (exchangeability of changes).</p>
+      <p>Start the exposed group at its own level (<span class="num">14%</span>) and add Quebec's change (<span class="num">+1</span>). The dashed line is the <span class="cfw"><button type="button" class="tm" data-t="counterfactual" aria-expanded="false">counterfactual</button></span>: <span class="num">15%</span> in 2021–22 without edibles.</p>
+      <p class="as"><span class="al">Assumption 1 · <button type="button" class="tm" data-t="parallel" aria-expanded="false">Parallel trends</button></span>Without the policy, both groups would have changed by the same amount. Their <i>levels</i> can differ; only their <i>changes</i> must match <span class="nw">(<button type="button" class="tm" data-t="exchch" aria-expanded="false">exchangeability of changes</button>)</span>.</p>
     </div></section>
 
     <section class="step" data-step="6"><div class="card">
@@ -257,7 +278,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
         <tr class="tot"><td>Difference</td><td>−3</td><td>+1</td><td>+4</td></tr>
       </table>
       <p class="eq">DiD = (19 − 14) − (18 − 17) = 5 − 1 = <b>+4</b></p>
-      <p class="interp"><span class="il">Interpretation</span>If parallel trends holds, legalizing edibles increased past-year cannabis use by <b>4 percentage points</b> among students in the exposed provinces: the effect in the exposed (ATT).</p>
+      <p class="interp"><span class="il">Interpretation</span>If parallel trends holds, legalizing edibles increased past-year cannabis use by <b>4 percentage points</b> among students in the exposed provinces: the effect in the exposed <span class="nw">(<button type="button" class="tm" data-t="att" aria-expanded="false">ATT</button>)</span>.</p>
     </div></section>
 
     <section class="step" data-step="7"><div class="card">
@@ -285,9 +306,9 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
       <div class="ic">
         <p class="icn">Consistency</p>
         <p class="icr"><span class="icl">Cohort study</span><span>The exposure is well defined; the observed outcome is the potential outcome under the exposure received.</span></p>
-        <p class="icr"><span class="icl">DiD</span><span>Edibles legalization is one well-defined policy, and there is no interference: Quebec isn't exposed through spillover.</span></p>
+        <p class="icr"><span class="icl">DiD</span><span>Edibles legalization is one well-defined policy, and there is <button type="button" class="tm" data-t="interference" aria-expanded="false">no interference</button>: Quebec isn't exposed through spillover.</span></p>
       </div>
-      <p class="small">Plus one condition specific to DiD, <b>no anticipation</b>: the policy doesn't change outcomes before it starts, so the "before" wave is truly unexposed.</p>
+      <p class="small">Plus one condition specific to DiD, <b><button type="button" class="tm" data-t="anticipation" aria-expanded="false">no anticipation</button></b>: the policy doesn't change outcomes before it starts, so the "before" wave is truly unexposed.</p>
     </div></section>
 
     <section class="step" data-step="8"><div class="card">
@@ -319,22 +340,22 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
         <li><span><span class="math">β<sub>2</sub></span> = +1</span> Quebec's change (common shift)</li>
         <li><span class="c2"><span class="math">β<sub>3</sub></span> = +4</span> <b>the DiD estimate</b></li>
       </ul>
-      <p class="small">The 2×2 table, this regression and a two-way fixed effects regression (province and wave fixed effects, as in the real study) all give the same +4.</p>
+      <p class="small">The 2×2 table, this regression and a <button type="button" class="tm" data-t="twfe" aria-expanded="false">two-way fixed effects</button> regression (province and wave fixed effects, as in the real study) all give the same +4.</p>
       <p class="small">Unlike ITS, DiD doesn't model the shape of the trend: each wave gets its own value, and the comparison group supplies the counterfactual.</p>
       <details class="more">
         <summary>Why a linear model for a yes/no outcome? Scale matters</summary>
-        <p>Parallel trends depends on the scale. If the groups' changes are equal in percentage points, they generally aren't equal as odds: Quebec's 17% → 18% is an odds ratio of 1.07, while the exposed counterfactual 14% → 15% is 1.08.</p>
-        <p>So a logistic model with the same interaction rests on a different parallel trends assumption and estimates a different quantity. Choose the scale in advance. Most DiD analyses of prevalence use a linear probability model, which gives the effect as a difference in percentage points.</p>
-        <p>Real analyses also add covariates, survey weights and standard errors clustered by province; Code it shows how.</p>
+        <p>Parallel trends depends on the scale <span class="nw">(<button type="button" class="tm" data-t="scale" aria-expanded="false">scale dependence</button>)</span>. If the groups' changes are equal in percentage points, they generally aren't equal as odds: Quebec's 17% → 18% is an odds ratio of 1.07, while the exposed counterfactual 14% → 15% is 1.08.</p>
+        <p>So a logistic model with the same interaction rests on a different parallel trends assumption and estimates a different quantity. Choose the scale in advance. Most DiD analyses of prevalence use a <button type="button" class="tm" data-t="lpm" aria-expanded="false">linear probability model</button>, which gives the effect as a difference in percentage points.</p>
+        <p>Real analyses also add covariates, survey weights and <button type="button" class="tm" data-t="cluster" aria-expanded="false">standard errors clustered</button> by province; Code it shows how.</p>
       </details>
     </div></section>
 
     <section class="step" data-step="10"><div class="card">
       <p class="n">Step 11 · Checking parallel trends</p>
       <h2>Add earlier waves</h2>
-      <p>With one wave before, you can't tell whether the groups were already diverging. Adding 2014–15 and 2016–17 shows both groups rising about <span class="num">1</span> point per wave: the <b>pre-trends are parallel</b>.</p>
+      <p>With one wave before, you can't tell whether the groups were already diverging. Adding 2014–15 and 2016–17 shows both groups rising about <span class="num">1</span> point per wave: the <b><button type="button" class="tm" data-t="pretrends" aria-expanded="false">pre-trends</button> are parallel</b>.</p>
       <p class="as"><span class="al">Key point</span>DiD needs one wave before to <i>estimate</i> the effect, but at least two to <i>check</i> it. Parallel pre-trends support the assumption but can't prove it: it concerns what would have happened after 2019, which is never observed.</p>
-      <p class="small">A non-significant test of different pre-trends is not evidence of parallel trends; with few waves it has little power. An equivalence test asks the better question: is the difference small enough to ignore?</p>
+      <p class="small">A non-significant test of different pre-trends is not evidence of parallel trends; with few waves it has little power. An <button type="button" class="tm" data-t="equivalence" aria-expanded="false">equivalence test</button> asks the better question: is the difference small enough to ignore?</p>
     </div></section>
 
     <section class="step" data-step="11"><div class="card">
@@ -344,7 +365,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
       <p>DiD assumes the exposed group would have risen by 1, so it reports a <span class="ww">spurious effect of +2</span>. The earlier waves reveal the steeper slope.</p>
       <p class="eq">DiD estimate = true effect + bias<br><span class="small-n">+2 = 0 + 2</span></p>
       <p class="small">The bias is the difference between the groups' changes <i>without</i> the policy: here the exposed group's +3 minus Quebec's +1, per wave.</p>
-      <p>Guard against it: plot the pre-trends, choose a comparison group with similar trends, estimate an event study, or model group-specific trends.</p>
+      <p>Guard against it: plot the pre-trends, choose a comparison group with similar trends, estimate an <button type="button" class="tm" data-t="eventstudy" aria-expanded="false">event study</button>, or model <button type="button" class="tm" data-t="grouptrends" aria-expanded="false">group-specific trends</button>.</p>
       <details class="more">
         <summary>Go deeper: why did Quebec ban edibles, and does it matter?</summary>
         <p>Parallel trends can fail because of <i>why</i> a group got (or avoided) the policy.</p>
@@ -360,7 +381,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     <section class="step" data-step="12"><div class="card">
       <p class="n">Step 13 · Assumption 2 · Time-varying confounding</p>
       <h2>What if something else changed for one group?</h2>
-      <p>In January 2020, Quebec raised its minimum legal age for cannabis from 18 to 21: a co-intervention in the <span class="qc">comparison group only</span> (group-specific time-varying confounding).</p>
+      <p>In January 2020, Quebec raised its minimum legal age for cannabis from 18 to 21: a <button type="button" class="tm" data-t="coint" aria-expanded="false">co-intervention</button> in the <span class="qc">comparison group only</span> (group-specific <span class="nw"><button type="button" class="tm" data-t="tvc" aria-expanded="false">time-varying confounding</button>)</span>.</p>
       <p>Suppose it lowered teen use in Quebec by <span class="num ww">2</span> points. Quebec's change becomes <span class="num">−1</span> instead of +1, the counterfactual drops to <span class="num">13%</span>, and DiD reports <span class="num">+6</span>: a <span class="ww">bias of +2, away from the null</span>.</p>
       <p class="eq">DiD estimate = true effect + bias<br><span class="small-n">+6 = 4 + 2</span></p>
       <p>Pre-trends can't catch this: it happens after the policy. In the real study, the authors judged it unlikely to matter, because students in grades 7–11 were under 18 both before and after the change.</p>
@@ -378,11 +399,11 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     <section class="step" data-step="13"><div class="card">
       <p class="n">Step 14 · Falsification tests</p>
       <h2>Look for effects where there shouldn't be any</h2>
-      <p>To probe for problems like these, run the same DiD where the true effect should be zero.</p>
+      <p>To probe for problems like these, run the same DiD where the true effect should be zero: <button type="button" class="tm" data-t="falsification" aria-expanded="false">falsification tests</button>.</p>
       <ul class="defs">
-        <li><b>Placebo date:</b> pretend the policy started earlier and use only pre-policy waves. Here: (14 − 13) − (17 − 16) = <span class="num okn">0</span>, as it should be.</li>
-        <li><b>Negative control outcome:</b> the same groups, an outcome edibles shouldn't change but the rival explanation would. If a change in how one province ran the survey is the real cause, other behaviours measured in the same survey would shift too.</li>
-        <li><b>Negative control population:</b> the same outcome, in a group edibles shouldn't reach but that shares the rival explanation.</li>
+        <li><b><button type="button" class="tm" data-t="placebo" aria-expanded="false">Placebo date</button>:</b> pretend the policy started earlier and use only pre-policy waves. Here: (14 − 13) − (17 − 16) = <span class="num okn">0</span>, as it should be.</li>
+        <li><b><button type="button" class="tm" data-t="nco" aria-expanded="false">Negative control outcome</button>:</b> the same groups, an outcome edibles shouldn't change but the rival explanation would. If a change in how one province ran the survey is the real cause, other behaviours measured in the same survey would shift too.</li>
+        <li><b><button type="button" class="tm" data-t="ncp" aria-expanded="false">Negative control population</button>:</b> the same outcome, in a group edibles shouldn't reach but that shares the rival explanation.</li>
       </ul>
       <p>An "effect" in a falsification test points to bias rather than to the policy.</p>
     </div></section>
@@ -391,7 +412,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
       <p class="n">Step 15 · A convincing DiD</p>
       <h2>Five pieces of evidence</h2>
       <ol class="asl">
-        <li><b>Exposure check:</b> the policy changed exposure first. In the real study, use of edibles rose by about 43% in the exposed provinces.</li>
+        <li><b><button type="button" class="tm" data-t="exposurecheck" aria-expanded="false">Exposure check</button>:</b> the policy changed exposure first. In the real study, use of edibles rose by about 43% in the exposed provinces.</li>
         <li><b>Pre-trends:</b> the groups moved in parallel before the policy (an event study).</li>
         <li><b>Main result:</b> the DiD estimate, with confidence intervals that account for clustering.</li>
         <li><b>Falsification:</b> no "effect" at a placebo date or on negative controls.</li>
@@ -407,8 +428,8 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
       <ol class="asl">
         <li><b>Parallel trends</b> <span class="tag">exchangeability</span> both groups would have changed by the same amount.</li>
         <li><b>Time-varying confounding</b> <span class="tag">exchangeability</span> nothing else changed for only one group after the policy.</li>
-        <li><b>Spillover</b> <span class="tag">consistency</span> the policy doesn't reach the comparison group (no interference).</li>
-        <li><b>Composition and anticipation</b> <span class="tag">exchangeability</span> <span class="tag">no anticipation</span> who is surveyed stays similar, and no one changes behaviour before the policy starts.</li>
+        <li><b>Spillover</b> <span class="tag">consistency</span> the policy doesn't reach the comparison group <span class="nw">(<button type="button" class="tm" data-t="interference" aria-expanded="false">no interference</button>)</span>.</li>
+        <li><b><button type="button" class="tm" data-t="composition" aria-expanded="false">Composition</button> and anticipation</b> <span class="tag">exchangeability</span> <span class="tag">no anticipation</span> who is surveyed stays similar, and no one changes behaviour before the policy starts.</li>
       </ol>
       <a class="btn" href="did-lab.html">Try it yourself →</a>
     </div></section>
@@ -666,6 +687,35 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
 </script>
 <script>
 document.getElementById('totop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["exposed", "Exposed group", "The group that gets the policy. Here, the provinces that legalized edibles in October 2019."], ["compgroup", "Comparison group", "A group that doesn’t get the policy but lives through the same period. Its change stands in for what the exposed group would have done. Here, Quebec."], ["wave", "Survey wave", "One round of a repeated survey, with new students each time."], ["pp", "Percentage point", "The arithmetic difference between two percentages: 14% to 19% is +5 points (a 36% relative increase)."], ["secular", "Secular trend", "Change over time that would have happened anyway, unrelated to the policy."], ["counterfactual", "Counterfactual", "What would have happened to the exposed group without the policy. In DiD, its own starting level plus the comparison group’s change."], ["parallel", "Parallel trends", "Without the policy, both groups would have changed by the same amount. Levels can differ; changes must match."], ["exchch", "Exchangeability of changes", "DiD’s form of exchangeability: the average change in the untreated outcome is the same in both groups."], ["att", "ATT", "Average treatment effect in the treated: the effect among those who actually got the policy, here students in the exposed provinces."], ["anticipation", "No anticipation", "The policy doesn’t change outcomes before it starts, so the “before” data are truly unexposed."], ["interference", "No interference (spillover)", "The policy doesn’t reach the comparison group, for example through cross-border purchases."], ["twfe", "Two-way fixed effects", "A regression with a separate intercept for each group (province) and each time period (wave). With two groups and two periods it equals the 2×2 DiD."], ["lpm", "Linear probability model", "A linear regression with a 0/1 outcome. Coefficients are differences in probability (or, × 100, percentage points)."], ["scale", "Scale dependence", "Parallel trends can hold on one scale (percentage points) and fail on another (log-odds), so choose the scale in advance."], ["cluster", "Clustered standard errors", "Standard errors that allow people in the same group (here, province) to be correlated. They need many clusters to be reliable."], ["pretrends", "Pre-trends", "How the groups moved before the policy. Parallel pre-trends support the assumption but can’t prove it."], ["eventstudy", "Event study", "A DiD with a separate estimate for each period relative to the policy. Estimates before the policy (leads) check pre-trends."], ["equivalence", "Equivalence test", "A test of whether a difference is small enough to ignore, rather than whether it is exactly zero."], ["tvc", "Time-varying confounding", "Something other than the policy that changes over time and affects one group more than the other. It breaks parallel trends."], ["coint", "Co-intervention", "Another change that affects the outcome at about the same time as the policy, here in one group only (Quebec’s legal age of 21)."], ["grouptrends", "Group-specific trends", "Letting each group have its own linear trend in the model. It relaxes parallel trends but relies on the trend shape."], ["falsification", "Falsification test", "Running the same analysis where the true effect should be zero. An “effect” points to bias."], ["placebo", "Placebo date", "Pretending the policy started earlier and re-running the DiD on pre-policy data only."], ["nco", "Negative control outcome", "An outcome the policy can’t affect but a rival explanation would. A change in it points to bias."], ["ncp", "Negative control population", "A group the policy can’t reach but that shares the rival explanation."], ["composition", "Composition change", "The kind of people measured changes over time differently in the two groups (for example, who answers the survey)."], ["exposurecheck", "Exposure check", "Showing that the policy actually changed exposure (here, use of edibles) before looking at the outcome."], ["permutation", "Permutation inference", "Re-estimating with each group in turn as if it were treated, and asking how unusual the real estimate is among these."], ["breakdown", "Breakdown value", "How large a violation of parallel trends it would take to change the conclusion (for example, for the CI to include 0)."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+  });
+})();
 </script>
 </body>
 </html>

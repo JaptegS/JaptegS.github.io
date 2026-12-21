@@ -152,11 +152,27 @@ details.fx .code{margin:0 14px 12px}
 details.fx>p{font-size:.88rem;color:var(--mute)}
 
 </style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
 </head>
 <body>
 <header>
 <a class="home" href="teaching.html">← Teaching · Japteg Singh</a>
-<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html">Interrupted time series</a><a href="did-story.html" aria-current="page">Difference-in-differences</a><a href="quasi-experimental.html#rdd">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
+<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html">Interrupted time series</a><a href="did-story.html" aria-current="page">Difference-in-differences</a><a href="rdd-story.html">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
 <div class="intro">
   <h1 class="vh">Difference-in-differences in R</h1>
   <nav class="mode" aria-label="DiD: learn, try or code"><a href="did-story.html">Learn it</a><a href="did-lab.html">Try it</a><a href="did-code.html" aria-current="page">Code it</a></nav>
@@ -188,6 +204,8 @@ details.fx>p{font-size:.88rem;color:var(--mute)}
 <section class="lead">
   <p>This page fits the DiD from <a href="did-story.html">Learn it</a> in R, on student-level data. Download the data and the script, run each step, and compare your output with the output shown below.</p>
   <p class="small">Packages: <code>ggplot2</code>, <code>sandwich</code> and <code>lmtest</code>. The main code uses base R's <code>lm()</code>; the <b>fixest</b> sections show the same models with the package most DiD analyses use. Data are simulated: 12,000 students in grades 7–11, 300 per province per survey wave, in 9 exposed provinces and Quebec. Tested in R 4.3.</p>
+  <p class="small">Terms with a dotted underline open a short definition.</p>
+  <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss></dl></details>
   <div class="dl inline">
     <button type="button" class="btn primary" data-dl="csv">Download data (.csv)</button>
     <button type="button" class="btn" data-dl="r">Download full script (.R)</button>
@@ -251,7 +269,7 @@ treat  0  1
 <section class="step" id="s3">
   <h2><span class="n">3</span>The DiD regression</h2>
   <p class="eq">use = β<sub>0</sub> + β<sub>1</sub>treat + β<sub>2</sub>post + β<sub>3</sub>(treat × post) + ε</p>
-  <p>With a 0/1 outcome, <code>lm()</code> fits a linear probability model, so coefficients are differences in probability; multiply by 100 for percentage points. <code>treat * post</code> adds both terms and their interaction.</p>
+  <p>With a 0/1 outcome, <code>lm()</code> fits a <button type="button" class="tm" data-t="lpm" aria-expanded="false">linear probability model</button>, so coefficients are differences in probability; multiply by 100 for percentage points. <code>treat * post</code> adds both terms and their interaction.</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>fit2 <span class="to">&lt;-</span> <span class="tf">lm</span>(use ~ treat * post, data = two)   <span class="tc"># linear probability model</span>
 <span class="tf">round</span>(<span class="tn">100</span> * <span class="tf">coef</span>(fit2), <span class="tn">2</span>)                     <span class="tc"># x 100 = percentage points</span></code></pre></div><div class="out"><span class="ol">Output</span><pre>(Intercept)       treat        post  treat:post
          17          -3           1           4</pre></div>
@@ -267,7 +285,7 @@ treat  0  1
 
 <section class="step" id="s4">
   <h2><span class="n">4</span>Two-way fixed effects</h2>
-  <p>With all four waves, replace <code>treat</code> and <code>post</code> with fixed effects for each province and each wave. Province effects absorb stable differences between provinces; wave effects absorb anything common to a wave. <code>treat_post</code> is 1 only for exposed provinces after the policy.</p>
+  <p>With all four waves, replace <code>treat</code> and <code>post</code> with <button type="button" class="tm" data-t="twfe" aria-expanded="false">fixed effects</button> for each province and each wave. Province effects absorb stable differences between provinces; wave effects absorb anything common to a wave. <code>treat_post</code> is 1 only for exposed provinces after the policy.</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>dat$treat_post <span class="to">&lt;-</span> dat$treat * dat$post     <span class="tc"># 1 only for exposed provinces after Oct 2019</span>
 twfe <span class="to">&lt;-</span> <span class="tf">lm</span>(use ~ treat_post + <span class="tf">factor</span>(province) + <span class="tf">factor</span>(wave), data = dat)
 <span class="tf">round</span>(<span class="tn">100</span> * <span class="tf">coef</span>(twfe)[<span class="ts">&quot;treat_post&quot;</span>], <span class="tn">2</span>)</code></pre></div><div class="out"><span class="ol">Output</span><pre>treat_post
@@ -279,7 +297,7 @@ twfe <span class="to">&lt;-</span> <span class="tf">lm</span>(use ~ treat_post +
 
 <section class="step" id="s5">
   <h2><span class="n">5</span>Inference with few clusters</h2>
-  <p>Students in the same province share a policy and context, so they aren't independent. Standard errors should be <b>clustered by province</b>. But with only 10 provinces, and just one in the comparison group, clustered standard errors are unreliable.</p>
+  <p>Students in the same province share a policy and context, so they aren't independent. Standard errors should be <b><button type="button" class="tm" data-t="cluster" aria-expanded="false">clustered</button> by province</b>. But with only 10 provinces, and just one in the comparison group, clustered standard errors are unreliable.</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>vc <span class="to">&lt;-</span> <span class="tf">vcovCL</span>(twfe, cluster = ~ province)   <span class="tc"># students in a province are not independent</span>
 <span class="tf">round</span>(<span class="tn">100</span> * <span class="tf">c</span>(estimate     = <span class="tf">coef</span>(twfe)[[<span class="ts">&quot;treat_post&quot;</span>]],
               se_naive     = <span class="tf">sqrt</span>(<span class="tf">vcov</span>(twfe)[<span class="ts">&quot;treat_post&quot;</span>, <span class="ts">&quot;treat_post&quot;</span>]),
@@ -287,7 +305,7 @@ twfe <span class="to">&lt;-</span> <span class="tf">lm</span>(use ~ treat_post +
         4.00         2.48         0.62</pre></div>
   <p>The clustered standard error is <i>smaller</i> than the naive one: a warning sign, not good news. Clustered standard errors need many clusters in each group, and here the comparison group is a single province.</p>
   <h3>Permutation inference</h3>
-  <p>A design-based alternative: pretend each province in turn was the comparison group and re-estimate. If Quebec's estimate is unusual among these, the effect is less likely to be chance.</p>
+  <p>A design-based alternative <span class="nw">(<button type="button" class="tm" data-t="permutation" aria-expanded="false">permutation inference</button>)</span>: pretend each province in turn was the comparison group and re-estimate. If Quebec's estimate is unusual among these, the effect is less likely to be chance.</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code><span class="tc"># Pretend each province in turn was the comparison group</span>
 perm <span class="to">&lt;-</span> <span class="tf">sapply</span>(<span class="tf">unique</span>(dat$province), <span class="tk">function</span>(p) {
   d   <span class="to">&lt;-</span> <span class="tf">transform</span>(dat, treat_post = <span class="tf">as.integer</span>(province != p) * post)
@@ -303,7 +321,7 @@ perm <span class="to">&lt;-</span> <span class="tf">sapply</span>(<span class="t
 
 <section class="step" id="s6">
   <h2><span class="n">6</span>Event study</h2>
-  <p>Estimate a separate difference for each wave, relative to 2018–19 (the last wave before the policy). The pre-policy coefficients ("leads") check parallel trends; the post-policy one is the effect.</p>
+  <p>Estimate a separate difference for each wave, relative to 2018–19 (the last wave before the policy). This is an <button type="button" class="tm" data-t="eventstudy" aria-expanded="false">event study</button>. The pre-policy coefficients ("leads") check <button type="button" class="tm" data-t="parallel" aria-expanded="false">parallel trends</button>; the post-policy one is the effect.</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>dat$lead2 <span class="to">&lt;-</span> dat$treat * (dat$wave == <span class="ts">&quot;2014-15&quot;</span>)   <span class="tc"># 2 waves before</span>
 dat$lead1 <span class="to">&lt;-</span> dat$treat * (dat$wave == <span class="ts">&quot;2016-17&quot;</span>)   <span class="tc"># 1 wave before</span>
 dat$lag0  <span class="to">&lt;-</span> dat$treat * (dat$wave == <span class="ts">&quot;2021-22&quot;</span>)   <span class="tc"># after; 2018-19 is the reference</span>
@@ -345,16 +363,16 @@ lag0  2021-22 4 0.83</pre></div>
 
 <section class="step" id="s8">
   <h2><span class="n">8</span>Falsification tests</h2>
-  <p>Run the same DiD where the true effect should be zero.</p>
+  <p>Run the same DiD where the true effect should be zero <span class="nw">(<button type="button" class="tm" data-t="falsification" aria-expanded="false">falsification tests</button>)</span>.</p>
   <h3>Placebo date</h3>
-  <p>Use only pre-policy waves and pretend the policy started in 2018–19.</p>
+  <p>Use only pre-policy waves and pretend the policy started in 2018–19 (a <span class="nw"><button type="button" class="tm" data-t="placebo" aria-expanded="false">placebo date</button>)</span>.</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>pre <span class="to">&lt;-</span> <span class="tf">subset</span>(dat, wave != <span class="ts">&quot;2021-22&quot;</span>)               <span class="tc"># pre-policy waves only</span>
 pre$fake <span class="to">&lt;-</span> pre$treat * (pre$wave == <span class="ts">&quot;2018-19&quot;</span>)       <span class="tc"># pretend the policy started in 2018-19</span>
 pl <span class="to">&lt;-</span> <span class="tf">lm</span>(use ~ fake + <span class="tf">factor</span>(province) + <span class="tf">factor</span>(wave), data = pre)
 <span class="tf">round</span>(<span class="tn">100</span> * <span class="tf">coef</span>(pl)[<span class="ts">&quot;fake&quot;</span>], <span class="tn">2</span>)</code></pre></div><div class="out"><span class="ol">Output</span><pre>fake
    0</pre></div>
   <h3>Negative control outcome</h3>
-  <p>Eating breakfast daily is measured in the same survey but shouldn't respond to edibles. An "effect" here would point to a rival explanation, such as a change in how the survey was run.</p>
+  <p>Eating breakfast daily (a <span class="nw"><button type="button" class="tm" data-t="nco" aria-expanded="false">negative control outcome</button>)</span> is measured in the same survey but shouldn't respond to edibles. An "effect" here would point to a rival explanation, such as a change in how the survey was run.</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code><span class="tc"># Eating breakfast daily shouldn&#x27;t respond to edibles</span>
 nc <span class="to">&lt;-</span> <span class="tf">lm</span>(breakfast ~ treat_post + <span class="tf">factor</span>(province) + <span class="tf">factor</span>(wave), data = dat)
 <span class="tf">round</span>(<span class="tn">100</span> * <span class="tf">coef</span>(nc)[<span class="ts">&quot;treat_post&quot;</span>], <span class="tn">2</span>)</code></pre></div><div class="out"><span class="ol">Output</span><pre>treat_post
@@ -364,7 +382,7 @@ nc <span class="to">&lt;-</span> <span class="tf">lm</span>(breakfast ~ treat_po
 
 <section class="step" id="s9">
   <h2><span class="n">9</span>Scale: linear or logistic?</h2>
-  <p>Parallel trends depends on the scale. Here the counterfactual is computed both ways from the four means in step 2: assuming parallel changes in percentage points (the linear model) or in log-odds (a logistic model).</p>
+  <p>Parallel trends depends on the scale <span class="nw">(<button type="button" class="tm" data-t="scale" aria-expanded="false">scale dependence</button>)</span>. Here the <button type="button" class="tm" data-t="counterfactual" aria-expanded="false">counterfactual</button> is computed both ways from the four means in step 2: assuming parallel changes in percentage points (the linear model) or in log-odds (a logistic model).</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>lo  <span class="to">&lt;-</span> <span class="tk">function</span>(p) <span class="tf">log</span>(p / (<span class="tn">1</span> - p))       <span class="tc"># log-odds</span>
 inv <span class="to">&lt;-</span> <span class="tk">function</span>(x) <span class="tn">1</span> / (<span class="tn">1</span> + <span class="tf">exp</span>(-x))
 p <span class="to">&lt;-</span> m / <span class="tn">100</span>                               <span class="tc"># the four means from step 2</span>
@@ -378,7 +396,7 @@ cf_logit  <span class="to">&lt;-</span> <span class="tf">inv</span>(<span class=
 
 <section class="step optional" id="s10">
   <h2><span class="n">+</span>Optional: sensitivity analysis</h2>
-  <p>Parallel trends can't be proven, so ask how large a violation it would take to change the conclusion. A simple version is the <b>breakdown value</b>: the post-policy divergence that would push the 95% CI to include 0.</p>
+  <p>Parallel trends can't be proven, so ask how large a violation it would take to change the conclusion. A simple version is the <b><button type="button" class="tm" data-t="breakdown" aria-expanded="false">breakdown value</button></b>: the post-policy divergence that would push the 95% CI to include 0.</p>
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code><span class="tc"># Breakdown value: how large a violation of parallel trends after 2019 (percentage</span>
 <span class="tc"># points) would it take for the 95% CI to include 0? About the CI&#x27;s lower bound.</span>
 b <span class="to">&lt;-</span> est$b[est$wave == <span class="ts">&quot;2021-22&quot;</span>]; s <span class="to">&lt;-</span> est$se[est$wave == <span class="ts">&quot;2021-22&quot;</span>]
@@ -12558,6 +12576,35 @@ round(c(estimate = b, breakdown = b - 1.96 * s), 2)
   function spy(){var y=window.innerHeight*0.3,cur=0;secs.forEach(function(s,i){if(s.getBoundingClientRect().top<y)cur=i;});
     links.forEach(function(a,i){if(i===cur)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});}
   window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["exposed", "Exposed group", "The group that gets the policy. Here, the provinces that legalized edibles in October 2019."], ["compgroup", "Comparison group", "A group that doesn’t get the policy but lives through the same period. Its change stands in for what the exposed group would have done. Here, Quebec."], ["wave", "Survey wave", "One round of a repeated survey, with new students each time."], ["pp", "Percentage point", "The arithmetic difference between two percentages: 14% to 19% is +5 points (a 36% relative increase)."], ["secular", "Secular trend", "Change over time that would have happened anyway, unrelated to the policy."], ["counterfactual", "Counterfactual", "What would have happened to the exposed group without the policy. In DiD, its own starting level plus the comparison group’s change."], ["parallel", "Parallel trends", "Without the policy, both groups would have changed by the same amount. Levels can differ; changes must match."], ["exchch", "Exchangeability of changes", "DiD’s form of exchangeability: the average change in the untreated outcome is the same in both groups."], ["att", "ATT", "Average treatment effect in the treated: the effect among those who actually got the policy, here students in the exposed provinces."], ["anticipation", "No anticipation", "The policy doesn’t change outcomes before it starts, so the “before” data are truly unexposed."], ["interference", "No interference (spillover)", "The policy doesn’t reach the comparison group, for example through cross-border purchases."], ["twfe", "Two-way fixed effects", "A regression with a separate intercept for each group (province) and each time period (wave). With two groups and two periods it equals the 2×2 DiD."], ["lpm", "Linear probability model", "A linear regression with a 0/1 outcome. Coefficients are differences in probability (or, × 100, percentage points)."], ["scale", "Scale dependence", "Parallel trends can hold on one scale (percentage points) and fail on another (log-odds), so choose the scale in advance."], ["cluster", "Clustered standard errors", "Standard errors that allow people in the same group (here, province) to be correlated. They need many clusters to be reliable."], ["pretrends", "Pre-trends", "How the groups moved before the policy. Parallel pre-trends support the assumption but can’t prove it."], ["eventstudy", "Event study", "A DiD with a separate estimate for each period relative to the policy. Estimates before the policy (leads) check pre-trends."], ["equivalence", "Equivalence test", "A test of whether a difference is small enough to ignore, rather than whether it is exactly zero."], ["tvc", "Time-varying confounding", "Something other than the policy that changes over time and affects one group more than the other. It breaks parallel trends."], ["coint", "Co-intervention", "Another change that affects the outcome at about the same time as the policy, here in one group only (Quebec’s legal age of 21)."], ["grouptrends", "Group-specific trends", "Letting each group have its own linear trend in the model. It relaxes parallel trends but relies on the trend shape."], ["falsification", "Falsification test", "Running the same analysis where the true effect should be zero. An “effect” points to bias."], ["placebo", "Placebo date", "Pretending the policy started earlier and re-running the DiD on pre-policy data only."], ["nco", "Negative control outcome", "An outcome the policy can’t affect but a rival explanation would. A change in it points to bias."], ["ncp", "Negative control population", "A group the policy can’t reach but that shares the rival explanation."], ["composition", "Composition change", "The kind of people measured changes over time differently in the two groups (for example, who answers the survey)."], ["exposurecheck", "Exposure check", "Showing that the policy actually changed exposure (here, use of edibles) before looking at the outcome."], ["permutation", "Permutation inference", "Re-estimating with each group in turn as if it were treated, and asking how unusual the real estimate is among these."], ["breakdown", "Breakdown value", "How large a violation of parallel trends it would take to change the conclusion (for example, for the CI to include 0)."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+  });
 })();
 </script>
 </body>

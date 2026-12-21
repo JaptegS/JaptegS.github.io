@@ -368,7 +368,7 @@ header{padding:6px max(2vw,16px) 14px}
 @media(max-width:1100px){
   .lab3{display:flex;flex-direction:column}
   .lab3 .expl{display:contents}
-  .lab3 .def{order:1}.lab3 .card3{order:2}.lab3 #readBox,.lab3 .why{order:3}.lab3 #chkBox{order:4}
+  .lab3 .def{order:1}.lab3 .card3{order:2}.lab3 #readBox,.lab3 .why{order:3}.lab3 #chkBox{order:4}#glossBox{order:5}
 }
 .mode a+a{border-left:0}
 </style>
@@ -397,11 +397,27 @@ details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
 .lab3{max-width:min(1680px,96vw)!important}
 @media(min-width:1101px){.lab3{grid-template-columns:350px minmax(0,1fr)!important}}
 </style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
 </head>
 <body>
 <header>
 <a class="home" href="teaching.html">← Teaching · Japteg Singh</a>
-<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html">Interrupted time series</a><a href="did-story.html" aria-current="page">Difference-in-differences</a><a href="quasi-experimental.html#rdd">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
+<nav class="tabs" aria-label="Design"><a href="quasi-experimental.html#start">Why and when</a><a href="its-story.html">Interrupted time series</a><a href="did-story.html" aria-current="page">Difference-in-differences</a><a href="rdd-story.html">Regression discontinuity</a><a href="quasi-experimental.html#sheet">Cheat sheet</a></nav>
 <div class="intro">
   <h1 class="vh">Difference-in-differences</h1>
   <nav class="mode" aria-label="DiD: learn, try or code"><a href="did-story.html">Learn it</a><a href="did-lab.html" aria-current="page">Try it</a><a href="did-code.html">Code it</a></nav>
@@ -418,6 +434,7 @@ details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
     <p class="ph">How to use it</p>
     <ol><li>Pick a tab. Each opens with its assumption <b>violated</b>.</li><li>Read the chart: the maroon <b>bias</b> bracket is the gap between the estimated and true counterfactuals.</li><li>Switch between <b>Holds</b> and <b>Violated</b>, then try the <b>Fix</b> and watch the bias disappear (or not).</li><li>Read <b>Why</b> for the cause and direction of the bias, and <b>How to check and fix</b> for what to do in a real study.</li></ol>
     <p><b>What to take away:</b> what each assumption means, what a violation looks like, which violations you can check for, and what each fix assumes in turn.</p>
+    <p class="small">Dotted terms open a definition; all terms are under <b>Key terms</b>.</p>
   </details><span class="atag" id="aTag" hidden></span></div>
   <div class="ex read" id="readBox"><span class="exl">How to read the chart</span>
     <ul class="key">
@@ -431,6 +448,7 @@ details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
   </div>
   <div class="ex why"><span class="exl">Why</span><p id="whyTxt" aria-live="polite"></p></div>
   <details class="ex" id="chkBox"><summary class="exl">How to check and fix</summary><p><b class="cfk">Check:</b> <span id="chkTxt"></span></p><p><b class="cfk">Fix:</b> <span id="fixTxt"></span></p></details>
+  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss></dl></details>
 </section>
 <section class="card3">
   <div class="fig"><svg id="chart" role="img" aria-label="Difference-in-differences chart"></svg></div>
@@ -594,44 +612,46 @@ function setRes(M) {
 
 /* ---------- explanation ---------- */
 const TABS = {
-  0: { title: 'Every assumption holds', tag: '', sub: () => 'Simulated data, so we know the true counterfactual: what use in the exposed provinces would have been without legal edibles. The true effect is +4 points. Start with the pre-period waves, then break one assumption at a time and see how far the DiD estimate moves from the truth.', chk: () => '', fix: () => '' },
+  0: { title: 'Every assumption holds', tag: '', sub: () => 'Simulated data, so we know the true <button type="button" class="tm" data-t="counterfactual" aria-expanded="false">counterfactual</button>: what use in the exposed provinces would have been without legal edibles. The true effect is +4 points. Start with the pre-period waves, then break one assumption at a time and see how far the DiD estimate moves from the truth.', chk: () => '', fix: () => '' },
   5: { name: 'Pre-period waves', tag: '', title: 'You need more than one wave before to check parallel trends',
        sub: () => S.one ? 'Only 2018–19 before the policy. The chart looks like a clean DiD.' : S.steep ? 'Add 2014–15 and 2016–17: use in the exposed provinces was rising 3 points per wave, Quebec 1.' : 'For comparison: both groups rising 1 point per wave before 2019.',
-       chk: () => 'Plot every pre-policy wave for both groups; estimate an event study.',
+       chk: () => 'Plot every pre-policy wave for both groups <span class="nw">(<button type="button" class="tm" data-t="pretrends" aria-expanded="false">pre-trends</button>)</span>; estimate an <button type="button" class="tm" data-t="eventstudy" aria-expanded="false">event study</button>.',
        fix: () => 'Collect or find earlier waves. If the pre-trends differ, see Assumption 1.' },
   1: { name: 'Parallel trends', tag: 'Exchangeability', title: 'Without the policy, both groups would have changed by the same amount',
        sub: () => S.steep ? 'Use in the exposed provinces was already rising 3 points per wave; in Quebec, 1.' : 'Both groups were rising 1 point per wave before edibles.',
-       chk: () => 'Plot the pre-trends and estimate an event study; a non-significant pre-trend test is not proof.',
-       fix: () => 'Choose a comparison group with similar trends, or model group-specific trends. That brings back the ITS problem: you now have to model the trend\u2019s shape and assume the gap would have continued.' },
+       chk: () => 'Plot the <button type="button" class="tm" data-t="pretrends" aria-expanded="false">pre-trends</button> and estimate an <button type="button" class="tm" data-t="eventstudy" aria-expanded="false">event study</button>; a non-significant pre-trend test is not proof.',
+       fix: () => 'Choose a comparison group with similar trends, or model <button type="button" class="tm" data-t="grouptrends" aria-expanded="false">group-specific trends</button>. That brings back the ITS problem: you now have to model the trend\u2019s shape and assume the gap would have continued.' },
   2: { name: 'Time-varying confounding', tag: 'Exchangeability', title: 'Nothing else changed differently for the two groups after the policy',
        sub: () => S.agelaw ? 'In January 2020 Quebec raised its legal age for cannabis to 21. Suppose it lowered teen use in Quebec by 2 points.' : S.conf ? `After 2019, use rose ${sg(S.dCity)} points more among city students than rural students, as cannabis stores opened in cities (nothing to do with edibles). The exposed provinces have more city students: ${S.pE}% vs. ${S.pQ}% in Quebec.` : 'Only edibles legalization differs between the groups after 2019.',
-       chk: () => S.conf ? 'Compare the groups\u2019 characteristics (such as city vs. rural), and check whether outcomes changed differently in those subgroups after 2019.' : 'List every policy or event after 2019 that hit one group only; run falsification tests (negative control outcomes or populations).',
-       fix: () => S.conf ? 'Adjust for living in a city, so city students are compared with city students and rural with rural (parallel trends conditional on it). This only works if the confounder was measured.' : 'A co-intervention in one group can\u2019t be removed after the fact; a falsification test can flag it, and a different comparison group can avoid it.' },
+       chk: () => S.conf ? 'Compare the groups\u2019 characteristics (such as city vs. rural), and check whether outcomes changed differently in those subgroups after 2019.' : 'List every policy or event after 2019 that hit one group only; run <button type="button" class="tm" data-t="falsification" aria-expanded="false">falsification tests</button> <span class="nw">(<button type="button" class="tm" data-t="nco" aria-expanded="false">negative control outcomes</button></span> or <span class="nw"><button type="button" class="tm" data-t="ncp" aria-expanded="false">populations</button>)</span>.',
+       fix: () => S.conf ? 'Adjust for living in a city, so city students are compared with city students and rural with rural <span class="nw">(<button type="button" class="tm" data-t="parallel" aria-expanded="false">parallel trends</button></span> conditional on it). This only works if the confounder was measured.' : 'A <button type="button" class="tm" data-t="coint" aria-expanded="false">co-intervention</button> in one group can\u2019t be removed after the fact; a falsification test can flag it, and a different comparison group can avoid it.' },
   3: { name: 'Spillover', tag: 'Consistency', title: 'The policy doesn\u2019t reach the comparison group',
-       sub: () => S.spill ? 'Gatineau teens buy edibles across the river in Ottawa, so Quebec is partly exposed: half the effect leaks into it.' : 'Quebec students have no access to legal edibles.',
+       sub: () => S.spill ? 'Gatineau teens buy edibles across the river in Ottawa, so Quebec is partly exposed <span class="nw">(<button type="button" class="tm" data-t="interference" aria-expanded="false">spillover</button>)</span>: half the effect leaks into it.' : 'Quebec students have no access to legal edibles.',
        chk: () => 'Ask how the comparison group could be exposed: travel, online sales, family members.',
        fix: () => 'Drop border regions or use a comparison group further away; the estimate then applies to fewer students.' },
   4: { name: 'Composition and anticipation', tag: 'Exchangeability · No anticipation', title: 'The groups stay comparable, and no one acts before the policy',
-       sub: () => S.comp ? 'In 2021–22, the survey in the exposed provinces included more schools with high use, adding 2 points that have nothing to do with edibles.' : S.antic ? 'Use in the exposed provinces rose 2 points in 2018–19, before legalization, as illegal edibles spread in anticipation.' : 'The same kinds of schools are surveyed in each wave, and use changes only after October 2019.',
+       sub: () => S.comp ? 'In 2021–22, the survey in the exposed provinces included more schools with high use, adding 2 points that have nothing to do with edibles: a <button type="button" class="tm" data-t="composition" aria-expanded="false">composition change</button>.' : S.antic ? 'Use in the exposed provinces rose 2 points in 2018–19, before legalization, as illegal edibles spread in anticipation (violating <span class="nw"><button type="button" class="tm" data-t="anticipation" aria-expanded="false">no anticipation</button>)</span>.' : 'The same kinds of schools are surveyed in each wave, and use changes only after October 2019.',
        chk: () => S.antic ? 'Look for changes just before the policy date in the event study.' : 'Compare the characteristics of each group\u2019s sample across waves.',
        fix: () => S.antic ? 'Use an earlier wave as the baseline.' : 'Reweight or adjust each wave to the same school and student mix.' },
 };
+/* only rewrite text when it changes, so an open definition survives a redraw */
+function setHTML(el, h) { if (el.dataset.src !== h) { el.innerHTML = h; el.dataset.src = h; } }
 function texts(M) {
   const T = TABS[tab];
   $('defLbl').textContent = tab === 0 ? 'Start here' : tab === 5 ? 'Pre-period waves' : `Assumption ${tab} \u00b7 ${T.name}`;
-  $('aTitle').textContent = T.title; $('aSub').textContent = T.sub();
+  $('aTitle').textContent = T.title; setHTML($('aSub'), T.sub());
   $('aTag').textContent = T.tag; $('aTag').hidden = !T.tag;
-  $('whyTxt').innerHTML = why(M);
-  $('chkTxt').textContent = T.chk(); $('fixTxt').textContent = T.fix();
+  setHTML($('whyTxt'), why(M));
+  setHTML($('chkTxt'), T.chk()); setHTML($('fixTxt'), T.fix());
   $('chkBox').hidden = !tab; $('readBox').hidden = !!tab; $('purpose').hidden = !!tab; document.querySelector('.ex.why').hidden = !tab;
 }
 function why(M) {
   const c = [];
   if (tab === 5) c.push(S.one ? 'With one wave before, the two groups\u2019 trends can\u2019t be compared, so the violation of parallel trends is invisible.' : S.steep ? 'The earlier waves show the exposed provinces were already rising faster: parallel trends fails.' : 'Parallel pre-trends: the earlier waves support the assumption, and DiD recovers the true effect.');
-  if (S.steep && tab !== 5) c.push(S.fixTrend ? 'Projecting each group\u2019s own pre-trend removes the head start, assuming it would have continued.' : 'Exchangeability of changes fails: DiD reads the exposed provinces\u2019 faster pre-existing rise as an effect.');
-  if (S.agelaw) c.push('Co-intervention in the comparison group only (time-varying confounding): Quebec\u2019s drop makes the counterfactual too low.');
-  if (S.conf) c.push(S.fixConf ? 'Comparing city with city and rural with rural students removes the difference.' : `Time-varying confounding: the city effect lifts the exposed group by ${r1(S.pE / 100 * S.dCity)} points (${S.pE}% \u00d7 ${S.dCity}) but Quebec by only ${r1(S.pQ / 100 * S.dCity)} (${S.pQ}% \u00d7 ${S.dCity}). DiD subtracts Quebec\u2019s change, so the difference, ${sg((S.pE - S.pQ) / 100 * S.dCity)}, is counted as an effect of edibles.`);
-  if (S.spill) c.push(S.fixSpill ? 'Without the border regions, Quebec is unexposed again.' : 'Interference (contamination): part of the effect shows up in Quebec\u2019s change and is subtracted.');
+  if (S.steep && tab !== 5) c.push(S.fixTrend ? 'Projecting each group\u2019s own pre-trend removes the head start, assuming it would have continued.' : '<button type="button" class="tm" data-t="exchch" aria-expanded="false">Exchangeability of changes</button> fails: DiD reads the exposed provinces\u2019 faster pre-existing rise as an effect.');
+  if (S.agelaw) c.push('<button type="button" class="tm" data-t="coint" aria-expanded="false">Co-intervention</button> in the comparison group only <span class="nw">(<button type="button" class="tm" data-t="tvc" aria-expanded="false">time-varying confounding</button>)</span>: Quebec\u2019s drop makes the counterfactual too low.');
+  if (S.conf) c.push(S.fixConf ? 'Comparing city with city and rural with rural students removes the difference.' : `<button type="button" class="tm" data-t="tvc" aria-expanded="false">Time-varying confounding</button>: the city effect lifts the exposed group by ${r1(S.pE / 100 * S.dCity)} points (${S.pE}% \u00d7 ${S.dCity}) but Quebec by only ${r1(S.pQ / 100 * S.dCity)} (${S.pQ}% \u00d7 ${S.dCity}). DiD subtracts Quebec\u2019s change, so the difference, ${sg((S.pE - S.pQ) / 100 * S.dCity)}, is counted as an effect of edibles.`);
+  if (S.spill) c.push(S.fixSpill ? 'Without the border regions, Quebec is unexposed again.' : '<button type="button" class="tm" data-t="interference" aria-expanded="false">Interference</button> (contamination): part of the effect shows up in Quebec\u2019s change and is subtracted.');
   if (S.comp) c.push(S.fixComp ? 'Reweighting to the same mix of schools removes the change in composition.' : 'The exposed sample changed composition, so part of its change reflects who was surveyed.');
   if (S.antic) c.push(S.fixAntic ? 'The 2016–17 baseline is before any anticipation.' : 'The 2018–19 baseline was already partly exposed, so the before–after change is too small.');
   if (!c.length) c.push('Every assumption holds, so the estimated counterfactual equals the true counterfactual.');
@@ -653,6 +673,35 @@ new ResizeObserver(() => draw()).observe(svg);
 go(0);
 }
 
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["exposed", "Exposed group", "The group that gets the policy. Here, the provinces that legalized edibles in October 2019."], ["compgroup", "Comparison group", "A group that doesn’t get the policy but lives through the same period. Its change stands in for what the exposed group would have done. Here, Quebec."], ["wave", "Survey wave", "One round of a repeated survey, with new students each time."], ["pp", "Percentage point", "The arithmetic difference between two percentages: 14% to 19% is +5 points (a 36% relative increase)."], ["secular", "Secular trend", "Change over time that would have happened anyway, unrelated to the policy."], ["counterfactual", "Counterfactual", "What would have happened to the exposed group without the policy. In DiD, its own starting level plus the comparison group’s change."], ["parallel", "Parallel trends", "Without the policy, both groups would have changed by the same amount. Levels can differ; changes must match."], ["exchch", "Exchangeability of changes", "DiD’s form of exchangeability: the average change in the untreated outcome is the same in both groups."], ["att", "ATT", "Average treatment effect in the treated: the effect among those who actually got the policy, here students in the exposed provinces."], ["anticipation", "No anticipation", "The policy doesn’t change outcomes before it starts, so the “before” data are truly unexposed."], ["interference", "No interference (spillover)", "The policy doesn’t reach the comparison group, for example through cross-border purchases."], ["twfe", "Two-way fixed effects", "A regression with a separate intercept for each group (province) and each time period (wave). With two groups and two periods it equals the 2×2 DiD."], ["lpm", "Linear probability model", "A linear regression with a 0/1 outcome. Coefficients are differences in probability (or, × 100, percentage points)."], ["scale", "Scale dependence", "Parallel trends can hold on one scale (percentage points) and fail on another (log-odds), so choose the scale in advance."], ["cluster", "Clustered standard errors", "Standard errors that allow people in the same group (here, province) to be correlated. They need many clusters to be reliable."], ["pretrends", "Pre-trends", "How the groups moved before the policy. Parallel pre-trends support the assumption but can’t prove it."], ["eventstudy", "Event study", "A DiD with a separate estimate for each period relative to the policy. Estimates before the policy (leads) check pre-trends."], ["equivalence", "Equivalence test", "A test of whether a difference is small enough to ignore, rather than whether it is exactly zero."], ["tvc", "Time-varying confounding", "Something other than the policy that changes over time and affects one group more than the other. It breaks parallel trends."], ["coint", "Co-intervention", "Another change that affects the outcome at about the same time as the policy, here in one group only (Quebec’s legal age of 21)."], ["grouptrends", "Group-specific trends", "Letting each group have its own linear trend in the model. It relaxes parallel trends but relies on the trend shape."], ["falsification", "Falsification test", "Running the same analysis where the true effect should be zero. An “effect” points to bias."], ["placebo", "Placebo date", "Pretending the policy started earlier and re-running the DiD on pre-policy data only."], ["nco", "Negative control outcome", "An outcome the policy can’t affect but a rival explanation would. A change in it points to bias."], ["ncp", "Negative control population", "A group the policy can’t reach but that shares the rival explanation."], ["composition", "Composition change", "The kind of people measured changes over time differently in the two groups (for example, who answers the survey)."], ["exposurecheck", "Exposure check", "Showing that the policy actually changed exposure (here, use of edibles) before looking at the outcome."], ["permutation", "Permutation inference", "Re-estimating with each group in turn as if it were treated, and asking how unusual the real estimate is among these."], ["breakdown", "Breakdown value", "How large a violation of parallel trends it would take to change the conclusion (for example, for the CI to include 0)."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+  });
+})();
 </script>
 </body>
 </html>
