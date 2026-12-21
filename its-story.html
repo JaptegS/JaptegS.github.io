@@ -157,6 +157,15 @@ details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:
 details.more>ul{margin:0 14px 8px;padding-left:18px}
 details.more li{margin:0 0 6px;line-height:1.45}
 details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute)}
+
+.ic{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:.9rem;line-height:1.45}
+.ic p{margin:0 0 4px!important}.ic p:last-child{margin:0!important}
+.ic .icn{font-weight:700;color:var(--accent);font-size:.95rem}
+.ic .icr{display:grid;grid-template-columns:78px 1fr;gap:8px}
+.ic .icl{padding-top:3px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+
+.asl{margin:0 0 10px;padding-left:20px}.asl li{margin:0 0 6px}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 2px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -212,26 +221,47 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
       <p><b>Assumption 1 · Trend:</b> in the absence of the intervention, the baseline trend would have continued unchanged, <b>and we have modelled its shape correctly</b>. Here we assume it is a straight line.</p>
     </div></section>
 
+    <section class="step" data-step="4"><div class="card">
+      <p class="n">Step 5 · Identifiability conditions</p>
+      <h2>Exchangeability, positivity, consistency</h2>
+      <p>ITS rests on the same three conditions as any causal analysis, but meets them differently. <span class="mi">Y</span><sup>0</sup> is the hospitalization rate without legalization.</p>
+      <div class="ic">
+        <p class="icn">Exchangeability</p>
+        <p class="icr"><span class="icl">Cohort study</span><span>Exposed and unexposed have the same risk of the outcome (given covariates).</span></p>
+        <p class="icr"><span class="icl">ITS</span><span>It comes from time: the projected pre-policy trend equals <span class="mi">Y</span><sup>0</sup> after October 2018. That is Assumptions 1 (trend) and 2 (no co-interventions).</span></p>
+      </div>
+      <div class="ic">
+        <p class="icn">Positivity</p>
+        <p class="icr"><span class="icl">Cohort study</span><span>Every covariate pattern includes exposed and unexposed people.</span></p>
+        <p class="icr"><span class="icl">ITS</span><span>Fails by design: after October 2018 everyone is exposed. ITS replaces it with <b>extrapolation</b>, so the trend model and enough pre-policy points matter, and projections far ahead are risky. A comparison series helps.</span></p>
+      </div>
+      <div class="ic">
+        <p class="icn">Consistency</p>
+        <p class="icr"><span class="icl">Cohort study</span><span>The exposure is well defined; the observed outcome is the potential outcome under the exposure received.</span></p>
+        <p class="icr"><span class="icl">ITS</span><span>"Legalization" is a bundle: retail rules, product types and a store rollout that varied by province. The estimate is the effect of the policy as it was implemented.</span></p>
+      </div>
+    </div></section>
+
     <section class="step" data-step="5"><div class="card">
-      <p class="n">Step 5 · Post-intervention period</p>
+      <p class="n">Step 6 · Post-intervention period</p>
       <h2>What actually happened</h2>
       <p>Now we add the 14 quarters after legalization, to 2022. The observed rate falls below the counterfactual, and the difference appears to grow over time.</p>
     </div></section>
 
     <section class="step" data-step="6"><div class="card">
-      <p class="n">Step 6 · Change in level</p>
+      <p class="n">Step 7 · Change in level</p>
       <h2>An immediate change in level</h2>
       <p>The <b>change in level</b> is: the immediate effect at the start of the intervention, an absolute change of <span class="num" data-v="level"></span> hospitalizations per 100,000.</p>
     </div></section>
 
     <section class="step" data-step="7"><div class="card">
-      <p class="n">Step 7 · Change in slope</p>
+      <p class="n">Step 8 · Change in slope</p>
       <h2>A change in slope</h2>
       <p>The post-intervention trend is also flatter. The <b>change in slope</b> is <span class="num" data-v="slope"></span> hospitalizations per 100,000 per quarter.</p>
           </div></section>
 
     <section class="step" data-step="8"><div class="card">
-      <p class="n">Step 8 · Setting up the data</p>
+      <p class="n">Step 9 · Setting up the data</p>
       <h2>Two extra columns</h2>
       <p>To fit both lines at once, each quarter gets two extra columns alongside time (T):</p>
       <ul class="defs">
@@ -245,7 +275,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     </div></section>
 
     <section class="step" data-step="9"><div class="card">
-      <p class="n">Step 9 · The model</p>
+      <p class="n">Step 10 · The model</p>
       <h2>One equation for both lines</h2>
       <p>Everything you've seen comes from one segmented regression model. In words:</p>
       <p class="eq words">Rate = <span class="c0">starting level</span> + <span class="c0">baseline slope</span> × <i class="mi">T</i> + <span class="c2">change in level</span> × <i class="mi">D</i> + <span class="c2">change in slope</span> × <i class="mi">P</i></p>
@@ -262,7 +292,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     </div></section>
 
     <section class="step" data-step="10"><div class="card">
-      <p class="n">Step 10 · The estimated effect</p>
+      <p class="n">Step 11 · The estimated effect</p>
       <h2>The effect is the gap</h2>
       <p>The shaded area is the difference between the observed and counterfactual rates. Because the slope changed, the effect grows over time: by early 2022 the absolute rate difference is about <span class="num" data-v="gapEnd"></span> hospitalizations per 100,000.</p>
       <p class="eq small-eq">Effect at quarter <i class="mi">t</i> = <span class="c2 math">β<sub>2</sub></span> + <span class="c2 math">β<sub>3</sub></span> × <i class="mi">P</i><sub><i>t</i></sub><br>Q1 2022 (P = 13): <span data-v="level"></span> + (<span data-v="slope"></span> × 13) = <b><span data-v="gapEnd"></span></b></p>
@@ -270,7 +300,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     </div></section>
 
     <section class="step" data-step="11"><div class="card">
-      <p class="n">Step 11 · Assumption 2 · Co-interventions</p>
+      <p class="n">Step 12 · Assumption 2 · Co-interventions</p>
       <h2>Was it really the policy?</h2>
       <p>The main threat is <span class="ww">time-varying confounding</span>: something else that changed at the same time (a co-intervention). Suppose a new hospital coding system also started in Q4 2018 and lowered <i>recorded</i> hospitalizations by <span class="num ww" data-v="coding"></span> per 100,000.</p>
       <p>Of the <span class="num" data-v="gapEnd"></span> gap, legalization would then account for <span class="num" data-v="policyEnd"></span> and the <span class="ww">coding change</span> for the rest, through outcome misclassification. The data look identical either way, so ITS alone can't separate the two.</p>
@@ -278,7 +308,7 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     </div></section>
 
     <section class="step" data-step="12"><div class="card">
-      <p class="n">Step 12 · Assumption 1 · Trend</p>
+      <p class="n">Step 13 · Assumption 1 · Trend</p>
       <h2>What if the trend was curving?</h2>
       <p>Here is a different scenario: the baseline trend was already <span class="ww">levelling off and starting to fall</span>, and legalization had <b>no effect</b>. The post-intervention dots simply continue the curve.</p>
       <p>A straight line through the pre-intervention period projects the counterfactual too high, so the model reports a <span class="ww">spurious effect of <span data-v="spur"></span></span> per 100,000. This is a <b>misspecified secular trend</b>.</p>
@@ -288,7 +318,13 @@ details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute
     <section class="step" data-step="13"><div class="card">
       <p class="n">Your turn</p>
       <h2>Now try it yourself</h2>
-      <p>Try it uses this same example and the same four assumptions: <b>1 Trend</b>, <b>2 Co-interventions</b>, <b>3 Impact model</b> and <b>4 Comparison group</b>. Switch each one to violated, see the bias it causes, then try the fix.</p>
+      <p>Try it uses this same example. Start with the <b>pre-period data</b>, then switch each assumption to violated, see the bias it causes, and try the fix:</p>
+      <ol class="asl">
+        <li><b>Trend</b> <span class="tag">exchangeability</span></li>
+        <li><b>Co-interventions</b> <span class="tag">exchangeability</span></li>
+        <li><b>Impact model</b> <span class="tag">model specification</span></li>
+        <li><b>Comparison group</b> <span class="tag">exchangeability</span> <span class="tag">no interference</span></li>
+      </ol>
       <a class="btn" href="its-lab.html">Try it yourself →</a>
     </div></section>
   </div>

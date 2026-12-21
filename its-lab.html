@@ -61,6 +61,7 @@ details.more>ol{padding-left:18px}
 details.more li{margin:0 0 4px}
 details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
 </style>
+<style>.atag{display:inline-block;margin:6px 0 0;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 9px}</style>
 </head>
 <body>
 <header>
@@ -401,7 +402,7 @@ header{padding:6px max(2vw,16px) 14px}
 <main class="lab3">
 <nav class="atabs" id="atabs" aria-label="Assumptions"><span class="atl">Assumptions</span></nav>
 <section class="expl" id="expl">
-  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle"></h2><p id="aSub"></p>
+  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle"></h2><p id="aSub"></p><span class="atag" id="aTag" hidden></span>
   <details class="more" id="purpose"><summary>What is this page for?</summary>
     <p>In a real study you never see what would have happened without the policy, so you can't tell if your estimate is biased. Here the data are simulated, so the true counterfactual is known, and you can see exactly what goes wrong when an assumption fails.</p>
     <p class="ph">How to use it</p>
@@ -636,6 +637,7 @@ function draw() {
   $('defLbl').textContent = tab === 0 ? 'Start here' : tab === 5 ? 'Pre-period data' : `Assumption ${tab} \u00b7 ${T.name}`;
   $('whyTxt').innerHTML = why(M, bias, rerr);
   $('chkTxt').textContent = T.chk; $('fixTxt').textContent = T.fix;
+  { const TG = { 1: 'Exchangeability', 2: 'Exchangeability', 3: 'Model specification', 4: 'Exchangeability \u00b7 No interference' }; $('aTag').textContent = TG[tab] || ''; $('aTag').hidden = !TG[tab]; }
   $('chkBox').hidden = !tab; $('readBox').hidden = !!tab; $('purpose').hidden = !!tab; document.querySelector('.ex.why').hidden = !tab;
   $('winTip').hidden = true;
   $('winTip').textContent = ZONE[zoneOf(T0 - S.w0)].tip(T0 - S.w0);
