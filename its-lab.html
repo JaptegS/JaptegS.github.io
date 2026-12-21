@@ -367,16 +367,28 @@ header{padding:6px max(2vw,16px) 14px}
   .lab3 .atabs{grid-column:1/-1}
   .lab3 .expl{grid-template-columns:1fr;align-content:start;overflow-y:auto}
 }
+.atabs button.extra{padding:6px 14px}
+.atabs button.extra[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#fff}
+
+/* explanation column on the left, chart on the right */
+.def h2{margin:6px 0 4px;font-size:1.02rem;font-weight:600;line-height:1.35;color:var(--ink)}
+.def p{margin:0;color:var(--mute)}
+.def .exl{color:var(--accent)}
+@media(min-width:1101px){
+  .lab3{grid-template-columns:330px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)}
+  .lab3 .expl{grid-column:1;grid-row:2}
+  .lab3 .card3{grid-column:2;grid-row:2}
+}
+@media(max-width:1100px){
+  .lab3{display:flex;flex-direction:column}
+  .lab3 .expl{display:contents}
+  .lab3 .def{order:1}.lab3 .card3{order:2}.lab3 #readBox,.lab3 .why{order:3}.lab3 #chkBox{order:4}
+}
 </style>
 <main class="lab3">
 <nav class="atabs" id="atabs" aria-label="Assumptions"><span class="atl">Assumptions</span></nav>
-<section class="card3">
-  <div class="c3head"><h2 id="aTitle"></h2><p id="aSub"></p></div>
-  <div class="fig"><svg id="chart" role="img" aria-label="Interrupted time series chart"></svg></div>
-  <div class="cbar" id="cbar"></div>
-  <p class="wintip" id="winTip" hidden></p>
-</section>
 <section class="expl" id="expl">
+  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle"></h2><p id="aSub"></p></div>
   <div class="ex read" id="readBox"><span class="exl">How to read the chart</span>
     <ul class="key">
       <li><svg viewBox="0 0 30 12"><line x1="1" x2="29" y1="6" y2="6" stroke="var(--blue)" stroke-width="3"/><circle cx="15" cy="6" r="3.2" fill="var(--blue)"/></svg><span><b>Observed</b> hospitalizations, youth below the legal age</span></li>
@@ -389,6 +401,12 @@ header{padding:6px max(2vw,16px) 14px}
   <div class="ex why"><span class="exl">Why</span><p id="whyTxt" aria-live="polite"></p></div>
   <details class="ex" id="chkBox"><summary class="exl">How to check and fix</summary><p><b class="cfk">Check:</b> <span id="chkTxt"></span></p><p><b class="cfk">Fix:</b> <span id="fixTxt"></span></p></details>
 </section>
+<section class="card3">
+  <div class="fig"><svg id="chart" role="img" aria-label="Interrupted time series chart"></svg></div>
+  <div class="cbar" id="cbar"></div>
+  <p class="wintip" id="winTip" hidden></p>
+</section>
+
 </main>
 
 <footer style="max-width:1280px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:.85rem"><a href="teaching.html">← Teaching: slides and readings</a> · <a href="its-story.html">Learn it</a> · Japteg Singh</footer>
@@ -557,7 +575,7 @@ function draw() {
   L.sort((p, q) => p[0] - q[0]); for (let k = 1; k < L.length; k++) if (L[k][0] - L[k - 1][0] < 15) L[k][0] = L[k - 1][0] + 15;
   L.forEach(([y, t, c]) => g += `<text x="${xe}" y="${y + 4}" fill="${c}" font-size="12.5" font-weight="500">${t}</text>`);
   { const xq = xs(N - 1) - 30, yo = ys(fe(N - 1, true));
-    g += `<line x1="${xq}" x2="${xq}" y1="${yo}" y2="${yg}" stroke="var(--cf)" stroke-width="2" stroke-dasharray="1 0"/><line x1="${xq - 4}" x2="${xq + 4}" y1="${yo}" y2="${yo}" stroke="var(--cf)" stroke-width="2"/><line x1="${xq - 4}" x2="${xq + 4}" y1="${yg}" y2="${yg}" stroke="var(--cf)" stroke-width="2"/><text transform="translate(${xq - 7} ${(yo + yg) / 2}) rotate(-90)" text-anchor="middle" class="halo" fill="var(--cf)" font-size="12" font-weight="600">estimate ${f0(Math.round(fe(N - 1, true)) - Math.round(M.guess(N - 1)))}</text>`; }
+    g += `<line x1="${xq}" x2="${xq}" y1="${yo}" y2="${yg}" stroke="var(--cf)" stroke-width="2" stroke-dasharray="1 0"/><line x1="${xq - 4}" x2="${xq + 4}" y1="${yo}" y2="${yo}" stroke="var(--cf)" stroke-width="2"/><line x1="${xq - 4}" x2="${xq + 4}" y1="${yg}" y2="${yg}" stroke="var(--cf)" stroke-width="2"/><text transform="translate(${xq - 7} ${(yo + yg) / 2}) rotate(-90)" text-anchor="middle" class="halo" fill="var(--cf)" font-size="12" font-weight="600">estimate ${f0(Math.round(M0.pred(M0.bE, N - 1, true)) - Math.round(M0.guess(N - 1)))}</text>`; }
   /* the bracket goes where the error is: between the counterfactuals, or (for a misspecified impact model) between the fitted and the true observed line */
   const cfGap = Math.abs(M0.guess(N - 1) - M0.trueCF(N - 1));
   let y1 = yg, y2 = yt;
@@ -574,9 +592,10 @@ function draw() {
   const seg = opts => { const e = document.createElement('span'); e.className = 'seg2'; opts.forEach(([html, cls, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.setAttribute('aria-pressed', on); b.onclick = () => { fn(); draw(); }; e.appendChild(b); }); return e; };
   const row = (...els) => { const r = document.createElement('div'); r.className = 'crow'; els.forEach(x => r.appendChild(x)); cb.appendChild(r); return r; };
   if (tab === 1) {
-    row(lab('Assumption'), seg([['Holds', 'good', !S.curve, () => S.curve = 0], ['Violated<small>the trend curves</small>', 'bad', !!S.curve, () => { S.curve = 1; S.w0 = OFF; }]]),
+    row(lab('Assumption'), seg([['Holds', 'good', !S.curve, () => S.curve = 0], ['Violated<small>the trend curves</small>', 'bad', !!S.curve, () => S.curve = 1]]),
         lab('Fix'), seg([['Straight line', 'neu', S.model === 'lin', () => S.model = 'lin'], ['Curve<small>quadratic in time</small>', 'good', S.model === 'quad', () => S.model = 'quad']]));
-    const r2 = row(lab('Pre-period data'), seg([['Too few<small>3 quarters</small>', 'neu', S.w0 === T0 - 3, () => { S.w0 = T0 - 3; S.curve = 0; S.model = 'lin'; }], ['Just right<small>15 quarters</small>', 'good', S.w0 === OFF, () => S.w0 = OFF], ['Too much<small>20 quarters</small>', 'bad', S.w0 === 0, () => { S.w0 = 0; S.curve = 0; S.model = 'lin'; }]]), lab('or drag the slider under the chart')); r2.classList.add('sub2');
+  } else if (tab === 5) {
+    row(lab('Pre-period data'), seg([['Too few<small>3 quarters</small>', 'neu', S.w0 === T0 - 3, () => S.w0 = T0 - 3], ['Just right<small>15 quarters</small>', 'good', S.w0 === OFF, () => S.w0 = OFF], ['Too much<small>20 quarters</small>', 'bad', S.w0 === 0, () => S.w0 = 0]]), lab('or drag the slider under the chart'));
   } else if (tab === 2) {
     row(lab('Assumption'), seg([['Holds', 'good', !S.coding, () => S.coding = 0], ['Violated<small>new coding system</small>', 'bad', !!S.coding, () => S.coding = 1]]),
         lab('Fix'), seg([['No comparison', 'neu', !S.cmp, () => S.cmp = 0], ['Add comparison group', 'good', !!S.cmp, () => S.cmp = 1]]));
@@ -595,10 +614,11 @@ function draw() {
 
   /* titles and explanation */
   $('aTitle').textContent = T.title; $('aSub').textContent = T.sub();
+  $('defLbl').textContent = tab === 0 ? 'Start here' : tab === 5 ? 'Pre-period data' : `Assumption ${tab} \u00b7 ${T.name}`;
   $('whyTxt').innerHTML = why(M, bias, rerr);
   $('chkTxt').textContent = T.chk; $('fixTxt').textContent = T.fix;
-  $('chkBox').hidden = !tab; $('readBox').hidden = !!tab;
-  $('winTip').hidden = !ui.win || S.w0 === OFF;
+  $('chkBox').hidden = !tab; $('readBox').hidden = !!tab; document.querySelector('.ex.why').hidden = !tab;
+  $('winTip').hidden = true;
   $('winTip').textContent = ZONE[zoneOf(T0 - S.w0)].tip(T0 - S.w0);
 }
 
@@ -632,11 +652,15 @@ svg.addEventListener('keydown', e => { const h = e.target.closest('[data-drag]')
   const k = h.dataset.drag; draw(); svg.querySelector(`[data-drag=${k}]`)?.focus({ preventScroll: true }); });
 /* ---------- assumptions ---------- */
 const TABS = {
-  0: { title: 'Every assumption holds', sub: () => 'This page uses simulated data, so we know the true counterfactual: what really would have happened without legalization. Break one assumption at a time and see how far the ITS estimate moves from the truth. Start with 1 Trend.', chk: '', fix: '' },
+  0: { title: 'Every assumption holds', sub: () => 'This page uses simulated data, so we know the true counterfactual: what really would have happened without legalization. Start with the pre-period data, then break one assumption at a time and see how far the ITS estimate moves from the truth.', chk: '', fix: '' },
   1: { name: 'Trend', title: 'Without legalization, the trend would have continued in the shape we model',
-       sub: () => S.curve ? 'Hospitalizations were levelling off before legalization, but the model fits a straight line.' : S.w0 !== OFF ? 'The trend is straight; what changes is how many quarters before legalization the model uses.' : 'The true trend is straight, and the model fits a straight line.',
+       sub: () => S.curve ? 'Hospitalizations were levelling off before legalization, but the model fits a straight line.' : 'The true trend is straight, and the model fits a straight line.',
        chk: 'Plot the whole series and look for curvature or earlier changes in trend; check that the estimate holds up under other trend models.',
-       fix: 'Model the curve, start the pre-period where the current trend began with enough points (often 8 to 12 before and after), or add a comparison group.' },
+       fix: 'Model the curve, or add a comparison group that shares it. Projecting a curve far ahead is risky.' },
+  5: { name: 'Pre-period data', title: 'The quarters before legalization show the trend that would have continued',
+       sub: () => S.w0 < OFF ? 'The model uses 20 quarters, reaching back to 2013\u201314, when hospitalizations were falling.' : S.w0 > OFF ? `The model uses only ${T0 - S.w0} quarters before legalization.` : 'The model uses the 15 quarters since the current trend began in 2015.',
+       chk: 'Plot the whole series and look for earlier changes in trend; count how many points you have before and after.',
+       fix: 'Start where the current trend began, and keep enough points; guidance often suggests 8 to 12 before and after.' },
   2: { name: 'Co-interventions', title: 'Nothing else that affects hospitalizations changed at the same time',
        sub: () => S.coding ? 'A new hospital coding system started the same quarter and records 10 fewer hospitalizations per 100,000.' : 'Only legalization happened in Q4 2018.',
        chk: 'Find out what else changed around the policy date: other policies, funding, how the outcome was recorded.',
@@ -650,14 +674,14 @@ const TABS = {
        chk: 'Was anything aimed at only one group? Could the comparison group be exposed?',
        fix: 'No design can fix this after the fact; choose a comparison group that rules it out.' },
 };
-const SET = { 0: {}, 1: { curve: 1 }, 2: { coding: 1 }, 3: { shape: 'lag', imp: 'both' }, 4: { cmp: 1, event: 1 } };
+const SET = { 0: {}, 1: { curve: 1 }, 2: { coding: 1 }, 3: { shape: 'lag', imp: 'both' }, 4: { cmp: 1, event: 1 }, 5: { w0: 0 } };
 let tab = 0;
 function go(n) {
-  tab = n; Object.assign(S, DEF, SET[n]); ui = { win: n === 1 ? 1 : 0, size: 0, vari: 0 };
+  tab = n; Object.assign(S, DEF, SET[n]); ui = { win: n === 5 ? 1 : 0, size: 0, vari: 0 };
   document.querySelectorAll('#atabs button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.step === n));
   draw();
 }
-[1, 2, 3, 4].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; b.innerHTML = `<span class="tn">${n}</span>${TABS[n].name}`; b.onclick = () => go(tab === n ? 0 : n); $('atabs').appendChild(b); });
+[1, 2, 3, 4, 5].forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; b.innerHTML = n < 5 ? `<span class="tn">${n}</span>${TABS[n].name}` : TABS[n].name; b.onclick = () => go(tab === n ? 0 : n); if (n === 5) { b.className = 'extra'; $('atabs').insertAdjacentHTML('afterbegin', '<span class="atsep"></span>'); $('atabs').prepend(b); } else $('atabs').appendChild(b); });
 const wide = matchMedia('(min-width: 901px)').matches; $('chkBox').open = wide;
 new ResizeObserver(draw).observe(svg);
 go(0);
