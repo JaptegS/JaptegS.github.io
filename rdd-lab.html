@@ -649,7 +649,10 @@ function go(n) {
 { const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'resetbtn'; rb.innerHTML = '<span aria-hidden="true">\u21ba</span> Reset'; rb.title = 'Back to the start: every assumption holds'; rb.onclick = () => go(0); $('atabs').appendChild(rb); }
 $('chkBox').open = matchMedia('(min-width: 901px)').matches;
 new ResizeObserver(() => draw()).observe(svg);
-go(0);
+/* open a tab from the address, e.g. #t2 */
+const tabFromHash = () => { const h = /^#t([0-5])$/.exec(location.hash); return h ? +h[1] : 0; };
+window.addEventListener('hashchange', () => go(tabFromHash()));
+go(tabFromHash());
 }
 </script>
 <script id="gloss-js">
