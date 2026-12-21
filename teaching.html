@@ -378,6 +378,16 @@ footer .links a:hover { color: var(--accent); }
   color: var(--ink); background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
 .c-body p.c-ex span { display: block; font-size: .64rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
 .c-soon { display: inline-block; font-size: .72rem; font-weight: 600; color: var(--soft); border: 1px dashed var(--hair); border-radius: 999px; padding: 3px 10px; }
+
+.card { position: relative; }
+.card:not(.soon) { cursor: pointer; }
+.c-link { color: inherit; text-decoration: none; }
+.c-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 18px; }
+.c-link:hover { text-decoration: none; }
+.card:hover .c-link { color: var(--accent); }
+.c-link:focus-visible { outline: none; }
+.c-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+.c-acts { position: relative; z-index: 2; background: inherit; }
 </style>
 </head>
 <body>
@@ -409,12 +419,12 @@ footer .links a:hover { color: var(--accent); }
         <div class="cards">
           <article class="card">
             <div class="c-art"><svg viewBox="0 0 120 56" aria-hidden="true"><line x1="66" x2="66" y1="4" y2="52" class="pol"/><path d="M8 40 L62 22" class="ln"/><path d="M62 22 L112 6" class="cf"/><path d="M70 32 L112 30" class="ln"/><g class="dt"><circle cx="12" cy="40" r="2.2"/><circle cx="22" cy="35" r="2.2"/><circle cx="32" cy="34" r="2.2"/><circle cx="42" cy="29" r="2.2"/><circle cx="52" cy="27" r="2.2"/><circle cx="60" cy="21" r="2.2"/><circle cx="74" cy="33" r="2.2"/><circle cx="84" cy="30" r="2.2"/><circle cx="94" cy="32" r="2.2"/><circle cx="104" cy="29" r="2.2"/></g></svg></div>
-            <div class="c-body"><h3>Interrupted time series</h3><p>One group, before and after a policy</p><p class="c-ex"><span>Example</span>Canada legalizes cannabis (2018): did youth hospitalizations change?</p></div>
+            <div class="c-body"><h3><a class="c-link" href="its-story.html">Interrupted time series</a></h3><p>One group, before and after a policy</p><p class="c-ex"><span>Example</span>Canada legalizes cannabis (2018): did youth hospitalizations change?</p></div>
             <div class="c-acts"><a href="its-story.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5v9c-2-1.3-4-1.3-6-.5zM14 3.5c-2-.8-4-.8-6 .5v9c2-1.3 4-1.3 6-.5z"/></svg><span>Learn it</span></a><a href="its-lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="7" cy="12" r="1.6"/></svg><span>Try it</span></a><a href="its-code.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Code it</span></a></div>
           </article>
           <article class="card">
             <div class="c-art"><svg viewBox="0 0 120 56" aria-hidden="true"><line x1="62" x2="62" y1="4" y2="52" class="pol"/><path d="M8 22 L62 16 L112 32" class="ln"/><path d="M8 42 L62 36 L112 30" class="ln2"/><path d="M62 16 L112 10" class="cf"/></svg></div>
-            <div class="c-body"><h3>Difference-in-differences</h3><p>Two groups, before and after</p><p class="c-ex"><span>Example</span>Edibles legalized everywhere but Quebec (2019): did student use rise?</p></div>
+            <div class="c-body"><h3><a class="c-link" href="did-story.html">Difference-in-differences</a></h3><p>Two groups, before and after</p><p class="c-ex"><span>Example</span>Edibles legalized everywhere but Quebec (2019): did student use rise?</p></div>
             <div class="c-acts"><a href="did-story.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5v9c-2-1.3-4-1.3-6-.5zM14 3.5c-2-.8-4-.8-6 .5v9c2-1.3 4-1.3 6-.5z"/></svg><span>Learn it</span></a><a href="did-lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="7" cy="12" r="1.6"/></svg><span>Try it</span></a><a href="did-code.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Code it</span></a></div>
           </article>
           <article class="card soon">
