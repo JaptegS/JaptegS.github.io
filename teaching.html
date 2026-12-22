@@ -373,6 +373,30 @@ footer .links a:hover { color: var(--accent); }
   margin: 0 0 4px; padding: 0 0 0 14px; border-left: 4px solid var(--accent); border-bottom: 0; }
 .topic-sub { margin: 0 0 20px 18px; color: var(--soft); font-size: .95rem; }
 .topic + .topic { margin-top: 64px; }
+.topic-soon .topic-h { color: var(--soft); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.topic-soon .soon-tag { font-family: var(--font-body, inherit); align-self: center; }
+.topic-soon { margin-bottom: 56px; }
+/* dark mode: cards and lecture box were mixed with white, which turned them flat grey */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card, :root:not([data-theme="light"]) .lecture { background: color-mix(in srgb, var(--paper) 88%, #fff); } }
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .lecture { background: color-mix(in srgb, var(--paper) 88%, #fff); }
+/* quasi-experimental topic colour: blue, matching its tutorial pages */
+#its-did { --accent: #0b4f9c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #its-did { --accent: #8db8ee; } }
+:root[data-theme="dark"] #its-did { --accent: #8db8ee; }
+/* softer "Start here" banner: pale tint of the topic colour instead of a solid block */
+#its-did { --sc-bg: color-mix(in srgb, var(--accent) 9%, #fff); --sc-bg-h: color-mix(in srgb, var(--accent) 15%, #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #its-did { --sc-bg: color-mix(in srgb, var(--accent) 12%, var(--paper)); --sc-bg-h: color-mix(in srgb, var(--accent) 18%, var(--paper)); } }
+:root[data-theme="dark"] #its-did { --sc-bg: color-mix(in srgb, var(--accent) 12%, var(--paper)); --sc-bg-h: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
+#its-did a.start-card, #its-did a.start-card:hover, #its-did a.start-card:focus, #its-did a.start-card:visited { background: var(--sc-bg); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
+#its-did a.start-card:hover { filter: none; background: var(--sc-bg-h); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 24px -16px rgba(0,0,0,.35); }
+#its-did .sc-ico { background: var(--accent); color: var(--paper); }
+#its-did .sc-t { color: var(--ink); }
+#its-did .sc-k { opacity: 1; }
+/* decomposition topic colour: red */
+#decomposition { --accent: #a8322d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #decomposition { --accent: #e8877d; } }
+:root[data-theme="dark"] #decomposition { --accent: #e8877d; }
+#decomposition .soon-tag { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
 .c-body p.c-ex { display: block; margin: 0; padding: 8px 10px; border-radius: 10px; font-size: .8rem; font-weight: 500; line-height: 1.35; letter-spacing: 0;
   color: var(--ink); background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
@@ -498,6 +522,11 @@ a.start-card * { color: inherit; }
             </ul>
           </details>
         </article>
+      </section>
+
+      <section id="decomposition" class="topic topic-soon" aria-labelledby="t-decomp">
+        <h2 class="topic-h" id="t-decomp">Decomposition analysis <span class="soon-tag">Coming soon</span></h2>
+        <p class="topic-sub">Breaking down health inequalities: how much of a gap comes from who is in each group, and how much from differences within groups?</p>
       </section>
 
     <footer>
