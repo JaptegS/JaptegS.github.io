@@ -340,9 +340,14 @@ footer .links a:hover { color: var(--accent); }
 .card:not(.soon):hover { transform: translateY(-3px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, var(--hair)), 0 14px 28px -18px rgba(0,0,0,.4); }
 .c-art { background: color-mix(in srgb, var(--accent) 9%, var(--paper)); padding: 22px 22px 18px; }
 .c-art svg { display: block; width: 100%; height: auto; }
+.c-art polyline { stroke-linejoin: round; }
 .c-art .ln, .c-art .ln2, .c-art .cf { fill: none; stroke-width: 3; stroke-linecap: round; }
 .c-art .ln { stroke: var(--accent); } .c-art .ln2 { stroke: #b07a3c; }
 .c-art .cf { stroke: var(--soft); stroke-dasharray: 4 4; } .c-art .pol { stroke: #c9a227; stroke-width: 2.5; }
+.c-art .gap { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+.c-art .d1 { fill: var(--accent); }
+.c-art .d2 { fill: #b07a3c; }
+.c-art .dcf { fill: var(--paper); stroke: var(--soft); stroke-width: 1.6; }
 .c-art .dt circle { fill: var(--accent); opacity: .6; }
 .c-body { padding: 16px 18px 6px; flex: 1; }
 .c-body h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; line-height: 1.2; margin: 0 0 4px; }
@@ -469,7 +474,7 @@ a.start-card * { color: inherit; }
             <div class="c-acts"><a href="its-story.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5v9c-2-1.3-4-1.3-6-.5zM14 3.5c-2-.8-4-.8-6 .5v9c2-1.3 4-1.3 6-.5z"/></svg><span>Learn it</span></a><a href="its-lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="7" cy="12" r="1.6"/></svg><span>Try it</span></a><a href="its-code.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Code it</span></a></div>
           </article>
           <article class="card">
-            <div class="c-art"><svg viewBox="0 0 120 56" aria-hidden="true"><line x1="62" x2="62" y1="4" y2="52" class="pol"/><path d="M8 34 L62 24 L112 10" class="ln"/><path d="M8 48 L62 38 L112 36" class="ln2"/><path d="M62 24 L112 22" class="cf"/></svg></div>
+            <div class="c-art"><svg viewBox="0 0 120 56" aria-hidden="true"><line x1="60" x2="60" y1="4" y2="52" class="pol"/><line x1="14" x2="100" y1="50" y2="40" class="ln2"/><line x1="60" x2="100" y1="29" y2="24" class="cf"/><polyline points="14 34 60 29 100 8" class="ln"/><line x1="108" x2="108" y1="8" y2="24" class="gap"/><line x1="105" x2="111" y1="8" y2="8" class="gap"/><line x1="105" x2="111" y1="24" y2="24" class="gap"/><circle cx="14" cy="50" r="3.4" class="d2"/><circle cx="100" cy="40" r="3.4" class="d2"/><circle cx="14" cy="34" r="3.4" class="d1"/><circle cx="100" cy="8" r="3.4" class="d1"/><circle cx="100" cy="24" r="3.1" class="dcf"/></svg></div>
             <div class="c-body"><h3><a class="c-link" href="did-story.html">Difference-in-differences</a></h3><p>Two groups, before and after</p><p class="c-ex"><span>Example</span>Edibles legalized everywhere but Quebec (2019): did student use rise?</p></div>
             <div class="c-acts"><a href="did-story.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5v9c-2-1.3-4-1.3-6-.5zM14 3.5c-2-.8-4-.8-6 .5v9c2-1.3 4-1.3 6-.5z"/></svg><span>Learn it</span></a><a href="did-lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="7" cy="12" r="1.6"/></svg><span>Try it</span></a><a href="did-code.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Code it</span></a></div>
           </article>
