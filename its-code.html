@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://japteg.com/its-code.html">
 <title>Interrupted time series in R · Japteg Singh</title>
 <meta name="description" content="Step-by-step R code for an interrupted time series analysis: segmented regression, the counterfactual, autocorrelation, Newey–West, GLS with AR(1) errors, sensitivity analyses and a controlled ITS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -400,26 +401,32 @@ GLS_AR1     -73.8 -93.3 -54.3</pre></div>
     <tr><th>Short pre-period</th><td>Starts the series in Q4 2016 instead of Q1 2015.</td></tr>
     <tr><th>Lagged</th><td>The slope change starts a year after legalization (Assumption 3, the impact model).</td></tr>
   </table>
-  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>effect13 <span class="to">&lt;-</span> <span class="tk">function</span>(fit, slope = <span class="ts">&quot;P&quot;</span>) <span class="tf">sum</span>(<span class="tf">coef</span>(fit)[<span class="tf">c</span>(<span class="ts">&quot;D&quot;</span>, slope)] * <span class="tf">c</span>(<span class="tn">1</span>, <span class="tn">13</span>))
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code><span class="tc"># Effect at Q1 2022: level change + slope change x p,</span>
+<span class="tc"># where p = the slope variable&#x27;s value in that quarter</span>
+effect_at <span class="to">&lt;-</span> <span class="tk">function</span>(fit, p, slope = <span class="ts">&quot;P&quot;</span>) {
+  <span class="tf">sum</span>(<span class="tf">coef</span>(fit)[<span class="tf">c</span>(<span class="ts">&quot;D&quot;</span>, slope)] * <span class="tf">c</span>(<span class="tn">1</span>, p))
+}
 
 m_quad    <span class="to">&lt;-</span> <span class="tf">lm</span>(rate ~ T + <span class="tf">I</span>(T^<span class="tn">2</span>) + D + P, data = dat)          <span class="tc"># curving trend</span>
 m_short   <span class="to">&lt;-</span> <span class="tf">lm</span>(rate ~ T + D + P, data = <span class="tf">subset</span>(dat, T &gt;= <span class="tn">7</span>))    <span class="tc"># shorter pre-period</span>
 dat$P_lag <span class="to">&lt;-</span> <span class="tf">pmax</span>(dat$P - <span class="tn">4</span>, <span class="tn">0</span>)                                  <span class="tc"># slope change starts a year later</span>
 m_lag     <span class="to">&lt;-</span> <span class="tf">lm</span>(rate ~ T + D + P_lag, data = dat)
 
-<span class="tf">round</span>(<span class="tf">c</span>(main = <span class="tf">effect13</span>(m), quadratic = <span class="tf">effect13</span>(m_quad),
-        short_pre = <span class="tf">effect13</span>(m_short), lagged = <span class="tf">effect13</span>(m_lag, <span class="ts">&quot;P_lag&quot;</span>)), <span class="tn">1</span>)</code></pre></div><div class="out"><span class="ol">Output</span><pre>     main quadratic short_pre    lagged
-    -72.0     -73.4     -77.9     -92.7</pre></div>
-  <p class="note">The effect is stable to the trend shape and the length of the pre-period. The lagged model gives a larger effect because it is a different impact model. Choose the impact model from how the policy was implemented, before looking at the post-period data, and report the others as sensitivity analyses.</p>
+<span class="tf">round</span>(<span class="tf">c</span>(main      = <span class="tf">effect_at</span>(m, <span class="tn">13</span>),
+        quadratic = <span class="tf">effect_at</span>(m_quad, <span class="tn">13</span>),
+        short_pre = <span class="tf">effect_at</span>(m_short, <span class="tn">13</span>),
+        lagged    = <span class="tf">effect_at</span>(m_lag, <span class="tn">9</span>, <span class="ts">&quot;P_lag&quot;</span>)), <span class="tn">1</span>)   <span class="tc"># P_lag = 13 - 4 = 9 at Q1 2022</span></code></pre></div><div class="out"><span class="ol">Output</span><pre>     main quadratic short_pre    lagged
+    -72.0     -73.4     -77.9     -72.9</pre></div>
+  <p class="note">The effect is stable across all four models: the trend shape, the length of the pre-period and the impact model change it by at most 6 per 100,000. One trap with the lagged model: its slope variable only starts counting a year after legalization, so at Q1 2022 it equals 9, not 13. Always multiply the slope coefficient by the value of <em>that model's</em> slope variable in the quarter you report. Choose the impact model from how the policy was implemented, before looking at the post-period data, and report the others as sensitivity analyses.</p>
   <details class="more">
     <summary>Why choose the impact model first? Couldn't you pick the wrong one?</summary>
     <p>You could. Picking the model from the results is worse, for three reasons:</p>
     <ul>
       <li><strong>The CI and p-value stop meaning what they say.</strong> If you fit four models and report the one with the largest or most significant effect, the 95% CI does not account for that search. This is the multiple-testing <span class="nw">(<button type="button" class="tm" data-t="forking" aria-expanded="false">forking paths</button>)</span> problem, and it inflates false positives.</li>
-      <li><strong>You end up fitting noise.</strong> With 29 quarters, a random dip a year after the policy can make the lagged model look best even when the real change was immediate. That happens here: the data were simulated with an immediate change, and the lagged model gives −93 instead of the true −72.</li>
+      <li><strong>You end up fitting noise.</strong> With 29 quarters, a random dip a year after the policy can make the lagged model look best even when the real change was immediate, and the effect it implies can then be far from the truth.</li>
       <li><strong>"Best result" usually means "biggest effect."</strong> That builds in a bias away from the null.</li>
     </ul>
-    <p><strong>How to avoid getting it wrong:</strong> base the choice on how the policy works. For example, retail stores opened slowly in some provinces and edibles were legalized a year later (October 2019), which could justify a gradual or lagged model as the primary analysis. Write down the choice and the reason, then report the other models as sensitivity analyses. If the results move a lot across models, as with −72 vs. −93 here, that is a finding to report.</p>
+    <p><strong>How to avoid getting it wrong:</strong> base the choice on how the policy works. For example, retail stores opened slowly in some provinces and edibles were legalized a year later (October 2019), which could justify a gradual or lagged model as the primary analysis. Write down the choice and the reason, then report the other models as sensitivity analyses. If the results move a lot across models, that is a finding to report. Here they barely move (−72 to −78), which supports the main result.</p>
   </details>
   <h3>Controlled ITS with a comparison series</h3>
   <p>Stack the cannabis series (<code>G = 1</code>) and the comparison series (<code>G = 0</code>) and interact every term with <code>G</code>. <code>D:G</code> is the difference in the level change between groups and <code>P:G</code> the difference in the slope change. The effect at Q1 2022 is <code>D:G</code> + 13 × <code>P:G</code>.</p>
@@ -437,7 +444,7 @@ P:G    -3.99       0.55   -7.26 2.39e-09
   <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>long2      <span class="to">&lt;-</span> <span class="tf">transform</span>(long, rate = rate - <span class="tn">10</span> * D)   <span class="tc"># coding change: -10 in both series</span>
 single     <span class="to">&lt;-</span> <span class="tf">lm</span>(rate ~ T + D + P, data = <span class="tf">subset</span>(long2, G == <span class="tn">1</span>))
 controlled <span class="to">&lt;-</span> <span class="tf">lm</span>(rate ~ (T + D + P) * G, data = long2)
-<span class="tf">round</span>(<span class="tf">c</span>(single_group = <span class="tf">effect13</span>(single),
+<span class="tf">round</span>(<span class="tf">c</span>(single_group = <span class="tf">effect_at</span>(single, <span class="tn">13</span>),
         controlled   = <span class="tf">sum</span>(<span class="tf">coef</span>(controlled)[<span class="tf">c</span>(<span class="ts">&quot;D:G&quot;</span>, <span class="ts">&quot;P:G&quot;</span>)] * <span class="tf">c</span>(<span class="tn">1</span>, <span class="tn">13</span>))), <span class="tn">1</span>)</code></pre></div><div class="out"><span class="ol">Output</span><pre>single_group   controlled
        -82.0        -71.9</pre></div>
   <p class="note">The single-group estimate is biased away from the null (−82 vs. the true −72). The comparison series removes the bias, provided it is affected by the co-intervention in the same way but not by the policy (Assumption 4).</p>
@@ -581,15 +588,21 @@ rbind(OLS        = eff_ci(coef(m), vcov(m)),
       GLS_AR1    = eff_ci(coef(g), vcov(g)))
 
 # ---- Step 9 · Sensitivity analyses --------------------------------------------
-effect13 &lt;- function(fit, slope = &quot;P&quot;) sum(coef(fit)[c(&quot;D&quot;, slope)] * c(1, 13))
+# Effect at Q1 2022: level change + slope change x p,
+# where p = the slope variable&#x27;s value in that quarter
+effect_at &lt;- function(fit, p, slope = &quot;P&quot;) {
+  sum(coef(fit)[c(&quot;D&quot;, slope)] * c(1, p))
+}
 
 m_quad    &lt;- lm(rate ~ T + I(T^2) + D + P, data = dat)          # curving trend
 m_short   &lt;- lm(rate ~ T + D + P, data = subset(dat, T &gt;= 7))    # shorter pre-period
 dat$P_lag &lt;- pmax(dat$P - 4, 0)                                  # slope change starts a year later
 m_lag     &lt;- lm(rate ~ T + D + P_lag, data = dat)
 
-round(c(main = effect13(m), quadratic = effect13(m_quad),
-        short_pre = effect13(m_short), lagged = effect13(m_lag, &quot;P_lag&quot;)), 1)
+round(c(main      = effect_at(m, 13),
+        quadratic = effect_at(m_quad, 13),
+        short_pre = effect_at(m_short, 13),
+        lagged    = effect_at(m_lag, 9, &quot;P_lag&quot;)), 1)   # P_lag = 13 - 4 = 9 at Q1 2022
 
 # ---- Step 10 · Controlled ITS with a comparison series ------------------------
 long &lt;- rbind(
@@ -604,7 +617,7 @@ round(sum(coef(m_c)[c(&quot;D:G&quot;, &quot;P:G&quot;)] * c(1, 13)), 1)   # eff
 long2      &lt;- transform(long, rate = rate - 10 * D)   # coding change: -10 in both series
 single     &lt;- lm(rate ~ T + D + P, data = subset(long2, G == 1))
 controlled &lt;- lm(rate ~ (T + D + P) * G, data = long2)
-round(c(single_group = effect13(single),
+round(c(single_group = effect_at(single, 13),
         controlled   = sum(coef(controlled)[c(&quot;D:G&quot;, &quot;P:G&quot;)] * c(1, 13))), 1)
 </script>
 <script>

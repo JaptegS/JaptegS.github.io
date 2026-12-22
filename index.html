@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://japteg.com/">
 <title>Japteg Singh</title>
 <meta name="description" content="Japteg Singh is an epidemiologist and PhD candidate at McGill University using quasi-experimental methods to study inequalities in health and access to care.">
 <meta property="og:title" content="Japteg Singh · Epidemiology, McGill University">
@@ -220,7 +221,7 @@ footer .links a:hover { color: var(--accent); }
   .year-group, .talks li { grid-template-columns: 1fr; gap: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  main > .measure > * { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+  main:not(.home) > .measure > * { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
   main > .measure > *:nth-child(2) { animation-delay: .06s; }
   main > .measure > *:nth-child(3) { animation-delay: .12s; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -355,6 +356,224 @@ main:has(+ .tabbar) { padding-bottom: 0; }
 .hdr { padding-bottom: 0 !important; }
 .hdr + .tabbar + main { padding-top: 48px; }
 @media (max-width: 640px) { .hdr + .tabbar + main { padding-top: 32px; } }
+
+/* Slim header (site-wide): smaller band so content shows on the first screen */
+main.hdr { padding-top: 26px; }
+.band { padding: 18px 26px; margin-bottom: 22px; border-radius: 16px; }
+.band h1 { font-size: clamp(1.7rem, 3vw, 2.1rem); margin: 0 0 2px; }
+.band .role { font-size: .98rem; }
+.band .aff { margin: 1px 0 10px; font-size: .88rem; line-height: 1.45; }
+.band .bl a { padding: 2px 11px; font-size: .8rem; }
+.hdr + .tabbar + main, main + .tabbar + main { padding-top: 40px; }
+@media (min-width: 641px) {
+  .band-in { grid-template-columns: 96px minmax(0, 1fr); gap: 22px; }
+  .band img { width: 96px; height: 96px; box-shadow: 0 0 0 3px #efe2c9; }
+}
+@media (max-width: 640px) {
+  main.hdr { padding-top: 14px; }
+  .band { padding: 16px 16px; margin-bottom: 14px; }
+  .band-in { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; text-align: left; align-items: start; }
+  .band img { margin: 4px 0 0; width: 64px; height: 64px; box-shadow: 0 0 0 2px #efe2c9; }
+  .band h1 { font-size: 1.55rem; }
+  .band .role { font-size: .88rem; }
+  .band .aff { font-size: .78rem; margin-bottom: 8px; }
+  .band .bl { justify-content: flex-start; gap: 5px; }
+  .band .bl a { font-size: .72rem; padding: 2px 8px; }
+  .hdr + .tabbar + main, main + .tabbar + main { padding-top: 28px; }
+}
+
+/* ---------- Across Canada map ---------- */
+#canada { --m-water: color-mix(in srgb, #8fb3d1 30%, var(--paper)); --m-land: color-mix(in srgb, var(--paper) 45%, #fff); --m-other: color-mix(in srgb, var(--paper) 82%, var(--hair)); --m-line: color-mix(in srgb, var(--soft) 45%, transparent);
+  --ct-study: var(--accent); --ct-work: #94691a; --ct-research: #a9572f; --ct-award: #9a7a1c; --ct-teach: #6a4fa0; --ct-life: var(--soft); --ct-talk: #8a4560; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #canada { --m-water: color-mix(in srgb, #3c6488 35%, var(--paper)); --m-land: color-mix(in srgb, var(--paper) 82%, #fff); --m-other: color-mix(in srgb, var(--paper) 92%, #fff); --ct-work: #e2bd62; --ct-research: #e8a07a; --ct-award: #d8b85a; --ct-teach: #b9a2ea; --ct-talk: #e39bb5; } }
+:root[data-theme="dark"] #canada { --m-water: color-mix(in srgb, #3c6488 35%, var(--paper)); --m-land: color-mix(in srgb, var(--paper) 82%, #fff); --m-other: color-mix(in srgb, var(--paper) 92%, #fff); --ct-work: #e2bd62; --ct-research: #e8a07a; --ct-award: #d8b85a; --ct-teach: #b9a2ea; --ct-talk: #e39bb5; }
+#canada .lede { margin: 0 0 14px; color: var(--soft); font-size: .95rem; font-family: var(--font-body); text-align: left; }
+.cwrap { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair); background: var(--m-water); }
+.cmap { display: block; width: 100%; height: auto; }
+#canada .m-water { fill: var(--m-water); }
+#canada .m-other { fill: var(--m-other); stroke: var(--m-line); stroke-width: .8; }
+#canada .m-land { fill: var(--m-land); stroke: var(--m-line); stroke-width: 1; }
+#canada .m-lake { fill: var(--m-water); stroke: var(--m-line); stroke-width: .6; }
+.cmap .m-reg { font: 600 11px var(--font-body); letter-spacing: .22em; fill: color-mix(in srgb, var(--soft) 70%, transparent); text-anchor: middle; }
+#canada .m-lk { font: italic 13px var(--font-display); fill: color-mix(in srgb, #3c6488 75%, var(--soft)); text-anchor: middle; }
+.pin { cursor: pointer; outline: none; }
+.pin-hit { fill: transparent; }
+.pin-halo { fill: color-mix(in srgb, var(--accent) 22%, transparent); transition: r .2s ease; }
+.pin-dot { fill: var(--accent); stroke: var(--m-land); stroke-width: 2; }
+.pin-lab { font: 600 14px var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--m-land); stroke-width: 4px; stroke-linejoin: round; }
+.pin:hover .pin-halo, .pin:focus-visible .pin-halo { r: 13; }
+.pin.on .pin-halo { r: 14; fill: color-mix(in srgb, var(--accent) 32%, transparent); }
+.pin.on .pin-lab { fill: var(--accent); }
+.pin:focus-visible .pin-dot { stroke: var(--ink); }
+.cpills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+.cpill { font: 500 .88rem var(--font-body); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--hair); background: transparent; color: var(--ink); cursor: pointer; }
+.cpill:hover { border-color: var(--accent); color: var(--accent); }
+.cpill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.cpill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cpanel h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 4px 0 10px; }
+.cpanel .csub { font-family: var(--font-body); font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); margin-left: 6px; vertical-align: middle; }
+.cpanel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cpanel li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ctag { justify-self: start; font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tc); border: 1px solid color-mix(in srgb, var(--tc) 40%, transparent); border-radius: 999px; padding: 2px 9px; margin-top: 3px; }
+.ct-study { --tc: var(--ct-study); } .ct-work { --tc: var(--ct-work); } .ct-research { --tc: var(--ct-research); } .ct-award { --tc: var(--ct-award); } .ct-teach { --tc: var(--ct-teach); } .ct-life { --tc: var(--ct-life); } .ct-talk { --tc: var(--ct-talk); }
+.cbody .ct { font-weight: 500; display: block; }
+.cbody .cwhen { font-family: var(--font-display); font-weight: 400; color: var(--soft); margin-left: 4px; white-space: nowrap; }
+.cbody .cw { display: block; color: var(--soft); font-size: .9rem; }
+.cmap .m-gh { fill: color-mix(in srgb, var(--accent) 18%, transparent); stroke: var(--accent); stroke-width: 1.6; }
+.pin-box { cursor: pointer; }
+.pin-box:hover .m-gh, .pin-box:focus-visible .m-gh, .pin-box.on .m-gh { fill: color-mix(in srgb, var(--accent) 35%, transparent); }
+.cmap .m-lead { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .7; }
+.pin-talk .pin-dot { fill: var(--m-land); stroke: var(--ct-talk); stroke-width: 2.6; }
+.pin-talk .pin-halo { fill: color-mix(in srgb, var(--ct-talk) 20%, transparent); }
+.pin-talk.on .pin-lab { fill: var(--ct-talk); }
+.pin-talk.on .pin-halo { fill: color-mix(in srgb, var(--ct-talk) 30%, transparent); }
+.cclose-box { position: absolute; right: 12px; top: 12px; width: 28%; margin: 0; background: var(--m-water); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1.5px var(--accent), 0 8px 20px -12px rgba(0,0,0,.4); }
+.cclose-box figcaption { position: absolute; left: 10px; top: 7px; font: 700 .66rem var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.cclose { display: block; width: 100%; height: auto; }
+.cclose .pin-lab { font-size: 15px; }
+.clegend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; font-size: .82rem; color: var(--soft); }
+.clegend .lg { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.clegend .lg-home { background: var(--accent); }
+.clegend .lg-talk { border: 2.5px solid var(--ct-talk); margin-left: 12px; }
+.cbody .cw:only-child, .cpanel li .cw { }
+.feature { margin: 6px 0 44px; }
+.talks2 .au { display: block; color: var(--soft); font-size: .8rem; margin-top: 2px; }
+.talks2 .au b { color: var(--ink); font-weight: 600; }
+.cnat { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); font-size: .9rem; color: var(--soft); }
+.js-map .cpanel:not(.on) { display: none; }
+html:not(.js-map) .cpanel { margin-bottom: 20px; }
+@media (max-width: 560px) { .cmap .m-reg, .cmap .m-lead { display: none; } .cmap .pin:not(.on) .pin-lab { display: none; } .cmap .pin-lab { font-size: 26px; stroke-width: 6px; } .cmap .pin-dot { r: 8; } .cmap .pin-halo { r: 13; } .cclose-box { position: relative; right: auto; top: auto; width: auto; margin: 10px 0 0; } .cclose .pin-lab { font-size: 17px; } .cpanel li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+#presentations { margin-bottom: 36px; }
+#canada .cpanel h3 { font-size: 1.15rem; margin: 2px 0 8px; }
+#canada .cpanel ul.cline { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+#canada .cpanel ul.cline li { display: flex; grid-template-columns: none; gap: 8px; align-items: baseline; font-size: .95rem; }
+#canada .cpanel ul.cline .ctag { margin-top: 0; }
+#canada a.ctalk { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ct-talk) 55%, transparent); text-underline-offset: 3px; }
+#canada a.ctalk:hover { color: var(--ct-talk); }
+@media (max-width: 560px) { #canada .cpanel ul.cline { flex-direction: column; gap: 8px; } }
+
+/* ================= Homepage redesign (index only) ================= */
+.home { --saffron: #c99a2e; --lab: #2563b8; --ochre: #94691a; --clay: #a9572f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .home { --saffron: #e2bd62; --lab: #8db8ee; --ochre: #e2bd62; --clay: #e8a07a; } }
+:root[data-theme="dark"] .home { --saffron: #e2bd62; --lab: #8db8ee; --ochre: #e2bd62; --clay: #e8a07a; }
+.home section { margin: 0; }
+.home h2.sh { font-family: var(--font-display); font-weight: 500; font-size: 1.7rem; letter-spacing: -.005em; text-transform: none; color: var(--ink);
+  border: 0; padding: 0; margin: 0 0 6px; line-height: 1.2; }
+
+/* statement */
+.hero { padding: 6px 0 0; }
+.hero .big { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.16; letter-spacing: -.012em;
+  margin: 0 0 18px; text-wrap: balance; max-width: 760px; }
+.hero .sub { color: var(--soft); font-size: 1.06rem; line-height: 1.7; margin: 0; max-width: 62ch; }
+
+/* news line + explore cards */
+.home .news { margin: 30px 0 0; display: inline-flex; }
+.explore { margin: 52px 0 68px !important; }
+.explore h2.sh { margin-bottom: 18px; }
+.xcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.xcard { --c: var(--accent); --bg: color-mix(in srgb, var(--c) 9%, color-mix(in srgb, #fff 35%, var(--paper))); display: flex; flex-direction: column; gap: 8px;
+  padding: 20px 20px 18px; border-radius: 16px; background: var(--bg); color: inherit; text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease; }
+.xcard.x-lab { --c: var(--ochre); }
+.xcard.x-pub { --c: var(--clay); }
+.xcard .pg { fill: color-mix(in srgb, #fff 70%, var(--bg)); stroke: color-mix(in srgb, var(--c) 35%, transparent); stroke-width: 1.5; }
+.xcard .hd { fill: var(--c); } .xcard .ln { fill: color-mix(in srgb, var(--c) 25%, var(--bg)); }
+.xcard .tr { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .xcard .dt { fill: var(--c); }
+.xcard .nw { fill: var(--c); } .xcard .nwt { font: 700 9px var(--font-body); letter-spacing: .1em; fill: var(--paper); text-anchor: middle; }
+.xcard.x-lab .pol { stroke: var(--accent); }
+.xcard svg { width: 100%; height: auto; max-height: 84px; margin: 4px 0 12px; overflow: visible; }
+.xcard .bars .d { fill: var(--c); } .xcard .bars .l { fill: color-mix(in srgb, var(--c) 38%, var(--bg)); }
+.xcard .ax { fill: none; stroke: color-mix(in srgb, var(--soft) 55%, transparent); stroke-width: 2; }
+.xcard .obs { fill: none; stroke: var(--c); stroke-width: 6; stroke-linecap: round; }
+.xcard .cf { fill: none; stroke: color-mix(in srgb, var(--c) 55%, var(--soft)); stroke-width: 4; stroke-dasharray: 10 8; }
+.xcard .pol { stroke: var(--saffron); stroke-width: 3.5; }
+.xcard .xt { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; line-height: 1.15; color: var(--c); }
+.xcard .xd { color: var(--soft); font-size: .92rem; line-height: 1.55; flex: 1; }
+.xcard .xb { margin-top: 8px; text-align: center; font-weight: 500; font-size: .88rem; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); color: var(--ink); transition: background-color .2s ease, color .2s ease; }
+.xcard:hover { color: inherit; text-decoration: none; transform: translateY(-3px); box-shadow: 0 18px 32px -24px rgba(30, 40, 34, .55); }
+.xcard:hover .xb { background: var(--c); border-color: var(--c); color: var(--paper); }
+.xcard:focus-visible { outline: 2px solid var(--c); outline-offset: 4px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .xcard { --bg: color-mix(in srgb, var(--c) 10%, var(--paper)); } }
+:root[data-theme="dark"] .xcard { --bg: color-mix(in srgb, var(--c) 10%, var(--paper)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .xcard .pg { fill: color-mix(in srgb, #fff 6%, var(--bg)); } }
+:root[data-theme="dark"] .xcard .pg { fill: color-mix(in srgb, #fff 6%, var(--bg)); }
+@media (prefers-reduced-motion: reduce) { .xcard, .xcard:hover { transition: none; transform: none; } }
+
+/* map: full column width, cities and details underneath */
+.cright .cpills { margin-top: 14px; }
+.cright .cpanel ul.cline { flex-direction: row; }
+/* map */
+.home #canada { margin: 0 0 72px; }
+.home #canada .lede { margin: 0 0 18px; font-size: 1rem; }
+.home #canada .cwrap { border-radius: 20px; box-shadow: 0 0 0 1px var(--hair), 0 24px 48px -30px rgba(40, 52, 44, .45); }
+
+/* about */
+.about .prose { max-width: 68ch; }
+.about h2.sh { margin-bottom: 12px; }
+.about .prose p { font-size: 1.02rem; }
+
+/* the record: quiet folds with counts */
+.home #presentations, .home #experience, .home #education, .home #awards, .home #research { margin: 0; }
+.home #about { margin: 0 0 56px; }
+.record { border-top: 1px solid var(--hair); margin: 0 0 56px; }
+.home .record .rec { margin: 0; border-bottom: 1px solid var(--hair); }
+.home .record .fold > summary { padding: 16px 12px; margin: 0 -12px; border-radius: 10px; }
+.home .record .fold > summary h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.22rem; text-transform: none; letter-spacing: 0;
+  color: var(--ink); border: 0; padding: 0 32px 0 0; margin: 0; }
+.home .record .fold > summary h2 .cnt { font-family: var(--font-body); font-size: .8rem; font-weight: 500; color: var(--soft); margin-left: 10px;
+  font-variant-numeric: tabular-nums; }
+.home .record .fold > summary::after { top: 50%; transform: translateY(-50%); }
+.home .record .fold[open] > summary::after { transform: translateY(-50%) rotate(45deg); }
+.home .record .fold > summary:hover::after { transform: translateY(-50%) scale(1.25); }
+.home .record .fold[open] > summary:hover::after { transform: translateY(-50%) rotate(45deg) scale(1.25); }
+.home .record .fold > summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; padding-right: 44px; }
+.home .record .pv { color: var(--soft); font-size: .9rem; }
+@media (min-width: 641px) { .home .record .fold > summary { display: grid; grid-template-columns: 210px minmax(0, 1fr); } }
+.home .record .fold[open] .pv { display: none; }
+.home .record .fold > summary:hover h2 { color: var(--accent); }
+.home .record .fold[open] > summary { margin-bottom: 4px; }
+.home .record .fold > ul, .home .record .fold > .tiles { padding: 4px 0 26px; }
+.home .record .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .home .record .tiles { grid-template-columns: 1fr; } }
+.home .record .simple li { grid-template-columns: 84px minmax(0, 1fr); }
+
+/* contact */
+.hello { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; margin: 0 0 40px !important;
+  padding: 26px 30px; border-radius: 20px; background: color-mix(in srgb, var(--saffron) 16%, var(--paper)); }
+.hello p { margin: 0; flex: 1 1 380px; text-align: left; }
+.hello b { display: block; font-family: var(--font-display); font-weight: 500; font-size: 1.45rem; line-height: 1.2; margin-bottom: 4px; }
+.hello span { color: var(--soft); }
+.hello a { flex: none; text-decoration: none; font-weight: 600; color: var(--paper); background: var(--accent); padding: 10px 22px; border-radius: 999px; }
+.hello a:hover { color: var(--paper); background: color-mix(in srgb, var(--accent) 82%, var(--ink)); }
+
+@media (max-width: 760px) {
+  .xcards { grid-template-columns: 1fr; }
+  .explore { margin: 40px 0 52px !important; }
+  .xcard { padding: 22px 20px 20px; }
+  .xcard svg { max-height: 80px; margin-bottom: 6px; }
+  .home #canada { margin-bottom: 52px; }
+  .hello { padding: 22px 20px; }
+}
+@media (max-width: 520px) { .home .record .simple li { grid-template-columns: 1fr; } }
+
+/* ---- polish pass ---- */
+.home .hero { padding-top: 10px; }
+.home .hero .sub { max-width: 60ch; }
+.explore { margin: 56px 0 76px !important; }
+.home #canada { margin: 0 0 76px; }
+.home #about { margin: 0 0 64px; }
+.xcard { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 16%, transparent); --bg: color-mix(in srgb, var(--c) 8%, color-mix(in srgb, #fff 45%, var(--paper))); }
+.xcard:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent), 0 18px 32px -24px rgba(30, 40, 34, .55); }
+.home #canada .clegend { position: absolute; left: 12px; bottom: 12px; margin: 0; padding: 5px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--m-land) 88%, transparent); box-shadow: 0 0 0 1px var(--hair); font-size: .78rem; }
+.home #canada .cright { margin-top: 16px; padding: 18px 22px 20px; border-radius: 16px; background: color-mix(in srgb, #fff 35%, var(--paper)); box-shadow: inset 0 0 0 1px var(--hair); }
+.home #canada .cright .cpills { margin: 0 0 14px; }
+.home #canada .cpanel h3 { margin-top: 0; }
+.home #canada span.ctalk { color: inherit; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .home #canada .cright { background: color-mix(in srgb, #fff 4%, var(--paper)); } }
+:root[data-theme="dark"] .home #canada .cright { background: color-mix(in srgb, #fff 4%, var(--paper)); }
+@media (max-width: 560px) { .home #canada .clegend { position: static; margin: 10px 0 0; background: none; box-shadow: none; padding: 0; } .home #canada .cright { padding: 16px; } }
 </style>
 </head>
 <body>
@@ -370,33 +589,76 @@ main:has(+ .tabbar) { padding-bottom: 0; }
           <p class="bl"><a href="mailto:japteg.singh@mail.mcgill.ca">Email</a><a href="https://orcid.org/0000-0002-8203-0574" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=2znlkowAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><a href="https://www.linkedin.com/in/japteg/" target="_blank" rel="noopener">LinkedIn</a></p>
         </div>
       </div></div>
-      </div></main><div class="tabbar"><nav class="tabs2" aria-label="Pages"><a href="index.html" aria-current="page">About</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="teaching.html">Epi Lab</a><a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a></nav></div><main><div class="measure">
-      <p class="hi2">I study health inequalities: who gets care, who doesn't, and what we can do to change that.</p>
-      <p class="intro2">Before my PhD I worked inside public health, as an epidemiologist and in implementation science. That's still where my questions come from: real programs, real people and routine health data, analysed with quasi-experimental methods.</p>
-      <a class="news" href="https://doi.org/10.3389/fpubh.2026.1961704" target="_blank" rel="noopener"><span class="tag">New</span><span>Our paper on the public health nursing workforce is out in <i>Frontiers in Public Health</i> →</span></a>
-      <section id="about">
-        <details class="fold">
-        <summary><h2>About</h2></summary>
-        <div class="prose">
-  <p>I'm an epidemiologist and PhD candidate at McGill University, working with <a href="https://sites.google.com/view/erin-strumpf" target="_blank" rel="noopener">Professor Erin Strumpf</a>. I study why some people get the preventive care they need and others don't, especially how where you were born and where you live in Canada shape access to care like cancer screening.</p>
-
-  <p>Before my PhD, I worked in public health practice: leading COVID-19 epidemiology at Niagara Region Public Health, evaluating community HIV programs at the Ontario HIV Treatment Network, and working at the Public Health Agency of Canada. That experience shapes the questions I ask now.</p>
-
-  <p>I also represent students on the board of the Canadian Society for Epidemiology and Biostatistics, where I contribute to its equity, diversity and inclusion working group.</p>
-</div>
-        </details>
+      </div></main><div class="tabbar"><nav class="tabs2" aria-label="Pages"><a href="index.html" aria-current="page">About</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="teaching.html">Epi Lab</a><a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a></nav></div><main class="home"><div class="measure">
+      <section class="hero">
+        <p class="big">I study health inequalities: who gets care, who doesn't, and what we can do to change that.</p>
+        <p class="sub">My PhD looks at how where you were born and where you live in Canada shape access to cancer screening. Before it, I worked inside public health as an epidemiologist.</p>
       </section>
 
-      <section id="research">
+
+      <section class="explore" aria-labelledby="explore-h">
+        <h2 class="sh" id="explore-h">Explore my work</h2>
+        <div class="xcards">
+          <a class="xcard x-res" href="research.html">
+            <svg viewBox="0 0 240 110" aria-hidden="true"><g class="bars">
+              <rect x="22" y="48" width="22" height="58" rx="5" class="d"/><rect x="54" y="26" width="22" height="80" rx="5" class="l"/>
+              <rect x="94" y="38" width="22" height="68" rx="5" class="d"/><rect x="126" y="16" width="22" height="90" rx="5" class="l"/>
+              <rect x="166" y="4" width="22" height="102" rx="5" class="d"/><rect x="198" y="30" width="22" height="76" rx="5" class="l"/></g></svg>
+            <span class="xt">Research</span>
+            <span class="xd">Immigration, cancer screening and the public health workforce.</span>
+            <span class="xb">Explore research</span>
+          </a>
+          <a class="xcard x-pub" href="https://doi.org/10.3389/fpubh.2026.1961704" target="_blank" rel="noopener">
+            <svg viewBox="0 0 240 110" aria-hidden="true">
+              <rect x="70" y="2" width="100" height="106" rx="8" class="pg"/>
+              <rect x="84" y="16" width="56" height="7" rx="3.5" class="hd"/>
+              <rect x="84" y="30" width="72" height="5" rx="2.5" class="ln"/><rect x="84" y="40" width="64" height="5" rx="2.5" class="ln"/>
+              <path d="M86 92L104 80L120 84L138 66L154 60" class="tr"/>
+              <circle cx="154" cy="60" r="4.5" class="dt"/>
+              <rect x="150" y="-6" width="44" height="18" rx="9" class="nw"/><text x="172" y="7" class="nwt">NEW</text></svg>
+            <span class="xt">New paper</span>
+            <span class="xd">A decade of change in Canada's public health nursing workforce, in <i>Frontiers in Public Health</i>.</span>
+            <span class="xb">Read the paper</span>
+          </a>
+          <a class="xcard x-lab" href="teaching.html">
+            <svg viewBox="0 0 240 110" aria-hidden="true">
+              <path d="M18 6V104H226" class="ax"/>
+              <path d="M28 92L124 46" class="obs"/><path d="M124 46L222 6" class="cf"/>
+              <path d="M128 66L222 82" class="obs"/>
+              <path d="M126 2V104" class="pol"/></svg>
+            <span class="xt">Epi Lab</span>
+            <span class="xd">Learn quasi-experimental methods through interactive simulations.</span>
+            <span class="xb">Explore Epi Lab</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="canada" class="feature">
+        <h2 class="sh">Across Canada</h2>
+        <p class="lede">Where I've studied, worked and presented. Select a city to see what happened there.</p>
+        <div class="cgrid"><div class="cleft"><div class="cwrap"><svg class="cmap" viewBox="0 0 760 330" role="img" aria-labelledby="cmap-t"><title id="cmap-t">Map of Canada from Manitoba to Nova Scotia, showing where Japteg has studied, worked and presented</title><rect width="760" height="330" class="m-water"/><path d="M-10,120L56.4,142.5L62.1,144.1L95.7,153.4L146.9,165.1L152.2,166.2L178.2,171.1L180.1,163.4L182.9,164.3L183.5,166.3L183.1,171.5L184.1,174.7L184.6,177.5L195,181.8L196.6,183.9L200.2,183.7L201.3,182.7L206.7,183.5L211.7,187.2L212.8,189.7L213.6,191.6L216.7,190.6L219.1,191.6L220.8,194.1L225.4,197.7L229.5,197.1L232.2,195.5L234.7,195.8L235.9,197.8L241.8,198.9L244.9,198.8L246.2,200.8L249.1,201.1L253.6,202L256.1,201.8L265.5,197.4L269.1,197L274.3,200.4L277.1,202.8L284.3,207.9L291.6,212.4L316.2,229L317.5,234.7L320.4,238.5L323.6,237.1L325.7,236.8L326.7,237.6L326.6,240.6L326.5,242.1L328.5,246.2L329.5,246.6L333.2,245.6L335.7,248.7L334.1,252L339.8,256.2L349.2,261.9L349.6,267.6L350.7,270.9L353.8,293.8L354.9,299.1L354.3,301.3L352.1,305.4L350.5,310.7L348.8,318.9L347.1,320L343.7,323.8L340.4,325.6L339.2,329L339.2,332.4L340.8,335.4L346.4,338.5L350.3,338.5L357.6,334.4L368.2,327.6L384.3,323.9L391.4,320L402.2,314.3L404.3,312L403.8,311.3L403.2,310.5L402.6,310.2L402.6,309.8L402,308.7L401.4,308L401.8,304.2L400.1,300.5L406.5,296.9L435.2,295.3L436.6,291.8L440,286L443.9,280.4L448,277.8L448.9,276.2L454.3,269.8L459.7,265.2L463.9,264.4L463.9,264.4L474.4,263.4L480.2,262.4L486.5,261.7L510.7,258.6L512.5,252.7L515.7,252.6L516.7,251.7L518.1,250.8L518.8,252.2L520,249L521.5,248.7L521.1,245.8L522.4,243.7L524.7,241.5L525.7,237.5L525.1,230.4L527.1,226.3L527.2,220.6L531.6,212L535.3,203.4L538.4,203.6L538.2,205.6L538.9,206.6L539.6,207.6L542.2,207.5L546.4,205.3L548.6,203.4L551.9,204.3L556.6,207.6L558.9,219.7L560,222.6L562.1,234L561.8,235.2L564.2,236.6L567.9,236.7L567.5,240.2L568.8,241.5L568.2,243.5L570.1,245.4L573.8,244.7L574.6,246.5L574.7,249.5L577.2,251.3L574.7,255.2L572,255.4L569.6,256.6L569.3,258.2L565.6,258.9L565.1,261.6L563.2,263.5L562.3,261.4L559.6,261.5L558.3,263.2L557,262L556.4,264.7L556.8,267.3L553.9,265.9L552.3,266.2L552.6,261.6L549.9,264.7L550.2,266.6L549.5,272L547.7,274.6L545.5,274.6L542.8,277.7L540.9,276.5L540.7,278.8L539.4,277.5L539.9,280.4L536.9,279L534,281.3L533.3,283.7L534.5,284.3L530.5,290.6L528.1,297L528,299.7L527.3,302.5L530.6,306.2L528.1,308L525.4,313L530.7,314.5L534.3,320L535.3,322.6L538.8,323.5L543,321L540.5,316.1L543.1,318.3L544.6,323.8L537.5,326L533.9,328.5L532.8,324.8L528.8,328.8L526.2,330.7L525.2,327.5L525.5,325.5L524,326.9L522,324.9L521.9,332.1L521,333.7L517.2,335.4L514.9,335.3L506.1,338L499.3,338.4L497.1,340L-10,340ZM509.5,340L509.8,339.8L509.6,340L509.5,340ZM559.3,262.7L561.9,264.9L558.3,266.3ZM534.2,330.3L536.6,331.5L532.3,333.3ZM523.5,331.5L524.7,327.5L525.1,330.9ZM544.1,331.5L544.3,333L541.4,332.7ZM522.9,331.6L522.9,331.6L522.9,331.6ZM554.7,267.7L554.7,267.7L554.7,267.7Z" class="m-other"/><path d="M716.8,172.1L716.8,172.1L716.8,172.1ZM714.5,168.5L716.3,170.7L715.1,171.9L714.6,168.9L712.8,166.7L714.2,166.2Z" class="m-other"/><path d="M32,-10L-10,100.5L-10,-10Z" class="m-land"/><path d="M236.6,-10L237.1,-5.5L238.6,1.2L238.5,5.4L236.8,8.6L234.3,11.7L233.4,12L237.8,10.3L239.7,11.3L253.4,8.1L255.9,8L259.1,9.1L268,15L274.4,17.9L277.2,18.6L277.2,18.6L270.8,24.8L267.1,27.9L254.8,39.5L245.3,47.8L232.9,59.2L228.8,63.2L224.8,66.4L214,76.6L208.8,80.8L197.5,88.5L192.3,92.5L187.7,119.1L185.7,127.9L181.1,154.5L180.1,163.4L178.2,171.1L152.2,166.2L150.7,165.9L146.9,165.1L95.7,153.4L104.5,109.6L105.8,101.1L122.2,22.6L123.7,13.6L130,-10L236.6,-10Z" class="m-land"/><path d="M614.2,218.4L612.3,219.6L610.9,222.6L609,223.8L605.8,221.5L607,224.3L605.2,228.1L602.1,231.1L598.8,233L595.8,236.7L591.6,239.9L587.6,238.9L588.8,236.7L586.5,238.7L587.9,240L583.9,244.2L582.7,243.7L577.8,246.2L577,244.8L573.8,244.7L570.1,245.4L568.2,243.5L568.8,241.5L567.5,240.2L567.9,236.7L564.2,236.6L561.8,235.2L562.1,234L560,222.6L558.9,219.7L556.6,207.6L551.9,204.3L548.6,203.4L546.4,205.3L542.2,207.5L539.6,207.6L538.9,206.6L538.8,206.2L545.7,201.2L546.9,199.1L545.5,191.8L549.5,191L549.2,189.6L556.1,188.3L556.3,189.4L559.6,190.7L560.5,189.7L565.4,188.8L566.4,186.3L568.3,185.5L571.5,183.7L575.3,184.9L580.5,185.3L583.9,189.1L586.5,189L588,186.7L592.1,184.3L591.9,185.5L594.3,184.6L596.6,185.6L595.3,189.3L595.7,193.4L593.9,196.9L591,200.2L593.2,200.9L595.1,199.7L598.1,199.4L598,203.3L599.8,206.7L601.5,207.1L603.9,213.1L606,215.3L610.6,214.6L614.9,214.7L616.7,215.5L613.6,218.1ZM597.2,181.6L598.1,179.1L598.9,180.1ZM597.9,182.6L597.9,184.9L596.5,182.9ZM579.1,255.1L580,251.5L580.9,253.6Z" class="m-land"/><path d="M591.1,-10L591.1,-9.3L592.5,-5.8L590.6,-4.9L584.8,-4.1L580.8,-4.6L581.2,-6.3L579.4,-5L580.6,-3.8L584.2,-3.1L586.2,-2.1L589.3,-1.8L586.5,0.6L587.5,1.1L592.5,0.5L593.5,1L591.1,3.2L591,4.4L595.2,3.7L596.9,6.8L595.5,8.3L598.6,8.2L601.1,9.5L602.7,7.1L606.3,9.2L606.9,11L607.7,9.2L609.4,9.1L609.3,11.9L612.8,14.8L611.4,17.6L611.1,24.3L613.8,19.6L617,18.3L618.7,16.6L621.2,19L623.2,18L620.9,23.8L621.3,25.3L624.3,20.1L625.1,17L628.4,17.2L630.8,20.8L632.7,22.6L637.3,22.7L639.2,21.4L639.2,20.2L642,18.9L644.3,21.7L647.2,22.3L648.9,21.8L650.2,22.9L649.4,26L648.1,27.6L642.9,30.1L643.1,30.8L640.3,33.6L639.8,36.5L638.6,38.5L636.8,38.7L635.2,41.1L630.5,45.3L626.7,46.5L624.3,49.5L624.2,52.3L620.9,52.1L621.6,53L624.6,53.7L625.1,55.2L623.7,57.1L623.9,59.4L625.9,58.1L628.6,53L631.1,51.8L633.8,48.6L637.1,42.5L639.4,39.5L642.7,36.8L647.4,34.1L642.7,35.3L641.9,34.3L643.2,32.7L650.2,31.3L652.9,31.1L657,35L658.7,37.2L658,39.4L655.3,42.6L657.2,42.8L658.3,44.4L660.8,39.2L662.4,37.1L666.5,35.3L668.7,37.7L671.9,37.4L676.5,41L678.3,43.5L678.4,47.9L680.2,50L680.7,53L682.2,54.5L676.5,58.9L680,57.7L682.8,57.5L684.6,58.4L684.2,60.1L681.5,60.7L686.3,61.8L687,63.9L684.6,69.5L682,73.2L675.6,83.3L674.7,83.6L674.7,83.6L671,72.6L590.7,95.8L588.4,96L589.6,94.9L589.1,93.1L587,90.2L582.7,87.7L583.5,85.2L589.7,81.8L587.4,80L586.4,76L583.9,73.5L581.6,75.2L581.9,78.6L579.9,79.9L579.7,81.1L580.9,86.2L582.6,89.7L583.1,93.8L581.8,96L582.6,101.6L583.5,103.3L581.4,106.5L580,106.8L578.5,104.5L578.4,101.8L573.9,98.6L570.7,97L566.5,97.2L566,99.6L562.8,99.9L562.2,101.2L559.7,100.5L558.8,98.4L556.1,97.1L555.8,100.2L554.9,100L553.3,96.9L553.9,95.6L552.7,89.7L553.3,85.8L551.9,83.4L550.5,83.3L549,85.1L549.3,88.9L547.8,90.7L545,90.5L543.8,86.5L544,80.8L543.4,77.4L541.3,76.3L539.9,73.9L536.2,73.5L535,69.5L530.5,64.6L532.9,60.7L530.5,55.4L531.5,53.7L534.7,54.2L535.5,51.4L533.5,47.9L530.5,43.9L532.2,43.2L534.4,45.5L538.4,47.7L540.2,48.1L540.8,46.9L537.4,36.4L545.1,41.8L549.7,42.7L552.6,45.6L559.5,44.8L562.8,43.7L568.3,42.4L574,43.4L576.6,43.2L577.5,39.5L577.2,34.9L575.9,32.9L575.9,31.3L580,26.4L578.4,23.3L575,22.2L570.4,17.5L571.2,13.8L565.9,13.5L566.6,11L564.2,10L562.9,8L564.9,5.6L561.7,0.9L563.3,-3L562.7,-5.5L563.2,-10L591.1,-10ZM599.3,4.5L600.2,6.2L598.1,6.4ZM692.8,65L693.3,66.4L691.7,67.4ZM758.1,137.5L759.4,140.6L758.8,148.9L760.3,151.1L760.3,156.7L758,159.3L756,158.4L754.3,161.1L752.5,160.6L750.9,155.2L749.1,151.9L747.7,156.8L745.8,160.4L744.7,160.4L743.1,157.8L743.4,151.3L744,147L742.5,146L739.8,141.8L736.2,140.8L736.4,142.7L735.6,147.8L736.3,149.6L735,152L735.3,148.3L733.8,151.7L731.1,153.1L729.3,158.5L729.8,159.9L728.3,164.8L725.3,165.5L721.4,168.1L719.5,167.6L719.4,165.6L720.8,163.5L724.2,160.8L726.4,153.6L728.8,151.1L730.2,147.8L728,149L726.3,148.8L722.2,150.7L722.7,153.7L721.1,155.1L716.8,155.1L714.1,156.8L716.4,154L714.8,149.4L713.2,151.1L711.7,151.3L711,153.9L708,156.1L702.2,159.3L694.7,160.6L692.3,161.4L688.6,161.4L684.4,163.2L681.8,163.6L679.8,165.4L673.4,168.6L671.7,168.3L669.5,166.2L667.8,162.4L668.3,160.7L671.7,156.2L674.9,149.7L677.6,146.9L672.2,147.8L666.6,149.9L667.4,147.3L669.5,144.3L669.8,146.9L672.3,146.6L672.3,139.9L673,135.8L677.5,135.1L677.1,132.5L674,130.7L673.6,127.7L675.2,124.9L678,125.5L675.7,121.6L676.3,114.3L676.2,104.5L677,101L678.8,100.4L676.9,99.1L678.5,96.6L678.9,93.3L678,92L680.2,88.1L679.8,85.5L680.9,83.1L686.7,76.8L691.7,77L690.6,75.4L692.5,73.9L693.9,75L693.6,78.3L692.1,79.6L688.3,81.4L689,83.5L691.8,82.9L693.5,86.3L693.5,89.1L691.5,93.4L691.7,96.8L689.4,102L690.1,104.1L688.6,111.4L688.9,115.2L690.6,117.4L692.4,112.1L693.8,110.4L694.1,106.7L695.3,105.9L697.1,108L699.6,106.4L701.3,106.9L703.8,105.3L704.1,107.6L699.4,113.2L698.6,115.4L701.9,113.1L702.1,115L700.7,118.3L703.5,116.1L705.8,116.9L709.1,114.5L710.5,116.8L711.3,116.1L710.2,113.3L711.5,114L712.6,116.8L711.9,120.7L713.6,121.2L713,119.5L714.7,116.9L715.8,117.2L717.9,114.5L719.6,110.6L720.7,110.7L722.2,113.3L723.3,110.9L727.8,108.8L730.4,109L734.1,110.4L734.7,111.7L733.1,115.9L733,118.4L729.8,122.4L733.9,120.8L732.6,122.9L735.5,122.2L736.9,122.9L736.4,125.9L734,129.2L739.9,125.4L741.5,122.7L743.1,122.5L745.7,119.9L746.1,124.9L743.6,126.7L743.3,128.5L741.1,131.3L742.9,133L739.2,136L742.5,134.8L740.8,140.2L743.4,142.8L745.7,141.6L747.3,133.3L750.8,128.7L751.7,129.6L750.7,132.4L750.7,138L752.7,142.9L754.1,142.3L755.3,138.6L755.1,135.4L756.1,135.1ZM697.5,90.4L699.1,89.4L698.4,91.7ZM725.7,104.8L722.6,107.5L721.7,105.1L723.7,103.5ZM716.3,111.5L715.2,109.9L716.8,110.1L718.6,107.8L719,108.9ZM738.5,145.5L739.3,146L738.6,149.9L737.8,149.4Z" class="m-land"/><path d="M610.9,222.6L612.3,219.6L614.2,218.4L616.4,218.6L619.4,220.2L622.4,219.1L627,220.6L628.4,219.5L634.2,219.2L634.2,221.1L637.8,220.6L644.2,213.9L646,216.5L649.4,217.1L651.7,215.7L655.8,218.9L653.4,221.9L658.6,220.8L660,222L653,226.6L647.8,231.5L644.5,233.6L641.4,236.3L634.9,241.1L632.8,241.6L631.1,243.5L626.7,243.5L628.4,246.1L627.8,247.8L623.3,247.4L621.2,245.6L620.4,249.2L618.9,247.6L617.5,248.7L617,251.2L618.6,253.1L617.1,253.8L616.6,256.6L615.2,257.7L612.3,264.5L609.8,267.8L607.6,268.3L606.4,270.1L606.9,272.3L604.9,273.5L601,273.6L598.6,270.2L596.2,269.2L595.5,270.9L594.1,269.7L591.6,262.9L592.2,258.2L594.5,253.5L593.8,252.5L597.7,250.5L598.9,248.3L596.1,250.5L596.3,249.3L606,239.1L611.6,235.1L612.4,233.8L613.7,236.9L617.3,238.4L616.3,236.3L616.9,234.6L621.5,231.2L625.6,230.2L626.5,229.2L623.2,229.3L618.7,230.7L616,230.6L613,231.7L608.8,232.3L607.2,234.6L604.9,234L605.4,231.5L610.3,224.7ZM672.8,203.9L666.9,211.9L663.3,214.4L660.7,214.8L654.2,217L652,214.9L649.7,210.5L650,205.7L651.7,202.1L654,191L656.4,186.4L659.2,184.9L659.2,186.8L661.6,189.6L661.5,202.5L655.2,208.9L657.6,207.5L658.8,208L656.7,210.1L657.9,210.5L656.9,212.8L662.3,210.8L664.2,206L660.9,207.7L663,200.1L664.7,198.5L666.3,200.3L671.5,199.6L671.3,202.8ZM658.9,216.1L660.4,215.7L659.9,217.7ZM589,261.1L589.5,258.4L590.6,258.1ZM684.5,243.8L682.3,245.6L680.9,244.9Z" class="m-land"/><path d="M382.3,8.1L382.3,8.1L382.3,8.1ZM380.7,22.6L380.7,22.6L380.7,22.6ZM385.3,24.4L386.2,25.5L384.9,26.3ZM383.4,43.7L386.5,37.2L385.7,37.2L383.3,41.1L381.6,42.6L380.3,41.2L382.7,37.3L386,33.1L385.7,36.1L386.9,35.3L388,31.8L388.7,27.7L392.2,30.6L393.1,32.8L390.1,42L389.2,41.3L390.3,36.7L389.8,35.2L386.7,42.5ZM383.9,33.1L380.2,35.9L379.3,35.5L380.1,33.2L383,32L384.6,30.1ZM395.5,30L396,32.7L394.9,35.7L393.2,35.8L393.9,32.4ZM381.3,95L381.3,95L381.3,95ZM367.8,98.6L372.4,104.6L373.4,106.5L372,108.4L369.3,108L365.2,106.2L358.9,104L356.6,102.1L358.8,99.1L365.1,98.3ZM387,123L391.1,121L392.1,121.7L390.8,124.4L388.9,124.5Z" class="m-land"/><path d="M180.1,163.4L181.1,154.5L185.7,127.9L187.7,119.1L192.3,92.5L197.5,88.5L208.8,80.8L214,76.6L224.8,66.4L228.8,63.2L232.9,59.2L245.3,47.8L254.8,39.5L267.1,27.9L270.8,24.8L277.2,18.6L278.4,19.4L282.5,24.3L286.5,27.7L288.8,30.5L291.7,36.8L294.9,38.6L299.1,40L305.2,43.4L311.9,46.4L314.8,48.8L315.6,50.3L318.9,53.1L316.9,58.3L319.7,54.7L320.5,54.3L324.8,55.2L334.3,54.4L337.3,55.6L342.4,56.4L345.4,56.1L346.7,57.6L350.1,58L352.3,59.6L354.4,64.1L354.4,65.2L351.8,74.6L352.2,78.4L354,80.7L355.3,85.9L354.8,92.3L355.2,97.6L353.9,99.5L353.9,104L355.7,105.5L362.1,114.8L362.1,117.1L359.3,119L362.6,119L366.3,121.9L370.4,124.1L373.7,127.8L376.6,133.4L377.2,136.4L374.4,139.1L372.1,142.1L374.4,140.6L376.7,137.9L378.1,137.5L383.8,139.2L387.7,144L389.6,145.8L391.9,215.7L391.4,217.3L394.3,226.5L397.5,230.5L399.7,235.3L403,239.3L407.7,241L419.2,243L423.5,245.4L424,245.3L425.8,248.6L429,250.3L431,248.3L433.2,250L434.5,253.3L436.2,255.4L440.5,256.2L444.6,255.9L445.8,257L449.9,256.2L460.5,251.2L464.8,251.2L467.5,252L466.9,257.3L469.3,259.4L468.7,259.4L463.9,264.4L459.7,265.2L454.3,269.8L448.9,276.2L445.4,279.2L439.2,282.3L436,282.9L431.9,286.1L431.2,283.5L426.9,284.2L423.7,285.5L430.7,284.7L430.3,287L433.5,286.4L431.5,288.8L433.7,288.6L430,290.8L429.4,288.9L423.4,288.5L423.3,287.4L412.1,289.9L401.4,292.6L397.7,296.1L393.5,298.5L390.9,303.8L391.5,305.3L397.5,306.2L401.8,304.2L401.4,308L402,308.7L402.6,310.2L403.8,311.3L402.2,313.2L397.2,312.6L384.1,315.3L381.9,317.2L380.3,319.9L375.3,318.4L372,318.1L365.9,318.6L360.9,322.7L359.3,325.3L352,328.7L349.8,330.6L349.2,333.2L346.4,330.9L344.2,332L340.3,330.9L339.8,327.1L340.4,326L342,324.9L349.3,325.3L350.4,324.2L350.4,321.6L347.1,320L348.8,318.9L350.5,310.7L354.3,309.2L360.3,304.3L361.4,301.3L361.4,290.4L360.8,288.9L362.4,286.3L364,281.8L366.1,280.7L367.7,276.9L367.7,273.5L366.6,269.8L365,269L363.9,266.8L361.3,264.6L362.8,263.8L367.6,264.2L367.6,267.5L369.8,270.9L371.9,269.7L371.9,272L369.8,273.9L372.5,273.1L373.5,273.8L373.1,277.2L376.7,274.9L377.8,276.8L383.2,279.3L385.4,279.6L386.9,276.2L384.7,272.9L387.3,271.7L389,273.9L391.1,273.8L388.9,270.1L387.3,269.4L385.1,266.5L386.1,266.1L384.5,263.5L385.5,261.2L383.9,262L381.2,261L380.6,257.2L378.5,256.9L374.2,249.5L369,249.5L364.3,248.8L362.8,249.2L362.8,246.2L360.2,247.4L360.2,246.2L354.5,245.9L351.9,244.4L342,244.6L334.3,243L333.3,242.2L327.6,241L326.6,239.8L327.2,237.6L326.2,236.5L323.6,237.1L321,237.8L320.5,235.5L322.2,233L320.6,233.3L320.7,231L323.3,230.4L321.8,228.5L319.7,228.8L317.8,226.5L318.4,224.2L320.5,220.6L319.1,218.3L315.6,215.9L314.7,213.6L317.5,207.3L313,206.8L308.9,207.4L304.5,206.4L301.1,203.2L299.4,199L298.6,194.1L296.4,189.5L293,188.2L291,188.8L284.2,188L280.9,185.9L275.6,184L274.2,182.7L271.7,182.9L271.6,184.4L273.3,187.5L271.5,191.2L269,191.7L266.8,193.8L267,192.3L270.2,188.8L269.5,185.7L267.5,186.7L267.2,190L265,192.5L264.2,195L262.3,194.9L264.1,190.9L259.5,192L257.4,193.7L257.7,195.2L255.3,199.5L252.1,201.4L251.6,201.8L249.1,201.1L246.2,200.8L244.9,198.8L241.8,198.9L235.9,197.8L234.7,195.8L232.2,195.5L229.5,197.1L225.4,197.7L220.8,194.1L219.1,191.6L216.7,190.6L213.6,191.6L212.8,189.7L211.7,187.2L206.7,183.5L201.3,182.7L200.2,183.7L196.6,183.9L195,181.8L184.6,177.5L184.1,174.7L183.1,171.5L183.5,166.3L182.9,164.3ZM389.6,144.7L388.1,143.2L386.7,141.8L386.6,138.8L387.4,135.4L389.2,133.1L389.2,132.7ZM346.9,337L346.9,337L346.9,337ZM384.2,273.2L384.2,273.2L384.2,273.2ZM361.2,258.6L361.2,258.6L361.2,258.6ZM357.6,257.5L357.6,257.5L360.7,255.2L359.7,254.8L356,257.8L353.4,255.6L348.2,253.3L343.5,252.5L339.3,250.6L344,248.8L346.1,251.4L349.7,251.8L348.7,250.3L352.4,248.8L354.4,251.1L358.1,248.9L359.7,251.5L360.2,254.1L360.7,251.5L362.8,252.6L360.7,257.1L358.6,258.2ZM337.8,248.7L338.8,249.5L336.7,251.3L335.7,249.8ZM330.6,245.2L328.5,245.9L327,243.2L328.6,241.8L330.7,242.9ZM306.8,211L303.2,211.6L301.7,211.1L303.8,209.8ZM274.4,186.5L277.4,186L278.3,187.2L274.2,188.7ZM279.2,188.4L279.2,188.4L279.2,188.4ZM436.6,284.7L434.5,284.8L437.1,283.1ZM442.9,282L440.4,284.8L439.2,283.4Z" class="m-land"/><path d="M637.8,202L640.2,202.9L637,206.9L634.3,209.1L635.5,213.5L631.5,214.9L629.5,213.1L628.3,210.7L626.4,209.6L623.8,211.8L624.1,212.9L619.8,212.8L615.4,210.4L616.3,209.4L611.2,210.2L610.5,207.3L608.1,206.3L606.1,206.8L606,203.8L609.6,196.8L610.2,199.7L609.4,202.9L613.1,205.1L613.7,207.7L615.5,208.4L616.5,205.9L620.8,206L624.7,206.9Z" class="m-land"/><path d="M568.3,185.5L566.4,186.3L565.4,188.8L560.5,189.7L559.6,190.7L556.3,189.4L556.1,188.3L549.2,189.6L549.5,191L545.5,191.8L546.9,199.1L545.7,201.2L538.8,206.2L538.2,205.6L538.4,203.6L535.3,203.4L531.6,212L527.2,220.6L527.1,226.3L525.1,230.4L525.7,237.5L524.7,241.5L522.4,243.7L521.1,245.8L521.5,248.7L520,249L518.8,252.2L518.1,250.8L516.7,251.7L516.1,251.8L515.7,252.6L512.5,252.7L510.7,258.6L486.5,261.7L483.9,262L480.2,262.4L474.4,263.4L463.9,264.4L470.3,259.6L473.4,258.2L477.3,254.8L480.7,252.9L480.5,250.3L483.5,244.3L484.2,241.2L486.5,238.7L489.9,236.7L493.1,233L496.4,230.7L497.3,229L500.5,226L504,225.1L513.1,219.7L519.1,215L522.4,209.3L524.1,207.1L524.7,204.7L527.3,201.3L529.6,196.8L530.6,193.6L532.8,191.7L535.9,186.2L541.2,181.5L544.9,177L549.4,174.3L553.3,170.9L558.7,167.6L565.2,162.9L570.1,160L580.4,156.6L588.4,156.4L592.1,157.4L597.3,160.1L598.3,162.1L594.3,162.3L598.4,164.8L599.1,167.7L598.2,170.6L594.6,172.6L593.7,175.5L591.1,177.6L587.9,181.4L584.9,181.7L577.9,180.1L576.3,182L572.9,183.1L571.3,182.6ZM563.2,-10L562.7,-5.5L563.3,-3L561.7,0.9L564.9,5.6L562.9,8L564.2,10L566.6,11L565.9,13.5L571.2,13.8L570.4,17.5L575,22.2L578.4,23.3L580,26.4L575.9,31.3L575.9,32.9L577.2,34.9L577.5,39.5L576.6,43.2L574,43.4L568.3,42.4L562.8,43.7L559.5,44.8L552.6,45.6L549.7,42.7L545.1,41.8L537.4,36.4L540.8,46.9L540.2,48.1L538.4,47.7L534.4,45.5L532.2,43.2L530.5,43.9L533.5,47.9L535.5,51.4L534.7,54.2L531.5,53.7L530.5,55.4L532.9,60.7L530.5,64.6L535,69.5L536.2,73.5L539.9,73.9L541.3,76.3L543.4,77.4L544,80.8L543.8,86.5L545,90.5L547.8,90.7L549.3,88.9L549,85.1L550.5,83.3L551.9,83.4L553.3,85.8L552.7,89.7L553.9,95.6L553.3,96.9L554.9,100L555.8,100.2L556.1,97.1L558.8,98.4L559.7,100.5L562.2,101.2L562.8,99.9L566,99.6L566.5,97.2L570.7,97L573.9,98.6L578.4,101.8L578.5,104.5L580,106.8L581.4,106.5L583.5,103.3L582.6,101.6L581.8,96L583.1,93.8L582.6,89.7L580.9,86.2L579.7,81.1L579.9,79.9L581.9,78.6L581.6,75.2L583.9,73.5L586.4,76L587.4,80L589.7,81.8L583.5,85.2L582.7,87.7L587,90.2L589.1,93.1L589.6,94.9L588.4,96L590.7,95.8L671,72.6L674.7,83.6L670,84.4L665.6,87.4L664,89.9L658.6,91.6L656.8,93.8L657.3,95.2L653.6,102.6L652.9,105.2L650.8,107.8L649.2,112.5L646.9,114.8L646.5,116.9L644.7,119L638,121.7L635.5,121.6L633.4,123.3L629.3,124.5L624.2,127.8L621.2,125.9L618,126.8L610.7,127.1L605.2,128.9L604.1,130.3L599.3,131.1L597.2,130.5L593.5,131.4L591.8,132.5L587.4,132.8L582.9,134.6L577.6,134.6L571.3,137.5L568.8,137.3L566.9,139.6L562.1,140.2L559.4,143.8L556.9,145.8L554.7,154.7L554.8,157.7L553.8,160.2L545,163.7L542.4,165.7L543.5,166.3L538.2,170.3L538,171.8L535,174.6L532,180.4L530.7,184.8L528.6,187.8L526.9,189.2L524.4,189.6L517,187.4L507.9,186.8L510.6,188.3L515,187.7L520.3,189.5L524.5,190.4L525.7,191.7L525.7,194.7L523.9,199.6L520.7,205L518.9,206.8L516.3,213.2L512.6,216.4L509.2,221.4L502.5,225L500.9,224.8L496.6,228L496.3,229.5L490.7,234.4L486.3,236.8L480.6,247.2L477.1,248L472.8,253L468.6,252.7L473.5,254.4L474.2,256.2L472.2,256.8L469.3,259.4L466.9,257.3L467.5,252L464.8,251.2L460.5,251.2L449.9,256.2L445.8,257L444.6,255.9L440.5,256.2L436.2,255.4L434.5,253.3L433.2,250L431,248.3L429,250.3L425.8,248.6L424,245.3L423.5,245.4L419.2,243L407.7,241L403,239.3L399.7,235.3L397.5,230.5L394.3,226.5L391.4,217.3L391.9,215.7L389.6,145.8L390.6,146.5L390.6,145.8L389.6,144.7L389.2,132.7L389.2,132.3L391.9,131.1L392.5,132.6L394.8,133.6L396.3,135.8L397.4,139.5L397.7,135.8L399.5,133.4L396,128.7L397.7,123.8L399.5,122.2L401.6,117.6L400.9,112.7L398,109.5L398.2,104.2L396.4,102.8L392.6,87.5L393.4,85.2L394.8,84.8L392.9,82.6L393.7,80.7L391,79.3L391.8,77.8L390,77.1L387.7,73.4L386.3,68.9L384.5,67.5L394.3,63L399.4,60.1L406,54.9L412.5,47.7L419.8,35.9L420.5,27.5L419.9,19.2L419.1,13.2L416,4.6L414.6,1.3L411,-3.8L405,-9.6L403.9,-10L563.2,-10ZM598.5,144L590.7,142.4L589.4,141.2L593.8,139L599.3,139.2L605.7,138.8L611.9,139.6L622.9,143.3L627.8,144.7L630,147.2L629.7,148.1L623.1,150.2L615.1,150.3L612,150L604,148.1L601.9,145.9ZM641.4,177.8L640,178.6L637.5,182.8L637.1,185.2L638.3,186L635.9,186.7L636.3,182.3L640.1,177L641.9,176.1ZM511.4,218.8L514.7,216.5L512.5,219.4ZM477.9,251.3L479.7,248.1L480.7,248L480.2,252.6L478.7,253.5L474,254L475.4,252.3ZM477.9,250.6L475.3,251.2L477.1,248.8L479.2,248.2Z" class="m-land"/><path d="M-10,100.5L32,-10L130,-10L130,-10L123.7,13.6L122.2,22.6L105.8,101.1L104.5,109.6L95.7,153.4L62.1,144.1L60.7,143.7L56.4,142.5L-10,120L-10,100.5Z" class="m-land"/><path d="M403.2,310.5L404.2,309.4L404.2,309L402.6,309.8L402.6,310.2ZM346.9,337L346.9,337L346.9,337ZM339.4,340L334.6,337.2L335.8,334.2L337.5,333.1L339.8,326L339.8,326L340.4,326L339.8,327.1L340.3,330.9L344.2,332L346.4,330.9L349.2,333.2L349.8,330.6L352,328.7L359.3,325.3L360.9,322.7L365.9,318.6L372,318.1L375.3,318.4L380.3,319.9L381.9,317.2L384.1,315.3L397.2,312.6L402.2,313.2L403.8,311.3L402.6,310.2L402,308.7L401.4,308L404.2,309L404.2,309.4L403.7,310.1L405,313.5L404.5,315L399.7,319.7L392.6,325.2L386.6,328.4L382.7,330.7L374.4,333.9L368.8,336.6L364.5,340L339.4,340Z" class="m-lake"/><path d="M169.5,134.9L168.1,134.6L166.6,132.4L165.1,135.6L165.1,137.9L163.5,138.7L161.2,137.9L160.5,134.3L162,128.9L161.9,126.9L162.9,124.1L164.5,123.3L168.2,119.4L166.9,118.7L163.9,121.6L163,121.4L167.1,115L166.9,111.1L162.9,112.2L162.5,114.4L160.3,115.9L160.5,112.5L162.1,109.4L162,104.8L160.4,103.3L158.6,105.3L158.4,104.1L160.3,101.8L157.3,100.4L156.9,102.2L154.9,105.2L153,102.9L153.1,100.3L152.1,96.2L149.8,93.8L149.8,91.5L146.4,85.8L145.9,81.8L148,80.7L152.3,80.1L149.3,78.7L145.6,78.7L143.2,75.1L144.4,71.9L147.6,68L148.8,64.4L150.3,62L151.7,61.9L154,63.6L157.5,64.4L161.2,68.2L161.9,67.2L158.2,63L158.3,60.7L163.5,53.3L163.5,55.2L165.6,56.1L161.7,57.6L159.5,61.3L160.9,63.2L162.1,61.9L164.4,61.6L165.5,60.7L164.8,62L162,62.2L163,68.6L162.3,69.6L163.5,72.5L163.9,77.2L165.9,83.4L164.4,86.1L166.2,91.1L166.8,99.6L166.5,101.1L167.8,106.7L167.1,107.7L169,110.4L168,110.6L169.8,115.9L169.8,118.5L171.7,120.8L171.8,123.1L169.9,125.4L168.8,133.6ZM155.3,96.2L156.4,95.6L156.3,91.7L154.6,92.9ZM167.4,123.4L164.3,124.7L165,126Z" class="m-lake"/><path d="M401.8,304.2L397.5,306.2L391.5,305.3L390.9,303.8L393.5,298.5L397.7,296.1L401.4,292.6L412.1,289.9L423.3,287.4L423.4,288.5L429.4,288.9L430,290.8L433.7,288.6L431.5,288.8L433.5,286.4L430.3,287L430.7,284.7L423.7,285.5L426.9,284.2L431.2,283.5L431.9,286.1L436,282.9L439.2,282.3L445.4,279.2L448.9,276.2L448.5,278.2L441.5,284.7L442.1,286.2L444.2,285.3L443.8,286.8L446,286.6L443,290.6L444.2,292L444.5,295.8L441.8,296.7L437.7,299.7L437.2,300.8L432.9,302.6L423.1,303.2L420.3,301.9L414.8,301.4L410.5,301.6ZM436.6,284.7L437.1,283.1L434.5,284.8ZM442.7,286.9L442.7,286.9L442.7,286.9ZM442.9,282L439.2,283.4L440.4,284.8ZM445,280.7L445,280.7L445,280.7Z" class="m-lake"/><path d="M340.4,326L339.8,326L343.2,323.8L344.9,317.8L347.1,317.4L347.1,320L350.4,321.6L350.4,324.2L349.3,325.3L342,324.9Z" class="m-lake"/><path d="M142.2,75.6L140.4,77.1L139.1,76.8L138.4,73.9L137.7,74.9L134,74.8L131.2,73L129.6,69.9L126.2,67.1L124.5,64.4L128.6,64.7L128,63.3L132.1,63.6L131.8,59.2L133.4,58.1L131.6,56.5L134.4,56L135,53.4L134.7,51L137.9,51L140.6,52.8L135.4,55.5L136.6,56.5L135.9,59.4L137.8,59.1L142,56.6L142.7,57.6L140.8,59.8L137.9,60.3L137.7,61.4L133.6,63.1L135.9,66.8L135.2,69.7L136,72.2L140.8,71.4Z" class="m-lake"/><path d="M316.9,252.3L313.7,252.5L312,255.8L311.9,258.1L314.5,260L309.7,261L307.5,262.4L307.3,267.6L305.5,271.7L304.4,272L305.7,268.3L303.4,272.3L304.1,268.6L303.8,264.1L300.3,268.8L297.1,269.4L295.9,273.1L294.3,273.3L293.9,279.3L293.3,281.5L289.2,286.6L290.2,288.5L290.5,292.7L288.7,295.6L292.3,308.5L292.6,313.8L291.1,321.3L289.2,325.3L286.8,328.2L284.2,332.9L282.5,333.9L277.8,336.3L275,336.8L271.2,334.7L269.7,331.6L268.9,327L267.5,324.2L267.7,321.2L268,317.1L268.4,311.5L267.1,306.9L267.5,301.6L271.5,292.9L271.2,288.7L273.2,284.4L274.9,282.6L274.6,279.2L278.4,271.2L276.9,269.2L274.3,269.4L271.3,273.3L268.5,275.4L268.2,272.4L271.2,267.3L274.5,265.7L274.6,264.6L274.7,263.1L278.2,259.2L281.2,254.1L284.5,250.6L285.5,252.6L288.3,249.4L291.4,249.5L289.1,252.8L290.1,254.3L291.3,251.8L294,250.4L296.2,247.6L299.8,248.5L301.4,247.5L305.1,246.9L306.7,245.1L309.8,245.6L312.4,246.8L316.9,250.8ZM306.4,252.6L304.7,254.4L306.3,254.4ZM297.4,264.5L297.4,264.5L297.4,264.5ZM285.1,258.5L285.1,258.5L285.1,258.5ZM283.3,260.7L280.5,263.1L277.6,267.4L277.5,269.3L279,270.1L282.5,265.1L283.8,262.2Z" class="m-lake"/><path d="M323.6,237.1L323.1,237.5L319.9,238.9L319.4,237.7L316.3,238L313.8,237.2L313.9,233.4L315,231.6L310.4,231.8L305.7,233.1L302.7,232.5L298,232.7L292.2,235.7L290.6,237.1L287.5,236.6L285,234.9L282.9,235.5L280.4,235L280,233.1L276.7,228.3L273.8,226.6L268.8,225.1L265.5,227.8L265.7,224.8L264,220.9L263.6,220.1L262.1,219.3L257.7,223L255.6,223.2L252.9,225.2L245.6,226.3L240.7,228.8L238,229.7L236.4,229.9L232.6,227.2L229.8,228.8L232.6,222.3L230.2,221.3L227.4,222.8L226.4,222.3L222.1,224.4L215.8,225.1L213.4,223.3L213.5,222.6L220.8,218.2L233.2,208.4L237,206.6L248.4,203.7L251.6,202.1L252.1,201.4L255.3,199.5L257.7,195.2L257.4,193.7L259.5,192L264.1,190.9L262.3,194.9L264.2,195L265,192.5L267.2,190L267.5,186.7L269.5,185.7L270.2,188.8L267,192.3L266.8,193.8L269,191.7L271.5,191.2L273.3,187.5L271.6,184.4L271.7,182.9L274.2,182.7L275.6,184L280.9,185.9L284.2,188L291,188.8L293,188.2L296.4,189.5L298.6,194.1L299.4,199L301.1,203.2L304.5,206.4L308.9,207.4L313,206.8L317.5,207.3L314.7,213.6L315.6,215.9L319.1,218.3L320.5,220.6L318.4,224.2L317.8,226.5L319.7,228.8L321.8,228.5L323.3,230.4L320.7,231L320.6,233.3L322.2,233L320.5,235.5L321,237.8ZM233.2,221.6L233.2,221.6L233.2,221.6ZM234.4,224.4L234.4,224.4L234.4,224.4ZM236.2,222.7L236.2,222.7L236.2,222.7ZM238,220.3L238,220.3L238,220.3ZM274.4,186.5L274.2,188.7L278.3,187.2L277.4,186ZM260.9,204.1L265.1,202.3L266.9,199.4L263.3,200.6L257.5,203.4L257.3,205.7ZM263.6,220.1L264,220.9L266,221.5L265.8,223.7L269.1,221L269.2,219.9L272.4,217.9L272.5,216.4L276.1,215.9L274.7,214.7L271.2,214.4L267,215.9ZM279.2,188.4L279.2,188.4L279.2,188.4ZM306.8,211L303.8,209.8L301.7,211.1L303.2,211.6Z" class="m-lake"/><path d="M323.6,237.1L326.2,236.5L327.2,237.6L326.6,239.8L327.6,241L333.3,242.2L334.3,243L342,244.6L351.9,244.4L354.5,245.9L360.2,246.2L360.2,247.4L362.8,246.2L362.8,249.2L364.3,248.8L369,249.5L374.2,249.5L378.5,256.9L380.6,257.2L381.2,261L383.9,262L385.5,261.2L384.5,263.5L386.1,266.1L385.1,266.5L387.3,269.4L388.9,270.1L391.1,273.8L389,273.9L387.3,271.7L384.7,272.9L386.9,276.2L385.4,279.6L383.2,279.3L377.8,276.8L376.7,274.9L373.1,277.2L373.5,273.8L372.5,273.1L369.8,273.9L371.9,272L371.9,269.7L369.8,270.9L367.6,267.5L367.6,264.2L362.8,263.8L361.3,264.6L363.9,266.8L365,269L366.6,269.8L367.7,273.5L367.7,276.9L366.1,280.7L364,281.8L362.4,286.3L360.8,288.9L361.4,290.4L361.4,301.3L360.3,304.3L354.3,309.2L350.5,310.7L347.8,297.9L347.3,293L345.2,290L342,288.8L336.5,291.8L335.4,295.1L333.2,296.2L332.6,297.7L329.4,296.9L327.8,295.3L329,290.5L332.8,288.7L334.5,284.2L337.2,282L337.9,273.8L335.8,270L335.9,267.8L337.5,267.4L336.5,262.9L335.5,262.1L326.1,257.8L324.6,255.5L321.5,254.7L316.9,252.3L316.9,250.8L319.1,246.7L320.6,248.3L323.3,248L328.4,248.9L329.5,247.8L328,247L327.5,244.7L324.9,244.3L325.5,242L324.1,238.3L323.1,237.5ZM337.8,248.7L335.7,249.8L336.7,251.3L338.8,249.5ZM334.7,247.9L332.7,246L330.5,249.3L335.2,249.4ZM330.6,245.2L330.7,242.9L328.6,241.8L327,243.2L328.5,245.9ZM326.5,242.1L326.5,242.1L326.5,242.1ZM326.6,240.6L326.7,237.6L325.7,236.8L324.6,237.9ZM321.6,252L321.6,252L321.6,252ZM357.6,257.5L357.6,257.5L358.6,258.2L360.7,257.1L362.8,252.6L360.7,251.5L360.2,254.1L359.7,251.5L358.1,248.9L354.4,251.1L352.4,248.8L348.7,250.3L349.7,251.8L346.1,251.4L344,248.8L339.3,250.6L343.5,252.5L348.2,253.3L353.4,255.6L356,257.8L359.7,254.8L360.7,255.2ZM361.2,258.6L361.2,258.6L361.2,258.6ZM384.2,273.2L384.2,273.2L384.2,273.2Z" class="m-lake"/><path d="M466,137L468.9,133.3L473.7,129.4L472.9,131.4L476.1,129.9L475.8,131.4L473.2,133.6L473.8,134.7L476.4,132.5L478.2,132.2L474.4,135.7L469,142.7L469.7,140.4L471.4,138.7L472.4,134.8L470.7,136.5L467.5,142.2L466.6,142.3L465,149.2L466,154.7L463.4,157.3L462.6,159.2L460.7,159.1L463.3,156.2L465.1,155.2L464.6,146.2L460.9,151.9L463.6,141.4L463,139.6Z" class="m-lake"/><path d="M184.1,174.7L182.6,174.5L180.5,172.2L176.4,173L177.2,168.6L178.4,167.3L181.3,167.4L182.7,165L181.5,163.6L187.6,159.7L186.2,159.1L180.8,161.6L180.9,158.2L182.9,158.2L183.1,159.8L184.7,159.3L185.5,157.5L188.5,157.2L189.2,155.8L188.3,152.6L189.4,151.7L190.4,157.5L191.8,157.8L191.9,160.4L190.8,161L193.4,163L194.9,166.2L194.1,168.4L192.4,163.2L189.1,162.6L184.9,163.8L184.7,165L187.2,165L188.7,167.9L190.3,167.4L191.4,169.5L193.8,170.2L190.1,171.5ZM185.2,168.1L184.4,169.8L187.1,171.4L188.6,168.3Z" class="m-lake"/><path d="M276.2,163L275.1,164.8L274.7,169.6L273.5,173.3L271,173.5L270,174.5L268.8,171L267.6,173.6L265.3,171.9L267,169L263.4,171.7L262.6,169.7L264,170.2L263.8,166.5L262.8,167.1L262,165.2L263.9,165.3L265.1,162.8L264.9,160.2L267.1,157L269.1,156L273.2,159L272.5,155.9L275.1,159.5L273.9,162.1L275.4,161.4ZM269.6,161.3L266.9,164.5L268.4,164.6ZM271.4,169.4L271.4,169.4L271.4,169.4Z" class="m-lake"/><path d="M130.2,-10L127.7,-8L126,-8.1L123.1,-3.8L117.6,-2.5L115.8,-0.7L114.9,-2.1L112.1,0.2L112.9,-4.3L114.4,-5L116.9,-10L117.2,-10L117.2,-10L116.1,-4.9L116.8,-4.3L119.7,-7L123.1,-8.5L123.6,-10L130.2,-10Z" class="m-lake"/><path d="M452.1,302.3L448.9,303.7L447.1,302Z" class="m-lake"/><path d="M262.3,285L261.4,289.1L259.7,290.1L259.6,285.6L262,282Z" class="m-lake"/><path d="M483.9,262L485.2,264.1L486.6,262.4L487.2,268L486.2,277.9L485.6,281.7L486.8,288L484.5,281.5L485.6,277.2L483.7,269.9Z" class="m-lake"/><path d="M493.6,188.8L492,188.2L489.7,185.9L489.9,183.2L493.9,183.1L497.1,184.9L497,188Z" class="m-lake"/><path d="M432.7,316.2L431.3,320.8L430.8,320.4Z" class="m-lake"/><path d="M435.8,320.5L435.2,319.8L434.1,311.2L435.4,314.9Z" class="m-lake"/><path d="M441.2,318.6L438.8,316.5L436.9,312.9L437.3,309.8L438.7,315Z" class="m-lake"/><path d="M450.6,34.7L448.2,36.1L446.8,35.1L442.1,34.4L440.5,30.8L442.5,29.1L446.4,30.2L447.4,32.4L450,32.5Z" class="m-lake"/><path d="M379.3,242.6L383.4,242.9L384.9,241L390.6,240.5L393.2,241.5L393.3,244.1L391.8,244.6L389.2,243.5L386.1,244.7L385.5,243.3L381.4,243.7Z" class="m-lake"/><path d="M420.6,34.7L422.4,30.8L422.1,26.2L423.9,28.7L423.6,29.9L427.7,33.4L427.7,34.5L425.7,35.1Z" class="m-lake"/><path d="M430,86.1L429.9,84.6L432.1,84.1L432.8,82.1L436.3,81.1L439.4,80.8L440.8,82.2L445.6,80.3L445.2,81.4L442.8,83.6L440.2,84.5L441.6,85.2L446.5,85.1L450.4,84L447.5,86.1L443.5,86.9L442.1,86.3L437.6,86.3L434.8,89.5L432.1,90.5L429.8,89.2L431.9,87.1L431.8,85.6Z" class="m-lake"/><path d="M429.9,84.6L430,86.1L420.9,90.6L416.9,90.8L412.8,89.6L413.2,88L410.5,87.4L413.4,84.6L418.3,84L421.2,81.9L421.6,80.3L420.1,78.2L422.4,79.2L425,78.6L423.5,76.4L429.3,76.8L427.6,78L426.9,80.3L422.4,86.3Z" class="m-lake"/><path d="M424,95.2L423.6,96.8L421.5,98.8L421.2,101.1L420.5,97.4L421.1,92.4L424.5,90.3L425.5,91.7L423.4,93.4Z" class="m-lake"/><path d="M262.5,100.8L265.9,98.5L267.6,99.5L269.9,99.3L268.3,101.8Z" class="m-lake"/><path d="M585.4,51.5L585.2,52.7L586.9,53.8L585.4,55L581.2,54.8L582.1,56.6L579.9,57.1L579,58.9L575,59.1L573.9,56.6L567.8,55.7L568.4,58.3L565.3,60.5L562,63.9L561.8,65.5L563.4,66.3L565.1,69.8L566.7,71L559.8,71L559.2,69.9L562.1,68.5L561.2,66.8L560.8,62.7L558.3,61.7L556.9,59.3L553.5,58.5L547.1,53.7L546.9,52.5L544.5,51.5L546.3,53.8L545.8,55.9L547,59.4L544,55.8L542.6,53.4L542,50.5L543.2,49.8L542.5,46.5L541.2,44.5L540.9,40.7L543.9,42.4L543,44.5L543.4,46.3L547.4,50.5L547.8,52.4L551.7,56.2L555.1,57.4L557.8,59.5L560,59L561.9,59.7L562.4,57.7L565.9,57.3L563,54.5L560.4,50.8L558.5,50.4L558.3,47.4L563.1,52.9L564.7,56L567.3,55.4L570.1,53.6L572.7,53.4L571,51.9L569.4,52.6L568.9,45L567.5,42.6L569.5,43.7L569.8,46.7L571.6,48.6L578.6,53.5L580.4,53.5L582.7,51.8Z" class="m-lake"/><path d="M234.7,137.8L236.8,136.1L239.9,137.6L245.1,134.1L247.2,136.2L245.7,137.2L240.3,138.8L235,138.9Z" class="m-lake"/><path d="M459.6,192.6L457.7,193.6L453.9,190.5L454.3,194.6L452.4,195.6L451.8,194.1L452.9,189.9L451.1,191.9L451.3,194.2L447.8,194.1L449,191L450.4,190.5L452.2,188.1L454.2,187.9L456,186.2L458.9,185.6L458.7,189L461.4,190.6L462.6,192.3L465.7,193.5L464.3,194.4L460,191.8Z" class="m-lake"/><path d="M462.5,53.1L465.3,50.9L469.9,49.6L473.2,48.1L473,50.4L471.1,52.5L464.6,55.9L462.4,55.8L458.3,57.8L457.8,57.1L460.2,55.7L458.8,54.3L460.5,54.5Z" class="m-lake"/><path d="M429.7,312.6L429.7,312.6L429.7,312.6Z" class="m-lake"/><path d="M441.4,312.9L441.4,312.9L441.4,312.9Z" class="m-lake"/><path d="M444.6,312.3L444.6,312.3L444.6,312.3Z" class="m-lake"/><path d="M184.9,210.1L183,212.4L180.7,210.5L180,211.9L179.3,209.6L184.2,208.1Z" class="m-lake"/><path d="M244.2,181.4L241.9,184.6L239.1,183.1L239.9,180.6L241.2,182.2Z" class="m-lake"/><path d="M446.4,226.1L446.2,229.9L442.1,229.8L442.9,227.1L445.8,224.7Z" class="m-lake"/><path d="M609,256.9L608.8,258.4L606.3,259.7L605.8,257.6Z" class="m-lake"/><path d="M585.3,227.5L586,223.5L586.9,222.6L587,225.6Z" class="m-lake"/><path d="M517.5,164.6L514.9,160.8L513.5,161.4L513.9,163.6L511.9,163.6L511.8,166.2L510.6,164.9L508.8,165.9L507.1,164.3L506,167.1L506.8,162.4L509.5,163.9L511.4,160.6L513.4,160.3L512.7,155.9L514.7,159.7L516.8,160.5L520.7,163.3L521.7,166.2L520.7,166.4L519.1,162.8Z" class="m-lake"/><path d="M689.6,126.4L691,126L689.2,128.5L688.5,131.1L684.1,141.2L680.8,142.3L683.4,139.1L687.8,130.6L687.4,129.1Z" class="m-lake"/><path d="M254.1,81.5L255.2,79.3L256.5,80.2L257.9,79.2L263.4,82.4L258.8,83.9L256.3,82.1Z" class="m-lake"/><path d="M211.6,132.8L210.6,133.4L207.9,129.2L209.1,127.5L212.7,128.4L212.8,131.1Z" class="m-lake"/><path d="M206.4,75.8L202.8,75.6L199.1,73.5L198.1,71.8L198.8,70.4L201.2,69.3L202.9,69.9L201.8,71.3L202.5,72.5L209.1,72.8L209.3,74.8Z" class="m-lake"/><path d="M500.7,92.5L502.1,92.6L501.4,94.3L501.9,97.2L503.1,99.3L500.5,97.4L498.2,97L497.4,94.5L495.9,97L495.2,95.6L497.7,93.7L496.5,91.6L498.9,92.7Z" class="m-lake"/><path d="M92.8,19L89.8,18.5L86.8,21.1L83.2,21.2L81.9,19.2L83.9,14.3L88.8,14.6L91.7,15.5L93,17.1Z" class="m-lake"/><path d="M192.1,230.9L190.6,233.3L188.7,232.3L188.6,229.2L191.9,228.6Z" class="m-lake"/><path d="M517.8,286.8L518.6,288.5L515.7,287.1L516.5,285.1Z" class="m-lake"/><path d="M395.1,283.1L394.1,285L392.9,281.3L396.5,276.3L399.3,279.9L398.8,281.4Z" class="m-lake"/><path d="M214,53.4L216.3,55.6L213.7,55.3L212.5,57L207.1,57.6L206.5,59.1L202.2,60.6L202.9,58.9L204.4,58.3L206.5,56L207,53L209.7,52.7Z" class="m-lake"/><path d="M703.4,142.7L701,146.3L701.5,143.3Z" class="m-lake"/><path d="M196.7,34.1L194.4,37.5L192.2,37.5L192.9,36.1L195.4,34.2Z" class="m-lake"/><path d="M201.3,182.7L202.1,180.6L200.5,178.1L202.7,176.5L204.3,179.4L203.4,181.9L209.4,182L209.8,182.4L208.2,183.7L211.1,184.5L211.7,187.2L213.5,188.6L212.8,189.7L211.5,188.3L207.2,187.4L205.4,185.6L208.7,187.2L210.4,185.9L206.2,183.8L204.1,184.3Z" class="m-lake"/><path d="M187.6,22.8L188.3,21L190.9,21.1L191.9,20.1L195.9,19.3L196.3,19.8L193.1,20.7L193,23.4L189.8,22.4Z" class="m-lake"/><path d="M-3.1,153.3L-2.6,153.5L-0.7,154.2L1.1,156.4L3.5,155.7L4.2,153.9L7.3,155.7L9.2,154.8L13.8,156.8L14.6,155.9L17.1,156.3L20,155.7L20.7,153.6L23.4,153.3L24.1,157.8L23,162.6L23.1,159.1L22.5,156.1L19.8,158L16.8,157.4L13.3,158.2L8.8,155.9L5.1,155.8L-0.8,158.9L0.2,156.1Z" class="m-lake"/><path d="M58.3,164.1L60.5,162L62.5,164.1L64.4,164.7L69.3,163.7L72.5,165.4L74.4,167.8L73.2,172.2L76,173.3L76.1,171L77.6,171.4L77.3,174.4L78.5,175.9L77.9,178.1L81.5,180.2L91.6,181.3L91.5,182L87.5,183.3L85.1,182.3L80.4,182.2L79.4,180.4L76.7,178.5L74.2,178.2L76.1,176.8L76.1,174.9L72.7,172.4L73.4,167.9L70.5,165.2L68.6,164.7L65.8,165.4L61.7,165L61.1,163.3Z" class="m-lake"/><path d="M177.8,191.1L180,193L179.9,194.1L175.3,193.7L173.1,192.2L176,190Z" class="m-lake"/><path d="M177.1,189.1L179.8,188.4L183.3,188.6L183.6,189.8L181.9,191L178.9,190.9Z" class="m-lake"/><path d="M429.8,214.6L432.7,213.3L432.3,214.4L434.8,215L434.8,222.1L437.4,222.7L436.5,223.9L433.9,222.6L432.6,219.3L430.5,217.9Z" class="m-lake"/><text x="238" y="277.7" class="m-reg">UNITED STATES</text><g class="pin pin-box" data-c="toronto" tabindex="0" role="button" aria-label="Toronto area: Toronto, Hamilton and Thorold"><path d="M382.3,316L381.7,288.9L407.2,288L408.3,315.1Z" class="m-gh"/></g><g class="pin pin-talk" data-c="winnipeg" tabindex="0" role="button" aria-label="Winnipeg, MB"><circle cx="155.6" cy="147.7" r="14" class="pin-hit"/><circle cx="155.6" cy="147.7" r="9" class="pin-halo"/><circle cx="155.6" cy="147.7" r="5" class="pin-dot"/><text x="165.6" y="137.7" text-anchor="start" class="pin-lab">Winnipeg</text></g><g class="pin pin-talk" data-c="ottawa" tabindex="0" role="button" aria-label="Ottawa, ON"><circle cx="448.9" cy="256.9" r="14" class="pin-hit"/><circle cx="448.9" cy="256.9" r="9" class="pin-halo"/><circle cx="448.9" cy="256.9" r="5" class="pin-dot"/><text x="439.9" y="273.9" text-anchor="end" class="pin-lab">Ottawa</text></g><g class="pin pin-home" data-c="montreal" tabindex="0" role="button" aria-label="Montréal, QC"><circle cx="479.7" cy="252.2" r="14" class="pin-hit"/><circle cx="479.7" cy="252.2" r="9" class="pin-halo"/><circle cx="479.7" cy="252.2" r="5" class="pin-dot"/><text x="488.7" y="270.2" text-anchor="start" class="pin-lab">Montréal</text></g><g class="pin pin-talk" data-c="quebec" tabindex="0" role="button" aria-label="Québec City, QC"><circle cx="510" cy="221" r="14" class="pin-hit"/><circle cx="510" cy="221" r="9" class="pin-halo"/><circle cx="510" cy="221" r="5" class="pin-dot"/><text x="501" y="212" text-anchor="end" class="pin-lab">Québec City</text></g><g class="pin pin-talk" data-c="halifax" tabindex="0" role="button" aria-label="Halifax, NS"><circle cx="627.3" cy="244.2" r="14" class="pin-hit"/><circle cx="627.3" cy="244.2" r="9" class="pin-halo"/><circle cx="627.3" cy="244.2" r="5" class="pin-dot"/><text x="637.3" y="234.2" text-anchor="start" class="pin-lab">Halifax</text></g></svg><figure class="cclose-box"><figcaption>Toronto area</figcaption><svg class="cclose" viewBox="0 0 300 200" role="img" aria-labelledby="cclose-t"><title id="cclose-t">Close-up of the Toronto area: Toronto, Hamilton and Thorold</title><rect width="300" height="200" class="m-water"/><path d="M166.8,210L185,201.1L201.3,192.7L213.4,181.6L217.4,176L213.3,170.5L213.3,167.7L209.2,165L205.2,162.2L205.1,159.5L201,151.2L201,148.4L197,145.7L200.9,117.9L196.8,109.7L188.6,90.3L204.7,81.9L224.7,70.7L236.7,65.1L264.7,64.8L292.8,64.4L310,64.1L310,210Z" class="m-other"/><path d="M310,9.5L296,11.7L280.1,14.7L268.2,20.4L256.2,23.3L252.2,20.6L240.3,23.5L228.3,26.4L208.4,29.3L200.4,32.1L188.4,43.2L172.5,57.1L160.5,62.7L156.5,62.7L152.5,65.5L148.4,68.2L140.4,73.8L140.4,76.5L136.4,82.1L132.4,93.1L120.2,112.5L120.2,115.3L124.2,123.6L136.3,126.4L148.4,129.2L160.5,129.2L168.6,131.9L172.7,129.1L180.7,123.6L200.9,117.9L197,145.7L197,148.4L201,151.2L201.1,153.9L201.1,159.5L205.2,162.2L213.3,170.5L213.3,173.3L213.3,176L201.2,184.4L193.1,184.5L185,181.7L176.8,181.7L164.7,179L140.3,184.6L132.2,184.5L128.1,184.5L124.1,184.5L103.7,190L83.4,192.6L67.1,195.3L63,200.8L54.8,206.2L50.7,209L50.7,210L-10,210L-10,-10L310,-10Z" class="m-land"/><path d="M209.2,165L213.2,159.4L217.3,156.6L217.2,153.8L209.1,151.1L205.1,153.9L205.1,159.5L205.2,162.2L209.2,162.2ZM50.7,210L50.7,209L54.8,206.2L63,200.8L67.1,195.3L83.4,192.6L103.7,190L124.1,184.5L128.1,184.5L132.2,184.5L140.3,184.6L164.7,179L176.8,181.7L185,181.7L193.1,184.5L201.2,184.4L213.3,176L213.3,173.3L213.3,170.5L205.2,162.2L201.1,159.5L201.1,153.9L201,151.2L197,148.4L197,145.7L217.2,151.1L217.2,153.8L217.3,156.6L213.3,162.2L217.4,170.5L217.4,178.8L221.5,187.1L221.6,192.6L217.6,198.2L205.4,203.8L202.4,210L50.7,210Z" class="m-lake"/><path d="M310,101.8L297.4,100.3L265.2,100.8L241.1,106.6L200.9,117.9L200.9,117.9L180.7,123.6L172.7,129.1L168.6,131.9L160.5,129.2L148.4,129.2L136.3,126.4L124.2,123.6L120.2,115.3L120.2,112.5L132.4,93.1L136.4,82.1L140.4,76.5L140.4,73.8L148.4,68.2L152.5,65.5L156.5,62.7L160.5,62.7L172.5,57.1L188.4,43.2L200.4,32.1L208.4,29.3L228.3,26.4L240.3,23.5L252.2,20.6L256.2,23.3L268.2,20.4L280.1,14.7L296,11.7L310,9.5L310,101.8Z" class="m-lake"/><text x="205.8" y="84.9" class="m-lk">Lake Ontario</text><g class="pin pin-home" data-c="toronto" tabindex="0" role="button" aria-label="Toronto, ON"><circle cx="163.4" cy="62" r="14" class="pin-hit"/><circle cx="163.4" cy="62" r="9" class="pin-halo"/><circle cx="163.4" cy="62" r="5" class="pin-dot"/><text x="173.4" y="50" text-anchor="start" class="pin-lab">Toronto</text></g><g class="pin pin-home" data-c="hamilton" tabindex="0" role="button" aria-label="Hamilton, ON"><circle cx="108.5" cy="121.9" r="14" class="pin-hit"/><circle cx="108.5" cy="121.9" r="9" class="pin-halo"/><circle cx="108.5" cy="121.9" r="5" class="pin-dot"/><text x="96.5" y="113.9" text-anchor="end" class="pin-lab">Hamilton</text></g><g class="pin pin-home" data-c="thorold" tabindex="0" role="button" aria-label="Thorold, ON"><circle cx="183.7" cy="143.5" r="14" class="pin-hit"/><circle cx="183.7" cy="143.5" r="9" class="pin-halo"/><circle cx="183.7" cy="143.5" r="5" class="pin-dot"/><text x="195.7" y="161.5" text-anchor="start" class="pin-lab">Thorold</text></g></svg></figure><p class="clegend"><span class="lg lg-home"></span>Studied or worked <span class="lg lg-talk"></span>Presented</p></div></div><div class="cright">
+        <div class="cpills" role="group" aria-label="Cities"><button type="button" class="cpill" data-c="winnipeg" aria-pressed="false">Winnipeg</button><button type="button" class="cpill" data-c="hamilton" aria-pressed="false">Hamilton</button><button type="button" class="cpill" data-c="toronto" aria-pressed="false">Toronto</button><button type="button" class="cpill" data-c="thorold" aria-pressed="false">Thorold</button><button type="button" class="cpill" data-c="ottawa" aria-pressed="false">Ottawa</button><button type="button" class="cpill" data-c="montreal" aria-pressed="false">Montréal</button><button type="button" class="cpill" data-c="quebec" aria-pressed="false">Québec City</button><button type="button" class="cpill" data-c="halifax" aria-pressed="false">Halifax</button></div>
+        <div class="cpanel" id="cp-winnipeg" data-c="winnipeg"><h3>Winnipeg, MB</h3><ul class="cline"><li><span class="ctag ct-talk">Talk</span><span class="ctalk">Canadian Public Health Association conference, 2025</span></li></ul></div><div class="cpanel" id="cp-hamilton" data-c="hamilton"><h3>Hamilton, ON</h3><ul class="cline"><li><span class="ctag ct-study">Study</span>MPH and MSc, McMaster University</li><li><span class="ctag ct-work">Work</span>Statistician, McMaster School of Nursing</li><li><span class="ctag ct-research">Research</span>Public health workforce · Serious illness conversations</li></ul></div><div class="cpanel" id="cp-toronto" data-c="toronto"><h3>Toronto, ON</h3><ul class="cline"><li><span class="ctag ct-work">Work</span>Ontario HIV Treatment Network</li><li><span class="ctag ct-research">Research</span>Public Health Ontario</li><li><span class="ctag ct-talk">Talk</span><span class="ctalk">Public Health Ontario Rounds, 2023</span></li></ul></div><div class="cpanel" id="cp-thorold" data-c="thorold"><h3>Thorold, ON <span class="csub">Niagara Region</span></h3><ul class="cline"><li><span class="ctag ct-work">Work</span>Epidemiologist and program evaluator, Niagara Region Public Health</li></ul></div><div class="cpanel" id="cp-ottawa" data-c="ottawa"><h3>Ottawa, ON</h3><ul class="cline"><li><span class="ctag ct-talk">Talk</span><span class="ctalk">CAHSPR conference, 2024 and 2025</span></li></ul></div><div class="cpanel" id="cp-montreal" data-c="montreal"><h3>Montréal, QC <span class="csub">Now</span></h3><ul class="cline"><li><span class="ctag ct-study">Study</span>PhD, McGill University</li><li><span class="ctag ct-work">Work</span>Public Health Agency of Canada</li><li><span class="ctag ct-research">Research</span>Cancer screening and immigration</li><li><span class="ctag ct-talk">Talk</span><span class="ctalk">CSEB conference, 2025</span></li></ul></div><div class="cpanel" id="cp-quebec" data-c="quebec"><h3>Québec City, QC</h3><ul class="cline"><li><span class="ctag ct-talk">Talk</span><span class="ctalk">Canadian Collaborative Mental Health Care Conference, 2022</span></li></ul></div><div class="cpanel" id="cp-halifax" data-c="halifax"><h3>Halifax, NS</h3><ul class="cline"><li><span class="ctag ct-talk">Talk</span><span class="ctalk">Canadian Public Health Association conference, 2024</span></li></ul></div>
+      </section>
+
+      <section id="about" class="about">
+        <h2 class="sh">About</h2>
+        <div class="prose">
+          <p>I'm an epidemiologist and PhD candidate at McGill University, working with <a href="https://sites.google.com/view/erin-strumpf" target="_blank" rel="noopener">Professor Erin Strumpf</a>. Before my PhD, I led COVID-19 epidemiology at Niagara Region Public Health, evaluated community HIV programs at the Ontario HIV Treatment Network, and worked at the Public Health Agency of Canada.</p>
+          <p>I also represent students on the board of the Canadian Society for Epidemiology and Biostatistics, where I contribute to its equity, diversity and inclusion working group.</p>
+        </div>
+      </section>
+
+      <div class="record">
+      <section id="research" class="rec">
         <details class="fold">
-        <summary><h2>Research</h2></summary>
+        <summary><h2>Research</h2><span class="pv">Cancer screening, the public health workforce, and two earlier projects</span></summary>
         <div class="tiles"><div class="tile tc soon"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="var(--tc)"/><rect x="12" y="20" width="5" height="14" rx="1" fill="var(--paper)"/><rect x="20" y="13" width="5" height="21" rx="1" fill="var(--paper)"/><rect x="28" y="24" width="5" height="10" rx="1" fill="var(--paper)"/></svg><span><span class="k">Dissertation</span><span class="t">Cancer screening and immigration</span></span><span class="go txt">Soon</span></div><a class="tile tw" href="research-workforce.html"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="var(--tc)"/><circle cx="16" cy="19" r="4" fill="var(--paper)"/><circle cx="30" cy="19" r="4" fill="var(--paper)"/><circle cx="23" cy="16" r="5" fill="var(--paper)"/><path d="M9 33q0-8 7-8t7 8zM23 33q0-8 7-8t7 8z" fill="var(--paper)"/><path d="M15 34q0-11 8-11t8 11z" fill="var(--paper)"/></svg><span><span class="k">Workforce</span><span class="t">The public health workforce</span></span><span class="go">→</span></a><div class="tile tl soon"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="var(--tc)"/><path d="M10 25h6l3-6 5 12 3-6h9" fill="none" stroke="var(--paper)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span><span class="k">Behavioural intervention</span><span class="t">Healthy lifestyle program</span></span><span class="go txt">Soon</span></div><div class="tile ts soon"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="var(--tc)"/><rect x="10" y="12" width="20" height="13" rx="5" fill="var(--paper)"/><path d="M14 24l-2 6 7-5z" fill="var(--paper)"/><rect x="18" y="22" width="18" height="12" rx="5" fill="none" stroke="var(--paper)" stroke-width="2"/></svg><span><span class="k">Implementation science</span><span class="t">Serious illness conversations</span></span><span class="go txt">Soon</span></div></div>
         </details>
       </section>
-
-      <section id="education">
+      <section id="education" class="rec">
         <details class="fold">
-        <summary><h2>Education</h2></summary>
+        <summary><h2>Education</h2><span class="pv">PhD at McGill; MPH and MSc at McMaster</span></summary>
         <ul class="simple">
           <li><span class="when">2023–</span><span><span class="t">PhD, Epidemiology</span><span class="w">McGill University, Montréal, QC</span></span></li>
           <li><span class="when">2021</span><span><span class="t">Master of Public Health</span><span class="w">McMaster University, Hamilton, ON</span></span></li>
@@ -404,10 +666,9 @@ main:has(+ .tabbar) { padding-bottom: 0; }
         </ul>
         </details>
       </section>
-
-      <section id="awards">
+      <section id="awards" class="rec">
         <details class="fold">
-        <summary><h2>Awards and honours</h2></summary>
+        <summary><h2>Awards and honours</h2><span class="pv">FRQ Doctoral Research Award and two McGill studentships</span></summary>
         <ul class="simple">
           <li><span class="when">2026</span><span><span class="t">Doctoral Research Award</span><span class="w">Fonds de recherche du Québec</span></span></li>
           <li><span class="when">2025</span><span><span class="t">Heather Munroe-Blum Studentship for Social Epidemiology</span><span class="w">Faculty of Medicine and Health Sciences, McGill University</span></span></li>
@@ -415,10 +676,9 @@ main:has(+ .tabbar) { padding-bottom: 0; }
         </ul>
         </details>
       </section>
-
-      <section id="experience">
+      <section id="experience" class="rec">
         <details class="fold">
-        <summary><h2>Work experience</h2></summary>
+        <summary><h2>Work experience</h2><span class="pv">Five roles in public health practice and research, 2019 to 2025</span></summary>
         <ul class="simple">
           <li><span class="when">2024–25</span><span><span class="t">Statistician</span><span class="w">School of Nursing, McMaster University</span></span></li>
           <li><span class="when">2024–25</span><span><span class="t">Epidemiologist</span><span class="w">Public Health Agency of Canada</span></span></li>
@@ -427,6 +687,12 @@ main:has(+ .tabbar) { padding-bottom: 0; }
           <li><span class="when">2019–20</span><span><span class="t">Evaluation Coordinator</span><span class="w">Ontario HIV Treatment Network</span></span></li>
         </ul>
         </details>
+      </section>
+      </div>
+
+      <section class="hello">
+        <p><b>Say hello</b><span>I'm always glad to talk about cancer screening, the public health workforce or quasi-experimental methods.</span></p>
+        <a href="mailto:japteg.singh@mail.mcgill.ca">Email me</a>
       </section>
 
     <footer>
@@ -446,6 +712,21 @@ main:has(+ .tabbar) { padding-bottom: 0; }
   mark.style.height = '1px';
   bar.parentNode.insertBefore(mark, bar);
   new IntersectionObserver(function (e) { bar.classList.toggle('stuck', !e[0].isIntersecting); }).observe(mark);
+})();
+</script>
+<script>
+(function () {
+  var root = document.getElementById('canada'); if (!root) return;
+  document.documentElement.classList.add('js-map');
+  function pick(c, focusPanel) {
+    root.querySelectorAll('.pin').forEach(function (p) { p.classList.toggle('on', p.dataset.c === c); p.setAttribute('aria-pressed', p.dataset.c === c); });
+    root.querySelectorAll('.cpill').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.c === c); });
+    root.querySelectorAll('.cpanel').forEach(function (d) { d.classList.toggle('on', d.dataset.c === c); });
+  }
+  root.addEventListener('click', function (e) { var t = e.target.closest('[data-c]'); if (t && !t.classList.contains('cpanel')) pick(t.dataset.c); });
+  root.addEventListener('keydown', function (e) { var t = e.target.closest('.pin'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(t.dataset.c); } });
+  root.addEventListener('click', function (e) { if (e.target.closest('a.ctalk')) { var d = document.querySelector('#presentations details'); if (d) d.open = true; } });
+  pick('montreal');
 })();
 </script>
 </body>
