@@ -764,12 +764,13 @@ html:not(.js-map) .cpanel { margin-bottom: 20px; }
       paths[i].setAttribute('d', d);
     }
   }
-  size(); draw(0);
+  function now() { return Date.now() - 1.7e12; } // shared clock: every page shows the same moment of the flow
+  size(); draw(now());
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.addEventListener('resize', function () { size(); draw(performance.now()); });
+  window.addEventListener('resize', function () { size(); draw(now()); });
   if (still) return;
   var on = true, raf = 0;
-  function loop(t) { draw(t); raf = requestAnimationFrame(loop); }
+  function loop() { draw(now()); raf = requestAnimationFrame(loop); }
   function set(v) { if (v === on) return; on = v; if (on) raf = requestAnimationFrame(loop); else cancelAnimationFrame(raf); }
   raf = requestAnimationFrame(loop);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { set(e[0].isIntersecting && !document.hidden); }).observe(band);
