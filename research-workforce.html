@@ -317,6 +317,25 @@ main.hdr { padding-top: 26px; }
   -webkit-mask-image: linear-gradient(90deg, transparent 30%, rgba(0,0,0,.55) 60%, #000 85%); mask-image: linear-gradient(90deg, transparent 30%, rgba(0,0,0,.55) 60%, #000 85%); }
 .band .flow path { fill: none; stroke: #e9c77b; stroke-width: 1; vector-effect: non-scaling-stroke; }
 @media (max-width: 640px) { .band .flow { -webkit-mask-image: linear-gradient(90deg, transparent 45%, #000 100%); mask-image: linear-gradient(90deg, transparent 45%, #000 100%); opacity: .55; } }
+
+/* Page changes: keep the header and menu still, fade only what's below (Chrome, Edge, Safari) */
+@view-transition { navigation: auto; }
+.band { view-transition-name: site-band; }
+.topbar { view-transition-name: site-top; }
+main.hdr > .measure > .band { animation: none; }
+.tabbar { view-transition-name: site-tabs; }
+::view-transition-group(site-band), ::view-transition-group(site-top) { animation: none; }
+::view-transition-old(site-band), ::view-transition-old(site-top) { display: none; }
+::view-transition-new(site-band), ::view-transition-new(site-top) { animation: none; }
+::view-transition-group(site-tabs) { animation-duration: 0s; }
+::view-transition-old(site-tabs), ::view-transition-new(site-tabs) { animation-duration: .14s; }
+::view-transition-old(root) { animation: 160ms ease-out both vt-fade-out; }
+::view-transition-new(root) { animation: 240ms ease-out 40ms both vt-fade-in; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 </style>
 </head>
 <body>
