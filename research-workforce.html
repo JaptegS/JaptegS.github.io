@@ -278,7 +278,7 @@ a.folk:hover .n { color: var(--accent); }
 }
 
 @media (max-width: 640px) {
-  main.hdr { padding-top: 18px; }
+  div.hdr { padding-top: 18px; }
   .band { margin-bottom: 18px; padding: 22px 16px; }
   .band .bl { gap: 5px; }
   .band .bl a { font-size: .74rem; padding: 3px 8px; }
@@ -286,7 +286,7 @@ a.folk:hover .n { color: var(--accent); }
 }
 
 /* Slim header (site-wide): smaller band so content shows on the first screen */
-main.hdr { padding-top: 26px; }
+div.hdr { padding-top: 26px; }
 .band { padding: 18px 26px; margin-bottom: 22px; border-radius: 16px; }
 .band h1 { font-size: clamp(1.7rem, 3vw, 2.1rem); margin: 0 0 2px; }
 .band .role { font-size: .98rem; }
@@ -298,7 +298,7 @@ main.hdr { padding-top: 26px; }
   .band img { width: 96px; height: 96px; box-shadow: 0 0 0 3px #efe2c9; }
 }
 @media (max-width: 640px) {
-  main.hdr { padding-top: 14px; }
+  div.hdr { padding-top: 14px; }
   .band { padding: 16px 16px; margin-bottom: 14px; }
   .band-in { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; text-align: left; align-items: start; }
   .band img { margin: 4px 0 0; width: 64px; height: 64px; box-shadow: 0 0 0 2px #efe2c9; }
@@ -322,7 +322,7 @@ main.hdr { padding-top: 26px; }
 @view-transition { navigation: auto; }
 .band { view-transition-name: site-band; }
 .topbar { view-transition-name: site-top; }
-main.hdr > .measure > .band { animation: none; }
+div.hdr > .measure > .band { animation: none; }
 .tabbar { view-transition-name: site-tabs; }
 ::view-transition-group(site-band), ::view-transition-group(site-top) { animation: none; }
 ::view-transition-old(site-band), ::view-transition-old(site-top) { display: none; }
@@ -339,8 +339,8 @@ main.hdr > .measure > .band { animation: none; }
 </style>
 </head>
 <body>
-<header class="topbar"></header>
-<main class="hdr"><div class="measure"><div class="band"><svg class="flow" aria-hidden="true" focusable="false" preserveAspectRatio="none"></svg><div class="band-in">
+<div class="topbar" aria-hidden="true"></div>
+<div class="hdr" role="banner"><div class="measure"><div class="band"><svg class="flow" aria-hidden="true" focusable="false" preserveAspectRatio="none"></svg><div class="band-in">
         <img src="headshot.jpg" alt="Japteg Singh" width="150" height="150">
         <div>
           <h1>Japteg Singh</h1>
@@ -348,7 +348,7 @@ main.hdr > .measure > .band { animation: none; }
           <p class="aff">Department of Epidemiology, Biostatistics and Occupational Health<br>McGill University</p>
           <p class="bl"><a href="mailto:japteg.singh@mail.mcgill.ca">Email</a><a href="https://orcid.org/0000-0002-8203-0574" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=2znlkowAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><a href="https://www.linkedin.com/in/japteg/" target="_blank" rel="noopener">LinkedIn</a></p>
         </div>
-      </div></div></div></main>
+      </div></div></div></div>
 <div class="tabbar"><nav class="tabs2" aria-label="Pages"><a href="index.html">About</a><a href="research.html" aria-current="page">Research</a><a href="publications.html">Publications</a><a href="teaching.html">Epi Lab</a><a href="cv.pdf" target="_blank" rel="noopener" data-goatcounter-click="/cv.pdf" data-goatcounter-title="CV (PDF)">CV</a></nav></div>
 <main>
   <div class="measure">
@@ -469,5 +469,18 @@ main.hdr > .measure > .band { animation: none; }
   document.addEventListener('visibilitychange', function () { set(!document.hidden); });
 })();
 </script>
+<style id="a11y-fixes">
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* the header band is no longer a second <main>: keep its old spacing */
+div.hdr { max-width: 1020px; margin: 0 auto; padding-left: clamp(22px, 5vw, 48px); padding-right: clamp(22px, 5vw, 48px); padding-bottom: 0; }
+@media (max-width: 640px) { div.hdr { padding-left: 20px; padding-right: 20px; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabbar { background: color-mix(in srgb, #fff 6%, var(--paper)); } }
+:root[data-theme="dark"] .tabbar { background: color-mix(in srgb, #fff 6%, var(--paper)); }
+
+.folk .av { font-weight: 700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .folk .av { color: #fff; } }
+:root[data-theme="dark"] .folk .av { color: #fff; }
+</style>
 </body>
 </html>

@@ -378,7 +378,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
       <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6M16 6l6 6-6 6"/></svg><span><b>Code it</b>Run the same analysis in R, with the data and a script to download.</span></div>
     </div>
     <p class="small muted">Terms with a dotted underline open a short definition.</p>
-    <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss></dl></details>
+    <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss tabindex="0"></dl></details>
   </div>
 
   <div class="blk">
@@ -649,8 +649,36 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
     d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
     d.previousTermBtn = b;
     host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+    say(g[1] + ': ' + g[2]);
+  });
+
+  /* Screen readers: announce a definition when it opens. Esc closes the one you're in. */
+  var live = document.createElement('div');
+  live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+  document.body.appendChild(live);
+  function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 60); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var a = document.activeElement, d = a && a.closest && a.closest('.tmdef'), b = d && d.previousTermBtn;
+    if (!d && a && a.classList && a.classList.contains('tm') && a.getAttribute('aria-expanded') === 'true') {
+      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+      d = host.querySelector(':scope > .tmdef[data-t="' + b.getAttribute('data-t') + '"]');
+    }
+    if (!d) return;
+    d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    e.preventDefault();
   });
 })();
 </script>
+<style id="a11y-fixes">
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* contrast */
+.blk>.kick{color:light-dark(#346fb3,#6fa8ec)}
+.d-its,.jump .j-its{--dc:light-dark(#2563b8,#8db8ee);--dct:light-dark(#eaf1fb,color-mix(in srgb,#2563b8 18%,#0d1624))}
+.d-did,.jump .j-did{--dc:light-dark(#0e7c72,#5fc4b8);--dct:light-dark(#e6f4f2,color-mix(in srgb,#0e7c72 18%,#0d1624))}
+.d-rdd,.jump .j-rdd{--dc:light-dark(#6a45b0,#b49ced);--dct:light-dark(#f0ebf9,color-mix(in srgb,#6a45b0 18%,#0d1624))}
+dl[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
 </body>
 </html>

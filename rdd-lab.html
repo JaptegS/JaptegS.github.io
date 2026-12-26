@@ -450,7 +450,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
   </div>
   <div class="ex why"><span class="exl">Why</span><p id="whyTxt" aria-live="polite"></p></div>
   <details class="ex" id="chkBox"><summary class="exl">How to check and fix</summary><p><b class="cfk">Check:</b> <span id="chkTxt"></span></p><p><b class="cfk">Fix:</b> <span id="fixTxt"></span></p></details>
-  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss></dl></details>
+  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss tabindex="0"></dl></details>
 </section>
 <section class="card3">
   <div class="fig"><svg id="chart" role="img" aria-label="Difference-in-differences chart"></svg></div>
@@ -682,8 +682,44 @@ go(tabFromHash());
     d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
     d.previousTermBtn = b;
     host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+    say(g[1] + ': ' + g[2]);
+  });
+
+  /* Screen readers: announce a definition when it opens. Esc closes the one you're in. */
+  var live = document.createElement('div');
+  live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+  document.body.appendChild(live);
+  function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 60); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var a = document.activeElement, d = a && a.closest && a.closest('.tmdef'), b = d && d.previousTermBtn;
+    if (!d && a && a.classList && a.classList.contains('tm') && a.getAttribute('aria-expanded') === 'true') {
+      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+      d = host.querySelector(':scope > .tmdef[data-t="' + b.getAttribute('data-t') + '"]');
+    }
+    if (!d) return;
+    d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    e.preventDefault();
   });
 })();
 </script>
+<style id="a11y-fixes">
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* contrast */
+.question .ql{color:#f4dc87}
+.tmhint{opacity:1}
+.tc{color:light-dark(#697180,#8d98ab)}
+.copy{color:light-dark(#6d7481,#9aa6b8);opacity:1}
+.step .c0{color:light-dark(#3070b1,var(--c0))}
+.step .cfw{color:light-dark(#666d7c,var(--cf))}
+.step .qc,.step .qcn,.dt td.qc,.dd td.qc{color:light-dark(#a7590f,#f0a55a)}
+.step .ex,.dt td.ex,.dd td.ex{color:light-dark(#346fb3,#6fa8ec)}
+.seg2 button.bad[aria-pressed=true],.seg2 button.good[aria-pressed=true]{color:light-dark(#fff,#0d1624)}
+/* a step you tab into is shown at full strength */
+.step:focus-within .card{opacity:1}
+/* keyboard-scrollable boxes */
+pre[tabindex]:focus-visible,dl[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
 </body>
 </html>
