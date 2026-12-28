@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>if (location.hash === "#its") location.replace("its-story.html"); else if (location.hash === "#did") location.replace("did-story.html"); else if (location.hash === "#rdd") location.replace("rdd-story.html");</script>
+<script>if (location.hash === "#its") location.replace("its-story.html"); else if (location.hash === "#did") location.replace("did-story.html"); else if (location.hash === "#rdd") location.replace("rdd-story.html"); else if (location.hash === "#iv") location.replace("iv-why.html");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://japteg.com/quasi-experimental.html">
@@ -332,7 +332,7 @@ main{max-width:none}
 
 </style>
 <style id="gloss-css">
-.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);border-radius:3px}
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px}
 .tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
 .tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
 .tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
@@ -378,7 +378,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
       <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6M16 6l6 6-6 6"/></svg><span><b>Code it</b>Run the same analysis in R, with the data and a script to download.</span></div>
     </div>
     <p class="small muted">Terms with a dotted underline open a short definition.</p>
-    <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss tabindex="0"></dl></details>
+    <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss="counterfactual exch secular cutoff controlled parallel running local eventstudy" tabindex="0"></dl></details>
   </div>
 
   <div class="blk">
@@ -469,6 +469,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
         <li><b>Controlled ITS and DiD share one logic:</b> both compare the exposed group's change with an unexposed group's change. ITS models the shape of the trend and leans on the pre-policy data; DiD lets the comparison group supply the trend and assumes it is parallel.</li>
         <li><b>A DiD with many periods</b> (an <span class="nw"><span class="nw"><button type="button" class="tm" data-t="eventstudy" aria-expanded="false">event study</button>)</span></span> is, in effect, a controlled ITS.</li>
         <li><b>RDD stands apart:</b> it borrows the counterfactual from a cutoff rather than from time. Near the cutoff, which side people land on is close to chance, so it is the closest of the three to a randomized trial, but its effect applies only near the cutoff.</li>
+        <li><b>Instrumental variables (IV)</b> is sometimes listed as a fourth design. Here we treat it as a way of analysing a natural experiment, to get from the effect of a policy to the effect of an exposure. A <i>fuzzy</i> RDD, where the cutoff changes the chance of exposure without deciding it, is analysed as IV. See <a href="iv-why.html#designs">how IV fits with these designs</a>.</li>
         <li><b>Try it:</b> in <a href="its-lab.html#t2">ITS Try it, Co-interventions</a>, choose <i>Add comparison series</i>. You've turned an ITS into a difference-in-differences, and the co-intervention cancels out just as it does in DiD.</li>
       </ul>
     </div>
@@ -550,6 +551,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
     if (h === '#its') { location.replace('its-story.html'); return; }
     if (h === '#did') { location.replace('did-story.html'); return; }
     if (h === '#rdd') { location.replace('rdd-story.html'); return; }
+    if (h === '#iv') { location.replace('iv-why.html'); return; }
     var v = h === '#sheet' || /^#sheet-/.test(h) ? 'sheet' : 'start';
     ['start', 'sheet'].forEach(function (k) {
       $('v-' + k).hidden = v !== k;
@@ -564,7 +566,9 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
 
   /* ---------- design chooser ---------- */
   var Q = {
-    cut: { q: 'Is exposure decided by a cutoff on a continuous measure, such as age, a test score or a date of birth?', h: 'For example, cannabis is legal from the 19th birthday in Ontario.', a: [['Yes', 'prec'], ['No', 'grp']] },
+    cut: { q: 'Is exposure decided by a cutoff on a continuous measure, such as age, a test score or a date of birth?', h: 'For example, cannabis is legal from the 19th birthday in Ontario.', a: [['Yes', 'prec'], ['No', 'nudge']] },
+    nudge: { q: 'Did something close to random, such as a lottery, make some people more likely to be exposed without deciding it completely?', h: 'For example, a lottery decides which neighbourhoods get a cannabis store, and some people nearby start using.', a: [['Yes', 'only'], ['No', 'grp']] },
+    only: { q: 'Could it affect the outcome in any way other than through the exposure?', h: 'For example, would a store change mental health through noise or stress, even for people who never use cannabis?', a: [['Unlikely', '=iv'], ['Quite possibly', '=ivno']] },
     prec: { q: 'Is that measure recorded precisely, with many people close to the cutoff?', h: 'For example, age in months or days from health records, rather than age in years.', a: [['Yes', '=rdd'], ['No', '=rddno']] },
     grp: { q: 'Is there a group that wasn\u2019t exposed (or was exposed later), measured over the same period?', h: 'For example, Quebec banned the edibles that the other provinces legalized.', a: [['Yes', 'pre'], ['No', 'many']] },
     pre: { q: 'How many measurements are there before the policy?', h: 'For example, survey waves before October 2019.', a: [['One', '=did1'], ['Two or more', '=did']] },
@@ -574,6 +578,8 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
   var R = {
     rdd: { n: 'Regression discontinuity', why: 'Exposure switches at a cutoff nobody chooses, so people just either side are as good as randomized.', as: 'Continuity: nothing else changes at the cutoff.', tag: 'Exchangeability', ex: 'Cannabis legal from 19 in Ontario, and ED visits just under and just over 19.', note: 'The effect is local: it applies to people near the cutoff. Check that people can\u2019t choose their side.', l: L('rdd') },
     rddno: { n: 'RDD will be hard here', weak: 1, why: 'With a coarse measure (such as age in whole years) or few people near the cutoff, the jump can\u2019t be estimated well.', as: 'If the cutoff was introduced or changed on a known date, a time-based design around that date may work instead.', ex: 'Age recorded only in years, so everyone aged 18 looks the same.', note: 'Look for more precise data; otherwise consider ITS or DiD around the date the rule started.', l: [['rdd-story.html', 'Learn RDD', 'primary'], ['its-story.html', 'Learn ITS'], ['did-story.html', 'Learn DiD']] },
+    iv: { n: 'Instrumental variables', k: 'Suggested analysis', why: 'You have a natural experiment that nudges the exposure. IV is a way to analyse it: it compares people by the nudge, so unmeasured confounding cancels out.', as: 'Independence and exclusion: the nudge shares no causes with the outcome, and affects it only through the exposure.', tag: 'Exchangeability', ex: 'A lottery for cannabis stores, cannabis use, and poor mental health days.', note: 'The effect applies to the people the nudge moved. Check that it moved enough of them, and expect to need a large sample.', l: [['iv-why.html', 'What and why', 'primary'], ['iv-story.html', 'Learn it'], ['iv-lab.html', 'Try it'], ['iv-code.html', 'Code it']] },
+    ivno: { n: 'Study the nudge itself', weak: 1, why: 'If it reaches the outcome another way, an IV estimate credits that to the exposure, and magnifies it.', as: 'You can still estimate the effect of the nudge itself (intention-to-treat), which needs only that it was close to random.', ex: 'The effect of a new store on mental health, whether or not people use cannabis.', note: 'If you go ahead with IV, report a sensitivity analysis for the direct effect.', l: [['iv-lab.html#t3', 'See what goes wrong', 'primary'], ['iv-story.html', 'Learn IV']] },
     did: { n: 'Difference-in-differences', why: 'An unexposed group shows how the exposed group would have changed, and the earlier measurements let you check that.', as: 'Parallel trends: without the policy, both groups would have changed by the same amount.', tag: 'Exchangeability', ex: 'Edibles legalized everywhere but Quebec (2019), and student cannabis use in both.', note: 'Estimate an event study to check the pre-trends. With many time points this is close to a controlled ITS.', l: L('did') },
     did1: { n: 'Difference-in-differences (2\u00d72)', why: 'An unexposed group shows how the exposed group would have changed.', as: 'Parallel trends: without the policy, both groups would have changed by the same amount.', tag: 'Exchangeability', ex: 'Edibles legalized everywhere but Quebec (2019), with one survey wave before and one after.', note: 'With one measurement before, you can estimate the effect but can\u2019t check parallel trends. Look for earlier data.', l: L('did') },
     its: { n: 'Interrupted time series', why: 'Everyone was exposed at once, and enough measurements let you project the pre-policy trend forward.', as: 'The trend would have continued, and nothing else changed at the same time.', tag: 'Exchangeability', ex: 'Legalization across Canada (October 2018), and youth hospitalizations every quarter.', note: 'If you can find a series that wasn\u2019t exposed, add it: a controlled ITS guards against co-interventions.', l: L('its') },
@@ -601,7 +607,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
     else {
       var d = R[result];
       r.className = 'res' + (d.weak ? ' weak' : '');
-      r.innerHTML = '<p class="rk">' + (d.weak ? 'Be careful' : 'Suggested design') + '</p><h3>' + esc(d.n) + '</h3><dl>' +
+      r.innerHTML = '<p class="rk">' + (d.weak ? 'Be careful' : d.k || 'Suggested design') + '</p><h3>' + esc(d.n) + '</h3><dl>' +
         '<dt>Why it fits</dt><dd>' + esc(d.why) + '</dd>' +
         '<dt>' + (d.weak ? 'What it would assume' : 'Main assumption') + '</dt><dd>' + esc(d.as) + (d.tag ? ' <span class="tag">' + esc(d.tag) + '</span>' : '') + '</dd>' +
         '<dt>Cannabis example</dt><dd>' + esc(d.ex) + '</dd></dl>' +

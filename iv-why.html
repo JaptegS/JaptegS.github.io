@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://japteg.com/iv-why.html">
+<title>What and why · Instrumental variables · Japteg Singh</title>
+<meta name="description" content="What an instrumental variable study is, why and when to use one, how it relates to quasi-experimental designs such as difference-in-differences and regression discontinuity, and four real health studies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=Fira+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+
+/* Same look as the hands-on simulator: McGill blue band, Fira Sans, blue = exposed series, gold = policy, maroon = threats */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120e);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#a8430a,#87380c);--blue:light-dark(#d9701f,#f0955a);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#fcf1e8,#2a1f17);--line:light-dark(#e6dcd3,#43352a);--grid:light-dark(#f3eee9,#2a211b);--cf:light-dark(#6b7383,#a3adbd);--accent:light-dark(#8a3508,#ffd8bd);--c0:light-dark(#d9701f,#f0955a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(5vw,16px) 34px}
+.top{display:flex;justify-content:space-between;gap:16px;font-size:.9rem;margin-bottom:26px}
+.top a{color:#fff;text-decoration:none;font-weight:500;opacity:.9}
+.top a:hover{opacity:1;text-decoration:underline}
+.site{margin:0 0 8px;font-size:.95rem;font-weight:700}
+.site a{color:#fff;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.25);margin:0 0 18px}
+.tabs a{color:#ffe8d6;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:.92rem;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+:root[data-theme=dark] .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}}
+.mode{display:flex;justify-content:center;margin:0 0 26px}
+.mode a{font-weight:500;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.6);padding:6px 18px;min-height:40px;display:inline-flex;align-items:center}
+.mode a:first-child{border-radius:999px 0 0 999px}
+.mode a:last-child{border-radius:0 999px 999px 0;border-left:0}
+.mode a[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+.mode a:not([aria-current]):hover{background:rgba(255,255,255,.12)}
+@media(max-width:600px){.tabs a{padding:6px 10px;font-size:.82rem}}
+.intro{max-width:780px;margin:0 auto;text-align:center}
+.intro .k{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.intro h1{font-weight:700;font-size:clamp(28px,4.6vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+.intro p{color:#ffe8d6;margin:0 auto;max-width:620px}
+.intro .hint{margin-top:22px;font-size:.85rem;color:#ffe8d6}
+
+.intro h1{margin-bottom:22px}
+.question{background:rgba(255,255,255,.1);border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:16px 22px;text-align:left;max-width:680px;margin:0 auto}
+.question .ql{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.intro .question p{color:#fff;font-size:clamp(19px,2.3vw,23px);line-height:1.35;font-weight:500;margin:0;max-width:none}
+.intro .how{margin-top:16px;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+header{position:relative}
+.home{position:absolute;right:max(2vw,16px);top:12px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:500;text-decoration:none;z-index:2}
+.home:hover{color:#fff;text-decoration:underline}
+@media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
+
+/* ---------- shared header for Learn it and Try it ---------- */
+header{padding:6px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 8px}
+.intro{max-width:1200px;margin:0 auto;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.intro .mode{display:flex;justify-content:center;margin:0 0 10px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.intro .question{display:inline-flex;gap:14px;align-items:baseline;max-width:100%;margin:0 auto;padding:8px 18px;text-align:left;border-left-width:5px;border-radius:0 10px 10px 0}
+.intro .question .ql{display:inline;margin:0;white-space:nowrap;font-size:.7rem}
+.intro .question p{font-size:clamp(14px,1.25vw,16px);line-height:1.4;font-weight:500;max-width:none}
+.intro .how{margin:10px auto 0;font-size:.88rem}
+@media(max-width:760px){.intro .question{display:block}.intro .question .ql{display:block;margin:0 0 2px}}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.intro .mode{margin-top:6px}
+/* ---------- Code it ---------- */
+.mode a+a{border-left:0}
+.intro .question{margin-bottom:2px}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1180px;margin:0 auto;padding:34px max(3vw,16px) 80px}
+.toc{position:sticky;top:20px;align-self:start;font-size:.9rem}
+.toc-k{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.toc ol{list-style:none;margin:0 0 20px;padding:0;counter-reset:s}
+.toc li{counter-increment:s}
+.toc a{display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.3}
+.toc a::before{content:counter(s);font-weight:700;color:var(--mute);min-width:1.1em}
+.toc a:hover{background:var(--panel)}
+.toc a[aria-current]{background:var(--panel);color:var(--accent);font-weight:500;box-shadow:inset 3px 0 0 var(--accent)}
+.toc a[aria-current]::before{color:var(--accent)}
+.dl{display:flex;flex-direction:column;gap:8px}
+.dl.inline{display:none;flex-direction:row;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font:inherit;font-size:.88rem;font-weight:500;cursor:pointer;background:var(--bg);color:var(--accent);border:1px solid var(--line);padding:8px 16px;border-radius:999px;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn:focus-visible,.copy:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:820px}
+.lead p{margin:0 0 10px;font-size:1.02rem}
+.small{font-size:.88rem;color:var(--mute)}
+.step{padding:34px 0 10px;border-top:1px solid var(--line);margin-top:30px;scroll-margin-top:10px}
+.step h2{display:flex;align-items:center;gap:12px;font-size:1.4rem;line-height:1.2;margin:0 0 12px}
+.step h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--navy);color:#fff;font-size:1rem}
+.step h3{font-size:1.02rem;margin:26px 0 6px}
+.step p{margin:0 0 12px}
+code{font-family:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+p code,td code,th code{background:var(--panel);padding:1px 5px;border-radius:4px}
+.code{position:relative;margin:12px 0 0}
+.code pre{margin:0;background:light-dark(#fbf7f3,#130e0a);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.86rem;line-height:1.55}
+.code pre code{font-size:inherit;background:none;padding:0}
+.code+.code{margin-top:10px}
+.copy{position:absolute;top:8px;right:8px;font:500 .74rem "Fira Sans",system-ui,sans-serif;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer;opacity:.85}
+.copy:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+.copy.ok{color:light-dark(#1f7a4a,#6fd3a0);border-color:currentColor}
+.tc{color:light-dark(#6b7383,#8d98ab);font-style:italic}
+.ts{color:light-dark(#1f7a4a,#7fd6a4)}
+.tn{color:light-dark(#9b2b5a,#f08bb4)}
+.tk{color:light-dark(#7a3fb0,#c79bf0);font-weight:500}
+.tf{color:light-dark(#a8430a,#f2a878)}
+.to{color:light-dark(#9b6a00,#e8b500)}
+.out{margin:0 0 4px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:8px 16px 12px;background:var(--bg)}
+.code:has(+.out) pre{border-radius:10px 10px 0 0}
+.out .ol{display:block;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.out pre{margin:0;font:400 .84rem/1.5 "Fira Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;color:var(--ink)}
+.fig{margin:0 0 4px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:10px;background:#fff}
+.code:has(+.fig) pre{border-radius:10px 10px 0 0}
+.fig img{display:block;width:100%;height:auto}
+.note{background:var(--panel);border-left:5px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0 0!important;font-size:.95rem}
+.eq{font-family:"STIX Two Text","Cambria Math",serif;font-size:1.25rem;text-align:center;background:var(--panel);border-radius:10px;padding:10px;margin:0 0 4px!important}
+table.vars,table.read{border-collapse:collapse;width:100%;margin:4px 0 6px;font-size:.93rem}
+table.vars th,table.read th{text-align:left;white-space:nowrap;padding:7px 16px 7px 0;vertical-align:top;font-weight:500;width:1%}
+table.vars td,table.read td{padding:7px 0;border-bottom:1px solid var(--line)}
+table.vars th,table.read th{border-bottom:1px solid var(--line)}
+table.read{margin-top:14px}
+.end{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;text-align:center}
+.end .btn{margin-left:10px}
+@media(max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-top:22px}
+  .toc{display:none}
+  .dl.inline{display:flex}
+}
+@media(max-width:600px){.code pre{font-size:.8rem;padding:12px}.step h2{font-size:1.2rem}}
+
+details.more{margin:14px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.93rem}
+details.more summary{cursor:pointer;list-style:none;padding:10px 16px;font-weight:500;color:var(--accent);display:flex;gap:10px;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;border:1px solid currentColor;font-size:.9rem;line-height:1}
+details.more[open] summary::before{content:"−"}
+details.more summary:hover{background:var(--panel);border-radius:10px}
+details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+details.more>ul,details.more>p{margin:0 16px 10px}
+details.more>ul{padding-left:18px}
+details.more li{margin:0 0 6px}
+details.more[open]{background:var(--panel)}
+.toc li.opt a::before{content:"+"}
+.step.optional h2 .n{background:var(--line);color:var(--ink)}
+details.fx{margin-top:14px}
+details.fx .code{margin:0 14px 12px}
+details.fx>p{font-size:.88rem;color:var(--mute)}
+
+
+/* ---------- hub page (Why and when + Cheat sheet) ---------- */
+header{padding:6px max(2vw,16px) 22px}
+.intro h1.hubt{font-size:clamp(24px,3vw,34px);margin:6px 0 4px;color:#fff}
+.intro .sub{color:#ffe8d6;font-size:1rem;margin:0 auto}
+.view[hidden]{display:none!important}
+.page{max-width:1100px;margin:0 auto;padding:30px max(3vw,16px) 70px}
+.blk{margin:0 0 46px}
+.blk>h2{font-size:clamp(21px,2.2vw,26px);line-height:1.2;margin:0 0 6px;color:var(--ink)}
+.blk>.kick{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin:0 0 4px}
+.blk>p{max-width:780px}
+.lead{font-size:1.12rem;line-height:1.55}
+.muted{color:var(--mute)}
+.small{font-size:.9rem}
+.tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;vertical-align:middle;white-space:nowrap}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.cards3>div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:.93rem;line-height:1.5}
+.cards3>div b{display:block;margin-bottom:2px}
+.how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 6px}
+.how3>div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.9rem;line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+.how3 svg{width:22px;height:22px;flex:none;margin-top:2px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.how3 b{display:block}
+/* counterfactual strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 8px}
+.cf{position:relative;border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;background:var(--bg);display:flex;flex-direction:column;gap:4px;color:inherit;text-decoration:none}
+a.cf:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(11,79,156,.12)}
+.cf svg{width:100%;height:auto;display:block;margin-bottom:4px}
+.cf .nm{font-weight:700;font-size:1rem}
+.cf .from{font-size:.8rem;font-weight:600;color:var(--accent)}
+.cf .from b{color:var(--ink)}
+.cf p{margin:0;font-size:.88rem;line-height:1.45;color:var(--mute)}
+.cf .go{margin-top:auto;padding-top:6px;font-size:.84rem;font-weight:600;color:var(--accent)}
+.cf.weak{background:var(--panel);border-style:dashed}
+.cf .badge{position:absolute;top:10px;right:10px;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--maroon);border:1px solid currentColor;border-radius:999px;padding:0 7px}
+.strip svg .ob{stroke:var(--blue);stroke-width:2.4;fill:none}
+.strip svg .ob2{stroke:#c76a12;stroke-width:2.4;fill:none}
+.strip svg .dot{fill:var(--blue)}
+.strip svg .dot2{fill:#c76a12}
+.strip svg .cfl{stroke:var(--cf);stroke-width:2;stroke-dasharray:5 4;fill:none}
+.strip svg .pol{stroke:var(--gold);stroke-width:2.4}
+.strip svg .ax{stroke:var(--line);stroke-width:1}
+.strip svg .gap{stroke:var(--navy);stroke-width:2}
+.strip svg text{font:600 9px "Fira Sans",system-ui,sans-serif;fill:var(--mute)}
+/* chooser */
+.chooser{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px 20px;margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.qs{display:flex;flex-direction:column;gap:10px}
+.q{background:var(--bg);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.q.done{opacity:.85}
+.q .qn{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 2px}
+.q .qt{font-weight:600;margin:0 0 4px;line-height:1.4}
+.q .qh{font-size:.84rem;color:var(--mute);margin:0 0 8px;line-height:1.4}
+.q .ans{display:flex;gap:8px;flex-wrap:wrap}
+.q .ans button{font:inherit;font-size:.88rem;font-weight:500;min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--accent);cursor:pointer}
+.q .ans button:hover{border-color:var(--accent)}
+.q .ans button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.q .ans button:focus-visible,.restart:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.restart{font:inherit;font-size:.85rem;background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;align-self:flex-start;padding:4px 0}
+.res{background:var(--bg);border-radius:14px;border:1px solid var(--line);border-top:5px solid var(--navy);padding:16px 18px;position:sticky;top:12px}
+.res.weak{border-top-color:var(--maroon)}
+.res.empty{border-top-color:var(--line);color:var(--mute)}
+.res .rk{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0}
+.res h3{font-size:1.35rem;margin:2px 0 8px;color:var(--ink)}
+.res dl{margin:0;font-size:.92rem;line-height:1.45}
+.res dt{font-weight:700;margin-top:8px}
+.res dd{margin:1px 0 0}
+.res .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.res .acts .btn{margin:0}
+.res .note{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:0 8px 8px 0;font-size:.86rem;line-height:1.45}
+/* comparison table */
+table.cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:.93rem;line-height:1.45}
+table.cmp th,table.cmp td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.cmp thead th{font-size:1rem;color:var(--ink);border-bottom:2px solid var(--ink)}
+table.cmp thead th a{color:inherit;text-decoration:none}
+table.cmp thead th a:hover{text-decoration:underline}
+table.cmp tbody th{width:15%;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+table.cmp td{width:28.3%}
+table.cmp ol{margin:0;padding-left:18px}
+table.cmp ol li{margin:0 0 4px}
+table.cmp .src{display:block;font-size:.82rem;margin-top:4px}
+table.cmp tr.acts td{border-bottom:0}
+table.cmp .lk{display:flex;gap:6px;flex-wrap:wrap}
+table.cmp .lk a{font-size:.82rem;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--accent)}
+table.cmp .lk a:hover{border-color:var(--accent)}
+table.cmp .lk a.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+/* how they connect */
+.connect{border-left:5px solid var(--gold);background:var(--panel);border-radius:0 16px 16px 0;padding:18px 22px}
+.flow{display:flex;align-items:stretch;gap:8px;margin:12px 0 16px;flex-wrap:wrap}
+.flow .nd{flex:1 1 150px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.85rem;line-height:1.4}
+.flow .nd b{display:block;font-size:.95rem;color:var(--ink)}
+.flow .ar{align-self:center;color:var(--mute);font-weight:700}
+.flow .nd.rd{border-style:dashed}
+.connect ul{margin:0;padding-left:20px}
+.connect li{margin:0 0 8px}
+.go3{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.go3 .btn{margin:0}
+/* cheat sheet */
+.sheet-d{margin:0 0 40px}
+.sheet-d h3{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-size:1.25rem;margin:0 0 4px;color:var(--ink)}
+.sheet-d h3 .lk{display:inline-flex;gap:6px}
+.sheet-d h3 .lk a{font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--accent)}
+.sheet-d h3 .lk a:hover{border-color:var(--accent)}
+.sheet-d .cfrom{margin:0 0 10px;color:var(--mute);font-size:.92rem}
+table.cs{width:100%;border-collapse:collapse;font-size:.88rem;line-height:1.45}
+table.cs th,table.cs td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+table.cs thead th{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid var(--line)}
+table.cs td:first-child{width:22%}
+table.cs .an{font-weight:700;color:var(--ink);display:block}
+table.cs .an .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:.72rem;margin-right:6px}
+table.cs tr.data .an .n{background:var(--line);color:var(--ink)}
+table.cs .try{display:inline-block;margin-top:4px;font-size:.8rem;font-weight:600;color:var(--accent)}
+table.cs tr.data td{background:color-mix(in srgb,var(--panel) 60%,transparent)}
+.sheet-d .also{font-size:.85rem;color:var(--mute);margin:8px 0 0}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin-top:10px}
+.terms div{font-size:.9rem;line-height:1.45}
+.terms b{display:block;color:var(--ink)}
+.foot{max-width:1100px;margin:0 auto;padding:0 max(3vw,16px) 36px;color:var(--mute);font-size:.84rem}
+.foot a{color:var(--mute)}
+@media(max-width:980px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.chooser{grid-template-columns:1fr}.res{position:static}}
+@media(max-width:760px){
+  .cards3,.how3{grid-template-columns:1fr}
+  .terms{grid-template-columns:1fr}
+  table.cmp thead{display:none}
+  table.cmp,table.cmp tbody,table.cmp tr,table.cmp th,table.cmp td{display:block;width:auto}
+  table.cmp tbody th{padding:16px 0 4px;border:0;width:auto}
+  table.cmp td{padding:6px 0 8px 12px;border:0;border-left:3px solid var(--line);margin:0 0 6px}
+  table.cmp td::before{content:attr(data-l);display:block;font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:.04em}
+  table.cs thead{display:none}
+  table.cs,table.cs tbody,table.cs tr,table.cs td{display:block;width:auto!important}
+  table.cs tr{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:8px 12px}
+  table.cs td{border:0;padding:4px 0}
+  table.cs td:not(:first-child)::before{content:attr(data-l);display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  .flow .ar{transform:rotate(90deg);margin:0 auto}
+}
+@media(max-width:520px){.strip{grid-template-columns:1fr}.cf svg{max-width:230px}}
+main{max-width:none}
+
+/* cheat sheet: one colour and frame per design */
+.d-its{--dc:#2563b8;--dct:#fcefe4}
+.d-did{--dc:#0e7c72;--dct:#e6f4f2}
+.d-rdd{--dc:#6a45b0;--dct:#f0ebf9}
+.sheet-d{border:1px solid var(--line);border-top:6px solid var(--dc);border-radius:14px;padding:16px 18px 12px;background:var(--bg);box-shadow:0 2px 10px rgba(16,40,80,.05);scroll-margin-top:64px}
+.sheet-d h3{align-items:center}
+.sheet-d h3 .dn{color:var(--dc)}
+.sheet-d h3 .lk a{color:var(--dc);border-color:color-mix(in srgb,var(--dc) 35%,transparent)}
+.sheet-d h3 .lk a:hover{border-color:var(--dc)}
+.mini{width:64px;height:34px;flex:none;background:var(--dct);border-radius:8px;padding:2px 4px}
+.mini .ob{stroke:var(--blue);stroke-width:2.4;fill:none}
+.mini .ob2{stroke:#c76a12;stroke-width:2.4;fill:none}
+.mini .dot{fill:var(--blue)}
+.mini .dot2{fill:#c76a12}
+.mini .cfl{stroke:var(--cf);stroke-width:2;stroke-dasharray:5 4;fill:none}
+.mini .pol{stroke:var(--gold);stroke-width:2.4}
+.mini .ax{stroke:var(--line);stroke-width:1}
+.mini .gap{stroke:var(--navy);stroke-width:2}
+.mini text{font:600 9px "Fira Sans",system-ui,sans-serif;fill:var(--mute)}
+.sheet-d .mini .ob,.sheet-d .mini .gap{stroke:var(--dc)}
+.sheet-d .mini .dot{fill:var(--dc)}
+.sheet-d table.cs thead th{color:var(--dc);border-bottom-color:var(--dc)}
+.sheet-d table.cs .an .n{background:var(--dc)}
+.sheet-d table.cs tr.data .an .n{background:color-mix(in srgb,var(--dc) 22%,transparent);color:var(--dc)}
+.sheet-d table.cs tr.data td{background:var(--dct)}
+.sheet-d table.cs .tag{color:var(--dc)}
+.sheet-d .also{border-top:1px dashed var(--line);padding-top:8px}
+#sheet-terms{scroll-margin-top:64px}
+.jump{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 4px;padding:8px 0;background:var(--bg)}
+.jump span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.jump a{font-size:.86rem;font-weight:600;text-decoration:none;padding:5px 14px;border-radius:999px;border:1.5px solid var(--dc,var(--line));color:var(--dc,var(--accent));background:var(--bg)}
+.jump a:hover{background:var(--dct,var(--panel))}
+.jump .j-its{--dc:#2563b8;--dct:#fcefe4}.jump .j-did{--dc:#0e7c72;--dct:#e6f4f2}.jump .j-rdd{--dc:#6a45b0;--dct:#f0ebf9}
+@media(max-width:760px){.sheet-d{padding:12px 12px 8px}.sheet-d table.cs tr{border-color:color-mix(in srgb,var(--dc) 30%,var(--line))}.sheet-d table.cs tr.data{background:var(--dct)}.sheet-d table.cs tr.data td{background:none}}
+.mini{width:84px;height:44px}
+.mini .ob,.mini .ob2{stroke-width:4}
+.mini .cfl{stroke-width:3.2}
+.mini .pol{stroke-width:3.4}
+.mini .gap{stroke-width:3.4}
+
+</style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="teaching.html">← Epi Lab · Japteg Singh</a>
+<p class="ivt" aria-hidden="true">Instrumental variables</p>
+<div class="intro">
+  <h1 class="vh">What instrumental variable studies are, and why we use them</h1>
+  <nav class="mode" aria-label="Instrumental variables pages"><a href="iv-why.html" aria-current="page">What and why</a><a href="iv-story.html">Learn it</a><a href="iv-lab.html">Try it</a><a href="iv-code.html">Code it</a><a href="iv-sheet.html">Cheat sheet</a></nav>
+  <div class="question"><span class="ql">The question</span><p>What is an instrumental variable study, and when should you use one?</p></div>
+</div>
+</header>
+<main>
+<div class="page">
+  <nav class="jump" aria-label="On this page"><span>On this page</span><a href="#what">What it is</a><a href="#why">Why use it</a><a href="#when">When to use it</a><a href="#designs">IV and other designs</a><a href="#studies">Real studies</a></nav>
+  <div class="blk" id="what">
+    <p class="kick">What</p>
+    <h2>What is an instrumental variable study?</h2>
+    <p class="lead">It is a study that estimates the effect of an exposure without comparing the exposed with the unexposed. Instead, it finds something close to random that <b><button type="button" class="tm" data-t="nudge" aria-expanded="false">nudged</button></b> some people toward the exposure, and compares people by that nudge.</p>
+    <p>The nudge is called the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="instrument" aria-expanded="false">instrument</button></b>.</span> Every IV study has the same three parts:</p>
+    <div class="fl"><div class="fz"><span>Instrument</span>A lottery puts a cannabis store in some neighbourhoods</div><div class="fa"><i aria-hidden="true"></i><small>nudges</small></div><div><span>Exposure</span>Using cannabis</div><div class="fa"><i aria-hidden="true"></i><small>effect?</small></div><div class="fo"><span>Outcome</span>Poor mental health days</div></div>
+    <p>If the lottery is random, and it affects mental health only by changing who uses cannabis, then any difference in mental health between the two kinds of neighbourhood must come from cannabis use. Dividing that difference by how much use changed gives the effect. <a href='iv-story.html'>Learn it</a> builds this up step by step.</p>
+    <p class="small muted">Terms with a dotted underline open a short definition.</p>
+    <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss="nudge instrument regr pscore distress indication noncomp complier biasan confounding quasi its did rdd natexp pp parallel mr fuzzy ci independence exclusion pleio firststage fstat" tabindex="0"></dl></details>
+  </div>
+
+  <div class="blk" id="why">
+    <p class="kick">Why</p>
+    <h2>Why not just adjust for confounders?</h2>
+    <p><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="regr" aria-expanded="false">Regression</button></b>,</span> matching and <b><button type="button" class="tm" data-t="pscore" aria-expanded="false">propensity scores</button></b> all adjust for confounders you <i>measured</i>. IV is for when you suspect that isn't enough. Three situations come up again and again:</p>
+    <div class="cards3">
+      <div><b>Confounders you can't measure</b>Earlier <b><button type="button" class="tm" data-t="distress" aria-expanded="false">psychological distress</button></b> can lead to both cannabis use and poor mental health days, and surveys rarely capture it well.</div>
+      <div><b>Treatment follows need</b>Doctors give a drug to the patients they worry about most, so the drug looks harmful: <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="indication" aria-expanded="false">confounding by indication</button></b>.</span></div>
+      <div><b>People don't follow the plan</b>In a trial, some people never take what they were assigned. IV estimates the effect in people who do follow it: <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="noncomp" aria-expanded="false">non-compliance</button></b>.</span></div>
+    </div>
+    <p>IV isn't a better version of adjustment. It swaps one hard assumption for others.</p>
+    <table class="cmp "><thead><tr><th><span class="vh">Feature</span></th><th>Adjusting for confounders</th><th>Instrumental variables</th></tr></thead><tbody><tr><th>What is compared</th><td data-l="Adjusting for confounders">Exposed and unexposed people who look alike on what you measured</td><td data-l="Instrumental variables">Groups formed by the instrument, whoever ended up exposed</td></tr><tr><th>What it relies on</th><td data-l="Adjusting for confounders">You measured every important confounder</td><td data-l="Instrumental variables">The instrument is close to random and works only through the exposure</td></tr><tr><th>Unmeasured confounding</th><td data-l="Adjusting for confounders">Biases the estimate</td><td data-l="Instrumental variables">Not a problem, if the assumptions hold</td></tr><tr><th>Whose effect</th><td data-l="Adjusting for confounders">Everyone in the study, or everyone exposed</td><td data-l="Instrumental variables">Only <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="complier" aria-expanded="false">compliers</button></b>,</span> the people the instrument moved</td></tr><tr><th>Precision</th><td data-l="Adjusting for confounders">Higher</td><td data-l="Instrumental variables">Lower: it often needs many times more people</td></tr><tr><th>Can you check it?</th><td data-l="Adjusting for confounders">No. You can't see what you didn't measure</td><td data-l="Instrumental variables">Partly. You can check that the instrument changes the exposure, but not the rest</td></tr></tbody></table>
+    <p>If the instrument is weak or hard to defend, careful adjustment with a <b><button type="button" class="tm" data-t="biasan" aria-expanded="false">bias analysis</button></b> is often the better choice.</p>
+  </div>
+
+  <div class="blk" id="when">
+    <p class="kick">When</p>
+    <h2>When is IV a good choice?</h2>
+    <div class="gb">
+      <div class="g"><h3>A good fit if</h3><ul><li>You care about the effect of an exposure, not only of a policy.</li><li>You suspect important <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="confounding" aria-expanded="false">confounding you can't measure</button></b>.</span></li><li>Something close to random nudged the exposure, and you can explain how.</li><li>You can't think of another way it would reach the outcome.</li><li>It moved many people, and you have a large sample.</li></ul></div>
+      <div class="b"><h3>Look elsewhere if</h3><ul><li>The effect of the policy itself answers your question. Report that instead.</li><li>The nudge barely changed the exposure.</li><li>The nudge could affect the outcome directly.</li><li>You need the effect in everyone, not only in the people who were nudged.</li><li>You went looking for an instrument after the fact and can't say why it should work.</li></ul></div>
+    </div>
+    <p>Not sure which method you need? Try the <a href="quasi-experimental.html#choose">design chooser</a>.</p>
+  </div>
+
+  <div class="blk" id="designs">
+    <p class="kick">How it fits</p>
+    <h2>How does IV relate to quasi-experimental designs?</h2>
+    <p class="lead">They work together. A <b><button type="button" class="tm" data-t="quasi" aria-expanded="false">quasi-experimental design</button></b> finds a fair comparison. IV takes that comparison one step further.</p>
+    <div class="steps2">
+      <div><p class="sn">Step 1 · The design</p><h3>Find a fair comparison</h3>
+        <p>Every design answers one question: <b>compared with what?</b></p>
+        <ul><li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="its" aria-expanded="false">Interrupted time series (ITS)</button></b>:</span> a population with its own past</li><li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="did" aria-expanded="false">Difference-in-differences (DiD)</button></b>:</span> one group's change with another group's change</li><li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="rdd" aria-expanded="false">Regression discontinuity (RDD)</button></b>:</span> people just above a cutoff with people just below it</li><li><b><button type="button" class="tm" data-t="natexp" aria-expanded="false">Natural experiment</button></b> with a lottery: winners with non-winners, like the two arms of a trial</li></ul>
+        <p>This tells you what the <b>policy or event</b> did.</p></div>
+      <div><p class="sn">Step 2 · IV</p><h3>Get from the policy to the exposure</h3>
+        <p>A policy is often not the exposure you care about. A store opening nearby is not the same as using cannabis: most people near a store still don't use it.</p>
+        <p>IV asks how much the policy changed the exposure, and uses that to work out what the <b>exposure</b> did.</p></div>
+    </div>
+    <h3 class="h3">See it with the store lottery</h3>
+    <div class="qa">
+      <div><p class="qh"><b>Step 1. What did the store do?</b> Compare neighbourhoods with and without a store.</p>
+      <div class="fl f2"><div class="fz"><span>Policy</span>A store opens nearby</div><div class="fa"><i aria-hidden="true"></i><small>effect?</small></div><div class="fo"><span>Outcome</span>Poor mental health days</div></div>
+      <p class="an"><b>+0.4 days</b> on average, for everyone living near a store, including the many who never use cannabis</p></div>
+      <div><p class="qh"><b>Step 2. What did cannabis do?</b> The store raised use by 20 <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="pp" aria-expanded="false">percentage points</button></b>,</span> from 10% to 30%. So the 0.4 days came from only 20% of people.</p>
+      <div class="fl"><div class="fz"><span>Policy</span>A store opens nearby</div><div class="fa"><i aria-hidden="true"></i><small>+20 points</small></div><div><span>Exposure</span>Using cannabis</div><div class="fa"><i aria-hidden="true"></i><small>effect?</small></div><div class="fo"><span>Outcome</span>Poor mental health days</div></div>
+      <p class="an">0.4 ÷ 0.20 = <b>+2 days</b> for each person who used because of the store</p></div>
+    </div>
+    <p><b>Which one do you need?</b> A city deciding on store licences needs step 1: what will a store do to the neighbourhood? Someone asking whether cannabis itself harms mental health needs step 2. Many studies stop at step 1, and that is fine. It needs fewer assumptions, because it doesn't matter <i>how</i> the store affects people.</p>
+    <p class="small muted">Simulated numbers, from Learn it.</p>
+    <h3 class="h3">Is IV a design itself?</h3>
+    <p>You will see both answers, and both make sense.</p>
+    <div class="cards3 c2">
+      <div><b>"Yes, it's a quasi-experimental design"</b>Many books list it beside ITS, DiD and RDD. The nudge often comes from a natural experiment, and the goal is the same: to stand in for randomization.</div>
+      <div><b>"No, it's a way of analysing data"</b>IV can be used with almost any design, even a randomized trial. Saying "we used IV" doesn't tell you where the comparison came from.</div>
+    </div>
+    <p>On this site we take the second view, for a practical reason. It makes you ask two questions of every IV study: <b>where did the nudge come from</b> (the design), and <b>did it work only through the exposure</b> (the IV assumption)?</p>
+    <details class="more"><summary>How IV combines with RDD, DiD and ITS</summary>
+    <ul class="rep">
+      <li><b>RDD + IV</b> is common enough to have its own name, a <i>fuzzy RDD</i>. In our <a href="rdd-story.html">RDD example</a>, turning 19 adds 3 emergency visits per 100,000 people and raises cannabis use by 10 points. So the effect of use is 3 ÷ 0.10 = 30 per 100,000.</li>
+      <li><b>DiD + IV:</b> suppose stores open in some provinces and not others. DiD gives the effect of opening stores. If use also rose more in those provinces, dividing by that rise gives the effect of use. You need <b><button type="button" class="tm" data-t="parallel" aria-expanded="false">parallel trends</button></b> for both the outcome and use, and the stores must work only through use.</li>
+      <li><b>ITS + IV</b> is rare. With one population, the only nudge is time, and many other things change over time too.</li>
+    </ul></details>
+    <p style="margin-top:14px">New to these designs? Start with <a href="quasi-experimental.html#start">Why and when to use quasi-experimental designs</a>.</p>
+  </div>
+
+  <div class="blk" id="under">
+    <p class="kick">What is underneath</p>
+    <h2>The studies IV is built on</h2>
+    <p>Because IV is an analysis, you will find it in very different studies, from trials to health records. What matters is how believable the nudge is. Roughly, the case for randomness gets harder to make as you go down.</p>
+    <table class="cmp four"><thead><tr><th><span class="vh">Feature</span></th><th>The instrument</th><th>Why it could be close to random</th><th>Example</th></tr></thead><tbody><tr><th>Randomized trial<span class="tag">Experiment</span></th><td data-l="The instrument">Being assigned to the treatment, when not everyone follows their assignment</td><td data-l="Why it could be close to random">Researchers randomized it</td><td data-l="Example">Vitamin A and child deaths: <a href="iv-story.html#vitamin-a">Learn it</a></td></tr><tr><th>Lottery<span class="tag">Quasi-experimental</span></th><td data-l="The instrument">Winning a place</td><td data-l="Why it could be close to random">Someone else randomized it: a <b><button type="button" class="tm" data-t="natexp" aria-expanded="false">natural experiment</button></b></td><td data-l="Example">Medicaid in Oregon, below</td></tr><tr><th>Genetic study<span class="tag">Observational</span></th><td data-l="The instrument">Gene variants that affect a behaviour or trait</td><td data-l="Why it could be close to random">Genes are set at conception: <b><button type="button" class="tm" data-t="mr" aria-expanded="false">Mendelian randomization</button></b></td><td data-l="Example">Alcohol and stroke, below</td></tr><tr><th>Regression discontinuity<span class="tag">Quasi-experimental</span></th><td data-l="The instrument">Being just above a cutoff that changes the chance of exposure</td><td data-l="Why it could be close to random">People just either side of the cutoff are alike: a <b><button type="button" class="tm" data-t="fuzzy" aria-expanded="false">fuzzy RDD</button></b></td><td data-l="Example">Turning 19 and cannabis use: <a href="rdd-story.html">RDD</a>, step 13</td></tr><tr><th>Policy change<span class="tag">Quasi-experimental</span></th><td data-l="The instrument">Living where a tax or law changed</td><td data-l="Why it could be close to random">It isn't random. It leans on <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="parallel" aria-expanded="false">parallel trends</button></b>,</span> as in difference-in-differences</td><td data-l="Example">US state cigarette taxes, smoking in pregnancy and birth weight (<a href="https://www.nber.org/papers/w5998">Evans &amp; Ringel, 1999</a>)</td></tr><tr><th>Cohort or health records<span class="tag">Observational</span></th><td data-l="The instrument">A doctor's usual choice, or distance to a hospital</td><td data-l="Why it could be close to random">Has to be argued, and checked against measured characteristics</td><td data-l="Example">Painkillers and heart procedures, below</td></tr></tbody></table>
+  </div>
+
+  <div class="blk" id="studies">
+    <p class="kick">How it is used</p>
+    <h2>Four real studies</h2>
+    <p>Each study found a nudge and used it to answer a question ordinary comparisons got wrong or couldn't settle. None can <i>prove</i> its assumptions. What sets them apart is how well they argue and check them. These are real results, not simulated.</p>
+  </div>
+  <details class="st" id="oregon" open>
+    <summary><span class="kd">Effect of a service or programme · Instrument: lottery</span><span class="tt">Does health insurance improve health?</span></summary>
+    <p class="ct"><a href="https://doi.org/10.1056/NEJMsa1212321">Baicker et al., 2013, <i>New England Journal of Medicine</i></a></p>
+    <div class="fl"><div class="fz"><span>Nudge</span>Winning a lottery</div><div class="fa"><i aria-hidden="true"></i><small>coverage +24 points</small></div><div><span>Exposure</span>Having Medicaid</div><div class="fa"><i aria-hidden="true"></i><small>effect?</small></div><div class="fo"><span>Outcome</span>Depression, blood pressure, cholesterol, blood sugar</div></div>
+    <div class="two">
+      <div><h3>Why not just compare?</h3><p>People who sign up for insurance differ from those who don't: some sign up because they are sick.</p></div>
+      <div><h3>The nudge</h3><p>In 2008 Oregon had more applicants for Medicaid, its public insurance, than places. It drew names. Winning let people apply, but not everyone did.</p></div>
+    </div>
+    <div class="rs"><h3>What they found</h3><p>Medicaid cut positive depression screens by <b>9.2 points</b> (<b><button type="button" class="tm" data-t="ci" aria-expanded="false">95% CI</button></b> 1.6 to 16.7), from 30% without it. There was no significant change in blood pressure, cholesterol or blood sugar.</p></div>
+    <div class="two">
+      <div><h3>What makes it convincing</h3><p>The instrument is a real lottery, so <b><button type="button" class="tm" data-t="independence" aria-expanded="false">independence</button></b> holds by design. The authors say in plain words that they assume the lottery worked only through Medicaid.</p></div>
+      <div><h3>What to question</h3><p>Could winning lift your mood by itself? And with 24% compliers, the study could not rule out useful improvements in blood pressure. "No significant effect" is not "no effect".</p></div>
+    </div>
+    <p class="ls"><b>Take away:</b> Closest to our store lottery. Start here.</p>
+  </details>
+  <details class="st" id="genes">
+    <summary><span class="kd">Effect of a risk factor · Instrument: genes</span><span class="tt">Does moderate drinking protect against stroke?</span></summary>
+    <p class="ct"><a href="https://doi.org/10.1016/S0140-6736(18)31772-0">Millwood et al., 2019, <i>Lancet</i></a></p>
+    <div class="fl"><div class="fz"><span>Nudge</span>Two gene variants</div><div class="fa"><i aria-hidden="true"></i><small>4 to 256 g a week</small></div><div><span>Exposure</span>Alcohol intake in men</div><div class="fa"><i aria-hidden="true"></i><small>effect?</small></div><div class="fo"><span>Outcome</span>Stroke and heart attack</div></div>
+    <div class="two">
+      <div><h3>Why not just compare?</h3><p>In ordinary comparisons, moderate drinkers have fewer strokes than non-drinkers. But some people don't drink because they are already unwell.</p></div>
+      <div><h3>The nudge</h3><p>Two variants common in East Asia change how the body handles alcohol, and carriers drink much less. Genes are set at conception, before anyone gets sick. This is <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="mr" aria-expanded="false">Mendelian randomization</button></b>.</span></p></div>
+    </div>
+    <div class="rs"><h3>What they found</h3><p>With genes as the instrument, the protection disappeared: stroke risk rose steadily with alcohol. Every extra 280 g a week raised the risk of ischaemic stroke (from a blocked vessel) by <b>27%</b> and of bleeding in the brain by <b>58%</b>. There was no clear effect on heart attack.</p></div>
+    <div class="two">
+      <div><h3>What makes it convincing</h3><p>A strong instrument and a clever check. Few women in the study drink, so if the genes harmed health in some other way, it would show up in women. It didn't. That is rare evidence for the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="exclusion" aria-expanded="false">exclusion restriction</button></b>.</span></p></div>
+      <div><h3>What to question</h3><p>These genes may still act in other ways (<span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="pleio" aria-expanded="false">pleiotropy</button></b>)</span>. And if men under-report their drinking, the effect per gram is overstated.</p></div>
+    </div>
+    <p class="ls"><b>Take away:</b> Look for a group the nudge can't affect, and test it there.</p>
+  </details>
+  <details class="st" id="preference">
+    <summary><span class="kd">Comparing treatments in routine data · Instrument: physician preference</span><span class="tt">Are COX-2 painkillers easier on the stomach?</span></summary>
+    <p class="ct"><a href="https://doi.org/10.1097/01.ede.0000193606.58671.c5">Brookhart et al., 2006, <i>Epidemiology</i></a></p>
+    <div class="fl"><div class="fz"><span>Nudge</span>Drug given to the doctor's previous patient</div><div class="fa"><i aria-hidden="true"></i><small>77% vs 55%</small></div><div><span>Exposure</span>COX-2 inhibitor, not an older painkiller</div><div class="fa"><i aria-hidden="true"></i><small>effect?</small></div><div class="fo"><span>Outcome</span>Stomach and bowel complications</div></div>
+    <div class="two">
+      <div><h3>Why not just compare?</h3><p>COX-2 inhibitors are anti-inflammatory painkillers designed to be gentler on the stomach. Doctors gave them to patients they already worried about, so the drug looks worse than it is: <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="indication" aria-expanded="false">confounding by indication</button></b>.</span></p></div>
+      <div><h3>The nudge</h3><p>Some doctors simply favour one drug. The study used what the doctor gave their <i>last</i> patient: after a COX-2, 77% of next patients got one; after an older drug, 55% did.</p></div>
+    </div>
+    <div class="rs"><h3>What they found</h3><p>Adjusting for 17 measured confounders showed almost no protection: 0.06 fewer complications per 100 patients within 120 days. IV showed <b>1.3 fewer per 100</b> (95% CI 0.2 to 2.4), in the same direction as randomized trials.</p></div>
+    <div class="two">
+      <div><h3>What makes it convincing</h3><p>The instrument comes from knowing how prescribing works. Patients' characteristics were much more balanced across it than across the drug they received, and there were trials to compare with.</p></div>
+      <div><h3>What to question</h3><p>The authors say the assumptions are not fully met: some characteristics still differed. Doctors who favour COX-2s may see sicker patients, or protect the stomach in other ways too.</p></div>
+    </div>
+    <p class="ls"><b>Take away:</b> Compare measured characteristics across the instrument, and say so when they aren't balanced.</p>
+  </details>
+  <details class="st" id="distance">
+    <summary><span class="kd">Effect of a procedure or type of care · Instrument: distance</span><span class="tt">Do invasive heart procedures save lives after a heart attack?</span></summary>
+    <p class="ct"><a href="https://doi.org/10.1111/j.1475-6773.2003.00186.x">Beck et al., 2003, <i>Health Services Research</i></a></p>
+    <div class="fl"><div class="fz"><span>Nudge</span>Living closer to a specialized hospital</div><div class="fa"><i aria-hidden="true"></i><small>26% vs 19%</small></div><div><span>Exposure</span>Cardiac catheterization within 90 days</div><div class="fa"><i aria-hidden="true"></i><small>effect?</small></div><div class="fo"><span>Outcome</span>Death within 1 to 4 years</div></div>
+    <div class="two">
+      <div><h3>Why not just compare?</h3><p>Healthier patients are more likely to be offered procedures, so the procedures look better than they are.</p></div>
+      <div><h3>The nudge</h3><p>Catheterization means threading a thin tube to the heart to find blockages. In Quebec, people living closer to a hospital that did it were more likely to get one. Where you live relative to that hospital was decided long before your heart attack.</p></div>
+    </div>
+    <div class="rs"><h3>What they found</h3><p>After adjusting for measured confounders, catheterization seemed to cut one-year deaths by 10 points (95% CI 8 to 12). With IV the benefit disappeared: <b>4 points more deaths</b>, but anywhere from 11 fewer to 20 more.</p></div>
+    <div class="two">
+      <div><h3>What makes it convincing</h3><p>It shows how much of an "effect" may be confounding, and reports the wide interval openly. It also repeats a well-known US study (<a href="https://doi.org/10.1001/jama.1994.03520110039026">McClellan et al., 1994</a>) in a different health system.</p></div>
+      <div><h3>What to question</h3><p>The instrument is fairly weak: only a 7-point first stage, with F between 14 and 35. And 45% of the "far" group was rural, against 6% of the "near" group, so <b><button type="button" class="tm" data-t="independence" aria-expanded="false">independence</button></b> depends on adjusting for that well.</p></div>
+    </div>
+    <p class="ls"><b>Take away:</b> A careful IV study can still end in "we can't tell".</p>
+  </details>
+  <div class="blk">
+    <h2>Reading an IV paper: five questions</h2>
+    <ol class="rep">
+      <li>What is the nudge, and why would it be close to random?</li>
+      <li>How far did it move the exposure? Look for the <b><button type="button" class="tm" data-t="firststage" aria-expanded="false">first stage</button></b> and its <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="fstat" aria-expanded="false">F-statistic</button></b>.</span></li>
+      <li>How else could it reach the outcome? Did they look in a group it couldn't affect?</li>
+      <li>Who are the compliers, and are they the people you care about?</li>
+      <li>How does the IV estimate compare with the ordinary one, and with any trials?</li>
+    </ol>
+    <p>Then try them on the cannabis study in <a href="iv-story.html#chen-french">Learn it</a> (<a href="https://doi.org/10.1177/10775587261475527">Chen and French, 2026</a>).</p>
+    <div class="go3"><a class="btn primary" href="iv-story.html">Learn it →</a><a class="btn" href="iv-lab.html">Try it →</a><a class="btn" href="iv-sheet.html">Cheat sheet →</a></div>
+  </div>
+</div>
+</main>
+<footer style="max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:.85rem"><a href="teaching.html">← Epi Lab</a> · "What to question" mixes the authors' own limitations with ours · Japteg Singh</footer>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["instrument", "Instrument (instrumental variable)", "Something that changes the chance of exposure, affects the outcome only through the exposure, and shares no causes with the outcome. Here, a lottery that decided which neighbourhoods got a cannabis store first."], ["nudge", "Nudge", "Something that makes some people more likely to be exposed, without forcing anyone. Here, a store nearby makes cannabis easier to get. The formal version is relevance: the instrument changes the probability of exposure."], ["quasi", "Quasi-experimental design", "A study that uses how a policy or event was rolled out (its timing, who it reached, or a cutoff) in place of randomization. Interrupted time series, difference-in-differences and regression discontinuity are examples."], ["natexp", "Natural experiment", "An event outside the researcher’s control that exposes some people and not others in a way that is close to random. A government lottery is the clearest case: the draw is random, but the researchers didn’t run it. If they had, it would be a randomized trial."], ["naive", "Naive comparison", "Comparing the outcome between people who were and weren’t exposed, with nothing done about confounding."], ["confounding", "Unmeasured confounding", "Bias from a common cause of the exposure and the outcome that wasn’t measured, so it can’t be adjusted for. Here, psychological distress."], ["distress", "Psychological distress", "Stress, anxiety or low mood that a person already had before using cannabis. It makes both cannabis use and later poor mental health days more likely."], ["reverse", "Reverse causation", "The outcome causes the exposure rather than the other way round. Here, people with poor mental health using cannabis to cope."], ["meas", "Measurement error", "The recorded exposure differs from the true exposure, for example when cannabis use is under-reported in a survey."], ["endog", "Endogeneity", "Economists’ term for an exposure whose association with the outcome is biased by confounding, measurement error or reverse causation. Formally, the exposure is correlated with the model’s error term."], ["dag", "Causal diagram (DAG)", "A directed acyclic graph: arrows show which variables cause which. Used to spot confounding and to argue that an instrument is valid."], ["encourage", "Encouragement design", "A trial that randomizes an offer (an invitation, a voucher, a nearby store) rather than the exposure itself. The randomized offer is an instrument."], ["noncomp", "Non-compliance", "People not taking the exposure they were offered, or taking it when they weren’t."], ["complier", "Compliers", "People whose exposure follows the instrument. Here, people who use cannabis only if a store opens nearby. IV estimates the effect in this group."], ["always", "Always-takers", "People who are exposed whatever the instrument. Here, people who use cannabis with or without a store nearby."], ["never", "Never-takers", "People who are unexposed whatever the instrument. Here, people who don’t use cannabis even when a store opens nearby."], ["defier", "Defiers", "People who do the opposite of what the instrument encourages. Here, people who would use cannabis only if no store opened nearby. Monotonicity assumes there are none."], ["potential", "Potential outcomes", "The outcome a person would have with the exposure (Y¹) and without it (Y⁰). Only one of the two is ever observed."], ["firststage", "First stage", "The effect of the instrument on the exposure. Here, how much a nearby store raises the share using cannabis. With a yes/no instrument and exposure, and no defiers, it equals the share of compliers."], ["itt", "Intention-to-treat effect", "The effect of the instrument itself on the outcome, whatever people did. Here, the difference in poor mental health days between neighbourhoods with and without a store."], ["reduced", "Reduced form", "The regression of the outcome on the instrument. In a trial, it is the intention-to-treat effect."], ["wald", "Wald estimator", "The IV estimate with a yes/no instrument: the difference in the outcome between instrument groups divided by the difference in exposure. Reduced form ÷ first stage."], ["late", "Local average treatment effect (LATE)", "The average effect of the exposure in compliers. Also called the complier average causal effect (CACE). It is what IV estimates when effects differ between people."], ["att", "Effect in the exposed (ATT)", "The average effect among the people who were actually exposed: the average treatment effect in the treated."], ["ate", "Average treatment effect (ATE)", "The average effect if everyone were exposed versus if no one were."], ["astreated", "As-treated analysis", "Comparing people by the exposure they actually received, ignoring the instrument. It gives up randomization, so it is open to confounding."], ["perprotocol", "Per-protocol analysis", "Comparing only the people who did what their assignment encouraged. It also gives up randomization: people who follow their assignment differ from those who don’t."], ["relevance", "Relevance", "The instrument changes the exposure. The only IV assumption you can check in the data, through the first stage."], ["independence", "Independence", "The instrument is as good as randomly assigned: it shares no causes with the outcome. Also called exchangeability or ignorability of the instrument."], ["exclusion", "Exclusion restriction", "The instrument affects the outcome only through the exposure: there is no other path from the instrument to the outcome."], ["monotonicity", "Monotonicity", "The instrument pushes everyone’s exposure in the same direction, or not at all: there are no defiers. Needed to read the IV estimate as the effect in compliers."], ["sutva", "No interference", "One person’s instrument doesn’t change another person’s exposure or outcome. Part of the stable unit treatment value assumption (SUTVA), which epidemiologists treat as part of consistency."], ["tsls", "Two-stage least squares (2SLS)", "The regression version of IV. Stage 1: predict the exposure from the instrument (and covariates). Stage 2: regress the outcome on the predicted exposure. With one yes/no instrument and no covariates it equals the Wald estimate."], ["exog", "Exogenous variables", "In 2SLS, the instruments and the covariates that are not instrumented. Covariates go in both stages."], ["weak", "Weak instrument", "An instrument that changes the exposure only slightly. The IV estimate is then imprecise and biased toward the naive estimate."], ["fstat", "First-stage F-statistic", "Tests whether the instrument(s) predict the exposure. With one instrument it is the square of the first-stage t-statistic. The old rule of thumb is F above 10."], ["effF", "Effective F", "A first-stage F (Montiel Olea and Pflueger) that stays valid when the scatter isn’t constant or the data are clustered. With one instrument, it is the F computed with robust standard errors."], ["ar", "Anderson–Rubin interval", "A confidence interval for the IV estimate that stays valid when the instrument is weak. It collects every effect size for which the instrument no longer predicts the outcome once that effect is taken out. With a weak instrument it can be very wide or unbounded."], ["overid", "Over-identification test", "With more instruments than exposures, tests whether the instruments give the same estimate (Sargan or Hansen J test). Disagreement means at least one is invalid, but not which."], ["power", "Power", "The chance that a study detects an effect of a given size if it exists. Studies usually aim for 80%."], ["residsd", "Residual standard deviation", "How much the outcome varies around the model’s prediction. More scatter means less power."], ["robust", "Robust standard errors", "Standard errors that don’t assume the scatter around the model is the same for everyone (heteroskedasticity-consistent)."], ["mr", "Mendelian randomization", "IV analysis that uses genetic variants as instruments. Genes are allocated at conception, somewhat like a lottery."], ["pref", "Physician preference instrument", "A doctor’s general prescribing habit (for example, the drug they gave their previous patient) used as an instrument for which drug a patient receives."], ["indication", "Confounding by indication", "Bias that arises because the reason a treatment was given is itself related to the outcome. Here, patients at higher risk of stomach bleeding are given the drug thought to be safer for the stomach."], ["pleio", "Pleiotropy", "One gene affecting several traits. If a genetic instrument affects the outcome through another trait, the exclusion restriction fails."], ["fuzzy", "Fuzzy regression discontinuity", "A cutoff that changes the probability of exposure, but not from 0 to 1. Estimated as IV: the jump in the outcome ÷ the jump in exposure, with being above the cutoff as the instrument."], ["pp", "Percentage points", "The plain difference between two percentages. Going from 10% to 30% is a rise of 20 percentage points."], ["ci", "95% confidence interval (CI)", "The range of values that fit the data reasonably well. A wide range means an imprecise estimate. It reflects random error, not bias."], ["se", "Standard error", "How much an estimate would vary between repeated studies of the same size. Smaller means more precise."], ["cov", "Covariate", "Another measured characteristic included in the analysis, such as age."], ["regr", "Regression", "A model that estimates how an outcome changes with one variable while holding others constant."], ["pscore", "Propensity score", "A person’s estimated chance of being exposed, given what you measured about them. Used to compare exposed and unexposed people who were equally likely to be exposed."], ["bias", "Bias", "How far an estimate is from the truth because of how the study was done, rather than by chance. A bigger sample doesn’t fix it."], ["biasan", "Bias analysis", "Working out how much an unmeasured confounder, or another flaw, could have changed the estimate."], ["exch", "Exchangeability", "The groups being compared would have had the same outcomes if they had had the same exposure. A random lottery gives this by design."], ["consist", "Consistency", "The exposure is well defined, and each person’s outcome depends only on their own exposure."], ["parallel", "Parallel trends", "Without the policy, both groups would have changed by the same amount. The main assumption of difference-in-differences."], ["its", "Interrupted time series (ITS)", "Compares an outcome after a policy with what the trend before it predicted, in the same population."], ["did", "Difference-in-differences (DiD)", "Compares how much an exposed group changed with how much an unexposed group changed over the same period."], ["rdd", "Regression discontinuity (RDD)", "Compares people just either side of a cutoff that decides exposure, such as a minimum legal age."], ["sens", "Sensitivity analysis", "Re-estimating under different assumptions, such as a small direct effect of the instrument on the outcome, to see how much the conclusion depends on them."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+    say(g[1] + ': ' + g[2]);
+  });
+
+  /* Screen readers: announce a definition when it opens. Esc closes the one you're in. */
+  var live = document.createElement('div');
+  live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+  document.body.appendChild(live);
+  function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 60); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var a = document.activeElement, d = a && a.closest && a.closest('.tmdef'), b = d && d.previousTermBtn;
+    if (!d && a && a.classList && a.classList.contains('tm') && a.getAttribute('aria-expanded') === 'true') {
+      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+      d = host.querySelector(':scope > .tmdef[data-t="' + b.getAttribute('data-t') + '"]');
+    }
+    if (!d) return;
+    d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    e.preventDefault();
+  });
+})();
+</script>
+<style id="a11y-fixes">
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* contrast */
+.blk>.kick{color:light-dark(#a84a12,#f0955a)}
+.d-its,.jump .j-its{--dc:light-dark(#2563b8,#f0955a);--dct:light-dark(#fcefe4,color-mix(in srgb,#2563b8 18%,#17120e))}
+.d-did,.jump .j-did{--dc:light-dark(#0e7c72,#5fc4b8);--dct:light-dark(#e6f4f2,color-mix(in srgb,#0e7c72 18%,#17120e))}
+.d-rdd,.jump .j-rdd{--dc:light-dark(#6a45b0,#b49ced);--dct:light-dark(#f0ebf9,color-mix(in srgb,#6a45b0 18%,#17120e))}
+dl[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<style>
+.st{border:1px solid var(--line);border-top:6px solid var(--navy);border-radius:14px;padding:16px 20px 14px;margin:0 0 14px;background:var(--bg);scroll-margin-top:70px}
+.st .kd{margin:0;font-weight:700;color:var(--accent);font-size:.9rem}
+.st h2{margin:2px 0 2px;font-size:1.35rem;line-height:1.25}
+.st .ct{margin:0 0 14px;font-size:.92rem}
+.st h3,.gb h3{margin:0 0 3px;font-size:.98rem;color:var(--ink)}
+.st summary{cursor:pointer;list-style:none;display:block;position:relative;padding-right:40px}.st summary::-webkit-details-marker{display:none}
+.st summary::after{content:"+";position:absolute;right:0;top:6px;width:28px;height:28px;border:1.5px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:1.15rem;line-height:1}.st[open] summary::after{content:"\2212"}
+.st summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
+.st .kd,.st .tt{display:block}.st .tt{font-weight:700;font-size:1.3rem;line-height:1.25;color:var(--ink);margin:2px 0}
+.steps2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.steps2>div{border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:12px;padding:12px 18px}.steps2 h3{margin:0 0 6px;font-size:1.12rem;color:var(--ink)}.steps2 p{margin:0 0 8px}.steps2 .sn{margin:0;font-weight:700;font-size:.88rem;color:var(--accent)}.steps2 ul{margin:0 0 8px;padding-left:18px}.steps2 li{margin:0 0 3px}
+.cards3.c2{grid-template-columns:1fr 1fr}
+.h3{font-size:1.12rem;margin:22px 0 8px;color:var(--ink)}
+.page p.small{margin-top:12px}.blk>.fl{margin:14px 0 16px}
+.fl.f2{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr)}
+.qa{display:grid;gap:14px;margin:0 0 14px}.qa>div{background:var(--panel);border-radius:12px;padding:14px 16px}.qa p{margin:0 0 10px}.qa .an{margin:10px 0 0}.qa .an b{font-size:1.15rem;color:var(--accent)}
+.gb{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 14px}.gb>div{border:1px solid var(--line);border-top:5px solid var(--okg);border-radius:12px;padding:12px 16px 10px}.gb .b{border-top-color:var(--maroon)}.gb ul{margin:6px 0 0;padding-left:18px}.gb li{margin:0 0 6px;line-height:1.5}
+:root{--okg:light-dark(#1f7a4a,#7fd1a5)}
+@media(min-width:761px){table.cmp.four td{width:28%}table.cmp.four tbody th{width:18%;text-transform:none;letter-spacing:0;font-size:.93rem;color:var(--ink)}table.cmp.four .tag{display:block;width:max-content;margin-top:4px}}
+.cards3 span b{display:inline!important;margin:0}.st+.blk{margin-top:44px}
+table.cmp{margin-bottom:14px}
+.st p{line-height:1.55}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:14px 0}.two p{margin:0;font-size:.95rem}
+.rs{background:var(--panel);border-radius:10px;padding:12px 16px}.rs p{margin:0}
+.ls{margin:0;border-top:1px dashed var(--line);padding-top:10px;font-size:.95rem}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr) 74px minmax(0,1fr);align-items:center}
+.fl>div:not(.fa){border:2px solid var(--navy);border-radius:10px;padding:8px 12px;font-weight:600;line-height:1.35;font-size:.95rem;height:100%}
+.fl>div:not(.fa){background:color-mix(in srgb,var(--navy) 7%,var(--bg))}.fl>.fz{border-color:var(--inst)!important;background:color-mix(in srgb,var(--inst) 12%,var(--bg))!important}.fl>.fo{border-color:var(--outc)!important;background:color-mix(in srgb,var(--outc) 9%,var(--bg))!important}
+.fl span{display:block;font-size:.8rem;font-weight:500;color:var(--mute)}
+.fa{text-align:center;padding:0 6px}.fa i{display:block;height:2.5px;background:var(--mute);position:relative}.fa i::after{content:"";position:absolute;right:-1px;top:-4.5px;border-left:9px solid var(--mute);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fa small{display:block;margin-top:7px;font-size:.78rem;line-height:1.25;color:var(--mute)}
+.rep{padding-left:22px;margin:8px 0 14px}.rep li{margin:0 0 6px}
+@media(max-width:760px){.two,.gb,.steps2,.cards3.c2,.fl.f2{grid-template-columns:1fr}.st{padding:14px 14px 12px}.fl{grid-template-columns:1fr}.fl>div:not(.fa){height:auto}.fa{display:flex;align-items:center;gap:12px;padding:3px 0 3px 22px}.fa i{width:2.5px;height:22px}.fa i::after{right:-4.5px;top:auto;bottom:-1px;border-top:9px solid var(--mute);border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:0}.fa small{margin:0}}
+</style>
+<script>
+/* a link to one study opens it */
+(function () { function o() { var d = location.hash && document.querySelector('details' + location.hash); if (d) { d.open = true; d.scrollIntoView(); } } window.addEventListener('hashchange', o); o(); })();
+</script>
+<style id="iv-theme">
+/* Instrumental variables: orange pages; figures keep the Epi Lab colours (blue data, gold instrument) */
+:root{--inst:#e8b500;--outc:light-dark(#0e7c72,#5fc4b8)}
+#chart,.legend,.fl{--blue:light-dark(#3a7dc9,#6fa8ec);--accent:light-dark(#083d7a,#cfe2fb);--navy:light-dark(#0b4f9c,#6fa8ec)}
+.ivt{margin:0 0 8px;padding:4px 0 8px;font-size:1.05rem;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.25)}
+header a:focus-visible{outline-color:#fff}
+.tm{text-align:left}
+header .question{background:rgba(0,0,0,.18)}header .home{color:#fff}.question .ql{color:#fff0c2}
+.defbox{border:1.5px solid var(--navy);border-radius:10px;background:var(--bg);padding:10px 14px;margin:0 0 12px}
+.defbox p{margin:0 0 4px!important}.defbox p:last-child{margin:0!important}
+.defbox .dbk{font-weight:700;color:var(--accent)}
+.defbox .dbe{font-size:.92em}
+@media(max-width:520px){.intro .mode a{padding:3px 7px!important;font-size:.79rem!important;white-space:nowrap}}
+</style>
+</body>
+</html>

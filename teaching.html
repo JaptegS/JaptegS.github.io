@@ -401,10 +401,10 @@ footer .lic a:hover { color: var(--accent); }
 #its-did .sc-ico { background: var(--accent); color: var(--paper); }
 #its-did .sc-t { color: var(--ink); }
 #its-did .sc-k { opacity: 1; }
-/* decomposition topic colour: red */
-#decomposition { --accent: #a8322d; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #decomposition { --accent: #e8877d; } }
-:root[data-theme="dark"] #decomposition { --accent: #e8877d; }
+/* decomposition topic colour: purple */
+#decomposition { --accent: #6a45b0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #decomposition { --accent: #b49ced; } }
+:root[data-theme="dark"] #decomposition { --accent: #b49ced; }
 #decomposition .soon-tag { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
 .c-body p.c-ex { display: block; margin: 0; padding: 8px 10px; border-radius: 10px; font-size: .8rem; font-weight: 500; line-height: 1.35; letter-spacing: 0;
@@ -585,6 +585,23 @@ div.hdr > .measure > .band { animation: none; }
         </article>
       </section>
 
+      <section id="iv" class="topic">
+        <h2 class="topic-h">Instrumental variables</h2>
+        <p class="topic-sub">Estimating the effect of an exposure when there is confounding you can't measure.</p>
+        <a class="start-card" href="iv-why.html">
+          <span class="sc-ico" aria-hidden="true">?</span>
+          <span class="sc-tx"><span class="sc-k">Start here</span><span class="sc-t">What instrumental variable studies are, and why we use them</span></span>
+          <span class="sc-go" aria-hidden="true">→</span>
+        </a>
+        <div class="cards">
+          <article class="card">
+            <div class="c-art"><svg viewBox="0 0 120 56" aria-hidden="true"><path class="ln" d="M33 40 H47 M43 36 L47 40 L43 44"/><path class="ln" d="M73 40 H87 M83 36 L87 40 L83 44"/><path class="cf" d="M64 31 L73 19 M96 31 L87 19"/><circle cx="22" cy="40" r="8" class="iv-z"/><circle cx="60" cy="40" r="8" class="d1"/><circle cx="98" cy="40" r="8" class="iv-y"/><circle cx="80" cy="12" r="7" class="dcf"/></svg></div>
+            <div class="c-body"><h3><a class="c-link" href="iv-story.html">Does cannabis use worsen mental health?</a></h3><p>A random nudge toward an exposure, and how to use it</p><p class="c-ex"><span>Example</span>A simulated lottery decides which neighbourhoods get a cannabis store</p></div>
+            <div class="c-acts"><a href="iv-story.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5v9c-2-1.3-4-1.3-6-.5zM14 3.5c-2-.8-4-.8-6 .5v9c2-1.3 4-1.3 6-.5z"/></svg><span>Learn it</span></a><a href="iv-lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="7" cy="12" r="1.6"/></svg><span>Try it</span></a><a href="iv-code.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Code it</span></a><a href="iv-sheet.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h9v11h-9zM5.8 5.5h4.4M5.8 8h4.4M5.8 10.5h2.6"/></svg><span>Cheat sheet</span></a></div>
+          </article>
+        </div>
+      </section>
+
       <section id="decomposition" class="topic topic-soon" aria-labelledby="t-decomp">
         <h2 class="topic-h" id="t-decomp">Decomposition analysis <span class="soon-tag">Coming soon</span></h2>
         <p class="topic-sub">Breaking down health inequalities: how much of a gap comes from who is in each group, and how much from differences within groups?</p>
@@ -660,6 +677,29 @@ div.hdr { max-width: 1020px; margin: 0 auto; padding-left: clamp(22px, 5vw, 48px
 :root[data-theme="dark"] .tabbar { background: color-mix(in srgb, #fff 6%, var(--paper)); }
 
 .c-link:focus-visible::after { outline: 3px solid var(--accent); outline-offset: -3px; }
+</style>
+<style>
+#iv { --sc-bg: color-mix(in srgb, var(--accent) 9%, #fff); --sc-bg-h: color-mix(in srgb, var(--accent) 15%, #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #iv { --sc-bg: color-mix(in srgb, var(--accent) 12%, var(--paper)); --sc-bg-h: color-mix(in srgb, var(--accent) 18%, var(--paper)); } }
+:root[data-theme="dark"] #iv { --sc-bg: color-mix(in srgb, var(--accent) 12%, var(--paper)); --sc-bg-h: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
+#iv a.start-card, #iv a.start-card:hover, #iv a.start-card:focus, #iv a.start-card:visited { background: var(--sc-bg); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
+#iv a.start-card:hover { filter: none; background: var(--sc-bg-h); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 24px -16px rgba(0,0,0,.35); }
+#iv .sc-ico { background: var(--accent); color: var(--paper); }
+#iv .sc-t { color: var(--ink); }
+#iv .sc-k { opacity: 1; }
+</style>
+<style>
+#iv{--accent:#9a3c08}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #iv{--accent:#f0a47c}}
+:root[data-theme="dark"] #iv{--accent:#f0a47c}
+#iv .cards{grid-template-columns:minmax(0,1fr)}
+.c-art .iv-z{fill:#c9a227}.c-art .iv-y{fill:#0e7c72}
+#iv .c-art .ln{stroke:#0b4f9c}#iv .c-art .d1{fill:#0b4f9c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #iv .c-art .ln{stroke:#8db8ee}:root:not([data-theme="light"]) #iv .c-art .d1{fill:#8db8ee}}
+:root[data-theme="dark"] #iv .iv-y{fill:#5fc4b8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #iv .iv-y{fill:#5fc4b8}}
+:root[data-theme="dark"] #iv .c-art .ln{stroke:#8db8ee}:root[data-theme="dark"] #iv .c-art .d1{fill:#8db8ee}
+#iv .c-acts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (min-width:821px){#iv .card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:1fr auto}#iv .c-art{grid-row:1/3;display:flex;align-items:center}}
 </style>
 </body>
 </html>

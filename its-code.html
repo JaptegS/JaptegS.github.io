@@ -149,7 +149,7 @@ details.more[open]{background:var(--panel)}
 
 </style>
 <style id="gloss-css">
-.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);border-radius:3px}
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px}
 .tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
 .tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
 .tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
@@ -200,7 +200,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
   <p>This page fits the same analysis you built in <a href="its-story.html">Learn it</a>, in R. Download the data and the script, run each step, and compare your output with the output shown below.</p>
   <p class="small">Packages: <code>ggplot2</code>, <code>lmtest</code>, <code>sandwich</code> and <code>nlme</code>. Data are simulated: quarterly cannabis-related hospitalizations per 100,000, Q1 2015 to Q1 2022 (29 quarters). Tested in R 4.3.</p>
   <p class="small">Terms with a dotted underline open a short definition.</p>
-  <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss tabindex="0"></dl></details>
+  <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss="comparison segmented vcov counterfactual extrap ols autocorr acf neweywest gls ar1 sensitivity forking coint" tabindex="0"></dl></details>
   <div class="dl inline">
     <button type="button" class="btn primary" data-dl="csv">Download data (.csv)</button>
     <button type="button" class="btn" data-dl="r">Download full script (.R)</button>

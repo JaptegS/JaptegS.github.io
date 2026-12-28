@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://japteg.com/iv-lab.html">
+<title>Instrumental variables · Try it · Japteg Singh</title>
+<meta name="description" content="Interactive instrumental variables: predict, then move the sliders to break one assumption at a time and watch the estimate change, using a simulated cannabis store lottery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the ITS story and the simulator: McGill blue band, Fira Sans.
+   blue = exposed series, grey dashed = estimated counterfactual, gold = policy,
+   orange = comparison group, maroon = bias */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120e);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#a8430a,#87380c);--blue:light-dark(#d9701f,#f0955a);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#fcf1e8,#2a1f17);--line:light-dark(#e6dcd3,#43352a);--grid:light-dark(#f3eee9,#2a211b);--cf:light-dark(#6b7383,#a3adbd);--accent:light-dark(#8a3508,#ffd8bd);--c0:light-dark(#d9701f,#f0955a);--cmp:light-dark(#c76a12,#f0a55a);--okc:light-dark(#1f5f3f,#7fd1a5);--okbg:light-dark(#e3f2ea,#14301f);--badbg:light-dark(#f7e4ec,#3a1626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+header{background:var(--navy);color:#fff;padding:14px max(5vw,16px) 28px}
+.site{margin:0 0 8px;font-size:.95rem;font-weight:700}
+.site a{color:#fff;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.25);margin:0 0 18px}
+.tabs a{color:#ffe8d6;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:.92rem;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+.mode{display:flex;justify-content:center;margin:0 0 20px}
+.mode a{font-weight:500;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.6);padding:6px 18px;min-height:40px;display:inline-flex;align-items:center}
+.mode a:first-child{border-radius:999px 0 0 999px}
+.mode a:last-child{border-radius:0 999px 999px 0;border-left:0}
+.mode a[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+.mode a:not([aria-current]):hover{background:rgba(255,255,255,.12)}
+.intro{max-width:780px;margin:0 auto;text-align:center}
+.intro h1{font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+.intro p{color:#ffe8d6;margin:0 auto;max-width:640px}
+.intro h1{margin-bottom:18px}
+.question{background:rgba(255,255,255,.1);border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:14px 20px;text-align:left;max-width:680px;margin:0 auto}
+.question .ql{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.intro .question p{color:#fff;font-size:clamp(18px,2.2vw,21px);line-height:1.35;font-weight:500;margin:0;max-width:none}
+.intro .how{margin-top:14px;font-size:.95rem}
+@media(max-width:600px){.tabs a{padding:6px 10px;font-size:.82rem}}
+header{position:relative}
+.home{position:absolute;right:max(2vw,16px);top:12px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:500;text-decoration:none;z-index:2}
+.home:hover{color:#fff;text-decoration:underline}
+@media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
+</style>
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px;max-width:1280px;margin:0 auto;padding:28px max(4vw,16px) 60px;align-items:start}
+.controls{display:grid;gap:18px}
+.sec{scroll-margin-top:60px}
+.sec{border:1px solid var(--line);border-radius:14px;padding:18px 20px;scroll-margin-top:16px}
+.sec h2{margin:0 0 4px;font-size:1.15rem;line-height:1.25;color:var(--accent);display:flex;gap:10px;align-items:baseline}
+.sec h2 .L{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:.9rem}
+.sec>p{margin:6px 0 10px}
+.sec .sub{color:var(--mute);font-size:.92rem}
+.small{font-size:.85rem;color:var(--mute)}
+.math,.mi{font-family:"STIX Two Text","Cambria Math","Times New Roman",serif}
+.mi{font-style:italic}
+.eq{font-family:"STIX Two Text","Cambria Math",serif;font-size:1.15rem;text-align:center;background:var(--panel);border-radius:10px;padding:8px 10px;margin:10px 0 6px}
+.eq sub{font-size:.68em}
+.c0{color:var(--c0);font-weight:600}.c2{color:var(--accent);font-weight:600}
+</style>
+<style>
+.caveat{border-left:3px solid var(--maroon);padding:2px 0 2px 10px;margin:10px 0 0}
+.mini{margin:14px 0 6px;font-size:.88rem;font-weight:500;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1 1 0;font:inherit;font-size:.9rem;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;min-height:44px;cursor:pointer;line-height:1.2}
+.seg button:last-child{border-right:0}
+.seg button small{display:block;color:var(--mute);font-size:.78rem}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg button[aria-pressed=true] small{color:#ffe8d6}
+</style>
+<style>
+.sw{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font:inherit;font-size:.88rem;font-weight:500;padding:6px 14px 6px 8px;min-height:40px;border-radius:999px;border:1px solid var(--maroon);background:var(--bg);color:var(--maroon);cursor:pointer}
+.sw::before{content:"";width:30px;height:18px;border-radius:999px;background:var(--line);box-shadow:inset 0 0 0 2px var(--line);transition:background .2s}
+.sw[aria-pressed=true]{background:var(--badbg)}
+.sw[aria-pressed=true]::before{background:var(--maroon);box-shadow:inset 0 0 0 2px var(--maroon),inset 12px 0 0 2px var(--bg)}
+.sw:not([aria-pressed=true])::before{box-shadow:inset 0 0 0 2px var(--line),inset -12px 0 0 2px var(--bg)}
+.sw.fix{border-color:var(--okc);color:var(--okc)}
+.sw.fix[aria-pressed=true]{background:var(--okbg)}
+.sw.fix[aria-pressed=true]::before{background:var(--okc);box-shadow:inset 0 0 0 2px var(--okc),inset 12px 0 0 2px var(--bg)}
+.ns{display:block;margin-top:4px;font-size:.84rem;color:var(--mute)}
+.tryfirst{margin:10px 0 0;font-size:.88rem;background:var(--panel);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:8px 12px}
+.noise{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.noise p{margin:0 0 4px}
+.sw.rnd{border-color:var(--navy);color:var(--navy)}
+.sw.rnd[aria-pressed=true]{background:var(--panel)}
+.sw.rnd[aria-pressed=true]::before{background:var(--navy);box-shadow:inset 0 0 0 2px var(--navy),inset 12px 0 0 2px var(--bg)}
+.linkbtn{font:inherit;font-size:.88rem;font-weight:500;background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:36px}
+</style>
+<style>
+/* one screen: compact header, chart and step panel fill the rest; no page scrolling on desktop */
+header{padding:8px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 10px}
+.intro .mode{margin:0 0 10px}
+.intro{display:block;max-width:760px;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);margin:0 0 8px}
+.question{padding:8px 16px;margin:0 auto;max-width:700px}
+.intro .question p{font-size:clamp(14px,1.4vw,16px)}
+.steps{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;min-height:0;overflow:hidden}
+.stepbody{flex:1;overflow-y:auto;padding:0}
+.listhead{margin:0;padding:12px 18px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--mute)}
+.item{border-bottom:1px solid var(--line)}
+.ihead{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:12px 18px;cursor:pointer}
+.ihead:hover{background:var(--panel)}
+.ihead b{font-weight:500;display:block;line-height:1.3}
+.ihead small{display:block;color:var(--mute);font-size:.82rem}
+.ihead .num{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);font-size:.8rem;font-weight:700;margin-top:1px}
+.item.open .ihead{background:var(--panel)}
+.item.open .ihead .num{background:var(--navy);color:#fff}
+.item.open.broken .ihead .num{background:var(--maroon)}
+.ibody{display:none;padding:4px 18px 16px 54px}
+.item.open .ibody{display:block}
+.ibody .viol{font-size:.92rem;margin:10px 0 0;border-left:3px solid var(--maroon);padding:2px 0 2px 10px}
+.ibody .cf{margin-top:12px}
+.seg.hv button[data-bad][aria-pressed=true]{background:var(--maroon)}
+.ibody p{margin:8px 0 0}
+.step .lbl,.ibody .lbl{margin:12px 0 6px;font-size:.88rem;font-weight:500;color:var(--mute)}
+.step .cf,.ibody .cf{font-size:.9rem;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+@media(min-width:901px) and (min-height:620px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none}
+  .lab{flex:1;min-height:0;height:auto;padding:14px max(2vw,16px);gap:14px 20px;align-items:stretch;grid-template-rows:auto minmax(0,1fr)}
+  .steps{height:100%}
+  .lab .figwrap{position:static;max-height:none;height:100%;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+  .lab .figwrap .score{flex:none;max-height:34%;overflow-y:auto}
+  .lab .figwrap .fig{min-height:170px!important}
+  .lab .figwrap .fig{flex:1;height:auto;min-height:220px}
+  footer{display:none}
+}
+.figwrap{position:sticky;top:12px;display:grid;gap:10px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+.fig{position:relative;height:min(50vh,480px);min-height:300px;border:1px solid var(--line);border-radius:14px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.hdl{cursor:grab;outline:none}.hdl:focus-visible rect:nth-child(2),.hdl:focus-visible circle:nth-child(2){stroke:var(--ink);stroke-width:3}
+svg.dragging,svg.dragging .hdl{cursor:grabbing}
+.draghint{font-size:.8rem;color:var(--mute);margin:0}
+.wins{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;font-weight:500}
+.wins{display:grid;gap:6px}.wins .seg{width:100%}.wins .seg button{font-size:.88rem;min-height:44px;padding:5px 8px}.wins .seg button small{display:block;font-size:.75rem;opacity:.8;font-weight:400}
+.wintip{margin:0;font-size:.84rem;font-weight:400;color:var(--ink);line-height:1.4}
+.predrow{display:flex;gap:10px;align-items:center;justify-content:space-between}
+svg text{font-family:"Fira Sans",system-ui,sans-serif;font-size:12.5px}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.score{border-radius:14px;padding:8px 14px;background:var(--okbg);border-left:6px solid var(--okc);transition:background .2s,border-color .2s}
+.score.off{background:var(--badbg);border-left-color:var(--maroon)}
+.row3{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+.big{font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.score.off .big{color:var(--maroon)}
+.lab2{font-size:.8rem;color:var(--mute)}
+.nums{font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--mute)}
+.nums b{color:var(--ink);font-weight:500}
+.score ul{margin:8px 0 0;padding:0;list-style:none;font-size:.9rem;display:grid;gap:3px}
+.score li{padding-left:22px;position:relative}
+.score li::before{position:absolute;left:0;top:0;font-weight:700}
+.score li.bad::before{content:"✕";color:var(--maroon)}
+.score li.ok::before{content:"✓";color:var(--okc)}
+.score li.rnd::before{content:"~";color:var(--navy)}
+.cap{font-size:.78rem;color:var(--mute);margin:0}
+.var{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.varhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vbtn{font:inherit;font-size:.88rem;font-weight:500;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.vbtn[aria-pressed=true]{background:var(--bg);color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+#varSvg{display:block;width:100%;height:96px;margin-top:4px}
+.var .small{font-size:.8rem}
+@media(max-width:900px){
+  .lab{grid-template-columns:minmax(0,1fr);gap:18px}
+  .figwrap{grid-row:1;position:static;max-height:none;overflow:visible;padding:0}
+  .fig{height:32vh;min-height:220px}
+  .score{padding:6px 12px}.big{font-size:24px}.score ul{display:none}.draghint{display:none}.pick button{font-size:.78rem;padding:4px 9px;min-height:34px}.score .q{font-size:.85rem;margin:2px 0 6px}.score .fb{font-size:.78rem}.row3{flex-wrap:nowrap;gap:14px;align-items:center}.nums{font-size:.82rem;line-height:1.3}.lab2{font-size:.7rem}
+  .cap{display:none}
+}
+</style>
+<style>
+/* ---------- visual refresh ---------- */
+:root{--canvas:light-dark(#f7f4f1,#110d0a);--card:light-dark(#ffffff,#1f1813);--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 20px rgba(16,24,40,.07)}
+body{background:var(--canvas)}
+.lab{padding:18px max(2vw,16px) 18px;gap:18px}
+.steps,.fig,.score,.var{background:var(--card);border:0;box-shadow:var(--shadow);border-radius:16px}
+.steps{overflow:hidden}
+.listhead{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.listhead h2{margin:0 0 4px;font-size:1.05rem;color:var(--ink);letter-spacing:.01em}
+.listhead p{margin:0;font-size:.86rem;color:var(--mute);line-height:1.45}
+.listhead p b{color:var(--ink);font-weight:500}
+.item{border-bottom:1px solid var(--line);position:relative}
+.item:last-child{border-bottom:0}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent;transition:background .2s}
+.item.open::before{background:var(--navy)}
+.item.open.broken::before{background:var(--maroon)}
+.ihead{padding:14px 20px 14px 18px;gap:14px;align-items:center}
+.ihead:hover{background:light-dark(#fdf8f4,#271e17)}
+.item.open .ihead{background:transparent;padding-bottom:8px}
+.ihead .num{width:28px;height:28px;font-size:.85rem;background:light-dark(#f3e8de,#32271e);color:var(--mute);margin:0;transition:background .2s,color .2s}
+.ihead .it{display:block}
+.ihead .eyebrow{display:block;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
+.ihead b{font-weight:500;font-size:.98rem;line-height:1.35}
+.item.open .ihead b{font-weight:600}
+.ibody{padding:0 20px 18px 60px}
+.ibody .term{display:inline-block;margin:0 0 12px;font-size:.78rem;font-weight:500;color:var(--accent);background:light-dark(#fcefe4,#33251a);border-radius:999px;padding:3px 10px}
+.ibody .seg{margin:0}
+.ibody .viol{margin:12px 0 0;font-size:.9rem;line-height:1.5;border:0;padding:10px 12px;border-radius:10px;background:light-dark(#fbf1f5,#2a1621)}
+.ibody .viol b{color:var(--maroon);font-weight:600}
+.ibody .viol.plain{background:light-dark(#faf5f0,#271e17)}
+.ibody .viol.plain b{color:var(--ink)}
+.ibody .lbl{margin:14px 0 6px}
+.cfx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cfx>div{font-size:.84rem;line-height:1.45;color:var(--ink);background:light-dark(#faf5f0,#271e17);border-radius:10px;padding:9px 11px}
+.cfx span{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.also{margin:0;padding:14px 20px 4px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line)}
+.score{padding:12px 18px;border-left:0;position:relative;overflow:hidden}
+.score::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--okc)}
+.score.off{background:var(--card)}
+.score.off::before{background:var(--maroon)}
+.score .big{font-size:34px}
+.score:not(.off) .big{color:var(--okc)}
+.wintip{font-size:.85rem;color:var(--mute);margin:0 4px}
+.draghint{margin:0 4px}
+.item:not(.open),.also{display:none}
+.item.open .ihead{cursor:default;pointer-events:none;padding-top:16px}
+.item .ihead .num{display:none}
+.ibody{padding-left:22px!important}
+.ihead{padding-left:22px!important}
+.atabs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.atl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.atsep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.atabs button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);background:var(--card);border:0;border-radius:999px;padding:6px 14px 6px 6px;box-shadow:var(--shadow);cursor:pointer;min-height:38px;transition:background .15s,color .15s}
+.atabs button:hover{background:light-dark(#fcf1e8,#33251a)}
+.atabs .tn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:light-dark(#f3e8de,#32271e);color:var(--mute);font-size:.8rem;font-weight:700}
+.atabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+.atabs button[aria-pressed=true] .tn{background:rgba(255,255,255,.2);color:#fff}
+.listhead{background:light-dark(#fdf8f4,#271e17)}
+.seg button[data-good][aria-pressed=true]{background:var(--okc);color:#fff}
+.seg.fixseg button:not([data-good])[aria-pressed=true]{background:light-dark(#f3e8de,#32271e);color:var(--ink)}
+.seg.fixseg button:not([data-good])[aria-pressed=true] small{color:var(--mute)}
+.ibody .lbl.fixl{color:var(--okc);font-weight:600}
+.imps{display:grid;gap:6px}
+.imps button{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.imps button:hover{border-color:var(--navy)}
+.imps .sp svg{display:block;width:64px;height:24px}
+.imps .tx b{display:block;font-weight:500;font-size:.9rem;line-height:1.25}
+.imps .tx small{display:block;color:var(--mute);font-size:.78rem}
+.imps .eqm{font-family:"STIX Two Text",Georgia,serif;font-size:.95rem;white-space:nowrap}
+.imps button[data-bad][aria-pressed=true]{border-color:var(--maroon);background:light-dark(#fbf1f5,#2a1621);box-shadow:inset 3px 0 0 var(--maroon)}
+.imps button[data-good][aria-pressed=true]{border-color:var(--okc);background:light-dark(#eef7f1,#12261b);box-shadow:inset 3px 0 0 var(--okc)}
+.vlist{margin:12px 0 0;padding-left:20px;display:grid;gap:10px;font-size:.9rem;line-height:1.5}
+.vlist li::marker{color:var(--mute);font-weight:700}
+.vlist .linkbtn{margin-top:4px}
+.ibody .lbl.sub{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-weight:600}
+.nextlink{display:inline-block;margin-top:14px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+.nextlink:hover{background:light-dark(#fcf1e8,#33251a)}
+header{padding:6px max(2vw,16px) 10px}
+.tabs{margin:0 0 6px}
+.intro h1{font-size:clamp(20px,2vw,26px);margin:0 0 6px}
+.intro .mode{margin:0 0 8px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.question{padding:6px 14px}
+.question .ql{font-size:.68rem}
+.intro .question p{font-size:clamp(13.5px,1.2vw,15px);line-height:1.4}
+@media(max-width:900px){.atabs{grid-row:1;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.atabs button{flex:none}.atl{display:none}.lab .figwrap{grid-row:2}.lab .steps{grid-row:3}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--mute);padding:2px 4px;flex:none}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:30px;height:12px;flex:none}
+.legend b{color:var(--ink);font-weight:600}
+.item.startitem .ibody{padding-top:18px!important}
+.ihd{margin:0 0 6px!important;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.alist{display:grid;gap:8px;margin-top:14px}
+.alist button{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.alist button:hover{border-color:var(--navy);background:light-dark(#fdf5ee,#33251a)}
+.alist .tn{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:light-dark(#f3e8de,#32271e);color:var(--mute);font-size:.8rem;font-weight:700}
+.alist b{display:block;font-weight:600;font-size:.92rem}
+.alist span span,.alist button>span:last-child{font-size:.86rem;color:var(--mute);line-height:1.4}
+.alist button>span:last-child b{color:var(--ink)}
+.item:not(.open) .ihead b{display:none}
+.item:not(.open) .ihead .eyebrow{font-size:.96rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);margin:0}
+.item:not(.open) .ihead{padding-top:11px;padding-bottom:11px}
+@media(max-width:900px){.cfx{grid-template-columns:1fr}.ibody{padding-left:20px}}
+
+/* ---------- shared header for Learn it and Try it ---------- */
+header{padding:6px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 8px}
+.intro{max-width:1200px;margin:0 auto;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.intro .mode{display:flex;justify-content:center;margin:0 0 10px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.intro .question{display:inline-flex;gap:14px;align-items:baseline;max-width:100%;margin:0 auto;padding:8px 18px;text-align:left;border-left-width:5px;border-radius:0 10px 10px 0}
+.intro .question .ql{display:inline;margin:0;white-space:nowrap;font-size:.7rem}
+.intro .question p{font-size:clamp(14px,1.25vw,16px);line-height:1.4;font-weight:500;max-width:none}
+.intro .how{margin:10px auto 0;font-size:.88rem}
+@media(max-width:760px){.intro .question{display:block}.intro .question .ql{display:block;margin:0 0 2px}}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.intro .mode{margin-top:6px}
+
+/* ---------- redesigned Try it ---------- */
+.lab3{max-width:1240px;margin:0 auto;padding:16px max(2vw,16px) 22px;display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr) auto}
+.card3{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 18px 12px;display:flex;flex-direction:column;min-height:0}
+.c3head h2{margin:0;font-size:1.08rem;font-weight:600;color:var(--ink);line-height:1.3}
+.c3head p{margin:2px 0 4px;font-size:.9rem;color:var(--mute);line-height:1.45}
+.card3 .fig{border:0;border-radius:0;height:min(56vh,520px);min-height:260px;box-shadow:none;background:none}
+.cbar{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.crow.sub2{border-top:1px dashed var(--line);padding-top:8px}
+.crow.sub2 .cl:first-child{color:var(--ink);font-weight:600}
+.cl{font-size:.82rem;color:var(--mute);font-weight:500}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg2 button{font:inherit;font-size:.86rem;color:var(--ink);background:none;border:0;padding:5px 12px;min-height:38px;cursor:pointer;line-height:1.2;display:inline-flex;flex-direction:column;justify-content:center;align-items:center}
+.seg2 button+button{border-left:1px solid var(--line)}
+.seg2 button small{font-size:.72rem;color:var(--mute)}
+.seg2 button:hover{background:light-dark(#fdf5ee,#33251a)}
+.seg2 button.bad[aria-pressed=true]{background:var(--maroon);color:#fff}
+.seg2 button.good[aria-pressed=true]{background:var(--okc);color:#fff}
+.seg2 button.neu[aria-pressed=true]{background:light-dark(#f3e8de,#32271e)}
+.seg2 button[aria-pressed=true] small{color:inherit;opacity:.85}
+.seg2 .sp svg{display:block;width:54px;height:18px;margin-bottom:2px}
+.res{margin-left:auto;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--mute)}
+.res b{font-size:1rem}
+.res.bad b{color:var(--maroon)}.res.ok b{color:var(--okc)}
+.expl{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.ex{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;font-size:.88rem;line-height:1.5}
+.ex p{margin:4px 0 0}
+.exl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);cursor:pointer}
+.why .exl,.read .exl,.calc .exl{cursor:default}
+.calc .eqn{margin:6px 0 0;font-variant-numeric:tabular-nums;line-height:1.45}
+.calc .eqn span{font-weight:600;color:var(--ink)}
+.calc .eqn b{font-weight:700}.calc b.bad{color:var(--maroon)}.calc b.ok{color:var(--okc)}
+.calc .note{margin:6px 0 0;font-size:.78rem;color:var(--mute)}
+.cbars{display:block;width:100%;max-width:300px;height:auto;margin:8px 0 2px}
+.cbars .bl{font-size:12px;fill:var(--mute);font-weight:500}
+.cbars .bv{font-size:12px;font-weight:700;fill:var(--ink)}
+.calc .eqn{font-size:.82rem}
+.cfk{font-weight:600;color:var(--ink)}
+#chkBox p{margin:4px 0 0}
+.key{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+.key li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;line-height:1.4}
+.key svg{width:30px;height:12px;margin-top:4px}
+.key b{font-weight:600;color:var(--ink)}
+.why b.bad{color:var(--maroon)}.why b.ok{color:var(--okc)}
+.atabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+@media(min-width:901px) and (min-height:620px){
+  .lab3{flex:1;min-height:0;width:100%}
+  .card3 .fig{flex:1;height:auto;min-height:200px}
+}
+@media(max-width:900px){.expl{grid-template-columns:1fr}.res{margin-left:0;width:100%}.card3 .fig{height:300px}}
+
+/* chart less flat: explanation moves to a column on the right of the chart */
+@media(min-width:1101px){
+  .lab3{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+  .lab3 .atabs{grid-column:1/-1}
+  .lab3 .expl{grid-template-columns:1fr;align-content:start;overflow-y:auto}
+}
+.atabs button.extra{padding:6px 14px}
+.atabs button.extra[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#fff}
+
+/* explanation column on the left, chart on the right */
+.def h2{margin:6px 0 4px;font-size:1.02rem;font-weight:600;line-height:1.35;color:var(--ink)}
+.def p{margin:0;color:var(--mute)}
+.def .exl{color:var(--accent)}
+@media(min-width:1101px){
+  .lab3{grid-template-columns:330px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)}
+  .lab3 .expl{grid-column:1;grid-row:2}
+  .lab3 .card3{grid-column:2;grid-row:2}
+}
+@media(max-width:1100px){
+  .lab3{display:flex;flex-direction:column}
+  .lab3 .expl{display:contents}
+  .lab3 .def{order:1}.lab3 .card3{order:2}.lab3 #readBox,.lab3 .why{order:3}.lab3 #chkBox{order:4}#glossBox{order:5}
+}
+.mode a+a{border-left:0}
+</style>
+<style>
+.mode a+a{border-left:0}
+.atag{display:inline-block;margin:6px 0 0;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.sl{display:inline-flex;align-items:center;gap:8px;font-size:.84rem}
+.sl input{width:110px;accent-color:var(--navy)}
+.sl b{min-width:48px;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:900px){.sl{width:100%}.sl input{flex:1}}
+</style>
+<style>
+details.more{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.86rem}
+details.more summary{cursor:pointer;list-style:none;padding:7px 12px;font-weight:600;color:var(--accent);display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.86rem}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid currentColor;font-size:.85rem;line-height:1}
+details.more[open] summary::before{content:"\2212"}
+details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+details.more>p,details.more>ol{margin:0 12px 8px!important;line-height:1.45}
+details.more>ol{padding-left:18px}
+details.more li{margin:0 0 4px}
+details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
+</style>
+<style>.atabs .resetbtn{margin-left:auto;padding:6px 14px;color:var(--mute);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}.atabs .resetbtn:hover{color:var(--ink);background:var(--card)}.atabs .resetbtn span{font-size:1rem;line-height:1}</style>
+<style>/* wider Try it layout so the chart is landscape on large screens */
+.lab3{max-width:min(1680px,96vw)!important}
+@media(min-width:1101px){.lab3{grid-template-columns:350px minmax(0,1fr)!important}}
+</style>
+<style>.res .moe{color:var(--mute);font-weight:500;margin-left:6px}</style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+<a class="home" href="teaching.html">← Epi Lab · Japteg Singh</a>
+<p class="ivt" aria-hidden="true">Instrumental variables</p>
+<div class="intro">
+  <h1 class="vh">Instrumental variables</h1>
+  <nav class="mode" aria-label="Instrumental variables pages"><a href="iv-why.html">What and why</a><a href="iv-story.html">Learn it</a><a href="iv-lab.html" aria-current="page">Try it</a><a href="iv-code.html">Code it</a><a href="iv-sheet.html">Cheat sheet</a></nav>
+  <div class="question"><span class="ql">The question</span><p>Does using cannabis lead to more poor mental health days?</p></div>
+</div>
+</header>
+
+<main class="lab3">
+<nav class="atabs" id="atabs" aria-label="Assumptions"></nav>
+<section class="expl" id="expl">
+  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle"></h2><p id="aSub"></p><p class="atagp" hidden><span class="atag" id="aTag"></span></p></div>
+  <div class="ex pred"><span class="exl">Predict first</span><div id="pred"></div></div>
+  <div class="ex why"><span class="exl">What you're seeing</span><p id="whyTxt"></p></div>
+  <div class="ex chal" id="chal"><span class="exl">Challenge</span> <span class="cs"></span><p class="ct"></p></div>
+  <details class="ex" id="chkBox"><summary class="exl">In a real study</summary><p><b class="cfk">Check:</b> <span id="chkTxt"></span></p><p><b class="cfk">Fix:</b> <span id="fixTxt"></span></p></details>
+  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss="instrument complier naive distress always late firststage weak fstat ar exch bias sens defier consist power" tabindex="0"></dl></details>
+</section>
+<section class="card3">
+  <p class="legend" id="legend"><span><i style="--c:var(--blue)"></i>Always-takers</span><span><i style="--c:var(--inst)"></i>Compliers</span><span id="lgD" hidden><i style="--c:var(--maroon)"></i>Defiers</span><span><i class="h" style="--c:var(--cf)"></i>Never-takers</span><span class="lgn">Filled = uses cannabis</span></p>
+  <div class="fig"><svg id="chart" role="img" aria-label="Chart of estimates"></svg></div>
+  <span id="res" class="res"></span>
+  <div class="cbar" id="cbar"></div>
+  <p id="live" class="vh" aria-live="polite"></p>
+</section>
+<p class="nxt"><a href="iv-code.html">Next: run it in R →</a></p>
+</main>
+
+<footer style="max-width:1280px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:.85rem"><a href="teaching.html">← Epi Lab</a> · <a href="iv-story.html">Learn it</a> · Simulated data, inspired by Chen and French (2026); not the study's results · Japteg Singh</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+/* ---- Simulated population, expected values (random error only on the Relevance tab).
+   Poor mental health days without use: compliers 3, never-takers 3, always-takers 3 + extra.
+   Effect of use: compliers 2, always-takers 3, never-takers 0. ---- */
+const TRUE = 2;
+const DEF = { c: .2, extra: 3, city: .5, adj: 0, delta: 0, sub: 0, def: 0, defEff: 2, trav: 0, spill: 0, wc: .2, wn: 20000, seed: 1, pc: .2, eff: 2, pn: 5000 };
+const S = { ...DEF };
+const term = (k, x) => `<span class="nw"><button type="button" class="tm" data-t="${k}" aria-expanded="false">${x}</button></span>`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* [type, share, uses, mean poor days] at lottery z */
+function cells(z) {
+  const e = z ? S.delta + S.spill : 0, out = [['A', .1, 1, 6 + S.extra + e], ['N', .9 - S.c - S.def, 0, 3 + e]];
+  if (z) out.push(['C', S.c, 1, 5 + e]); else out.push(['C', S.c * S.trav, 1, 5], ['C', S.c * (1 - S.trav), 0, 3]);
+  if (S.def) out.push(['D', S.def, z ? 0 : 1, z ? 3 + e : 3 + S.defEff]);
+  return out;
+}
+function compute() {
+  const m = z => { let x = 0, y = 0; cells(z).forEach(([, p, u, v]) => { x += p * u; y += p * v; }); return [x, y]; };
+  const [x0, a0] = m(0), [x1, a1] = m(1), g = S.adj ? 0 : S.city - .5;      /* city adds 1 poor day */
+  const y0 = a0 - g, y1 = a1 + g, itt = y1 - y0, fs = x1 - x0;
+  let u = 0, us = 0, n = 0, ns = 0; [0, 1].forEach(z => cells(z).forEach(([, p, e, v]) => { const w = v + (z ? g : -g); if (e) { u += p; us += p * w; } else { n += p; ns += p * w; } }));
+  const iv = (itt - S.sub) / fs; return { x0, x1, y0, y1, itt, fs, iv, naive: us / u - ns / n, bias: iv - TRUE };
+}
+const r = (v, k = 1) => { const q = 10 ** k; return Math.round((v + 1e-9) * q) / q; };
+const num = (v, k = 1) => { const x = r(v, k); return (x < 0 ? '\u2212' : '') + String(Math.abs(x)); };
+const sg = (v, k = 1) => { const x = r(v, k); return x === 0 ? '0' : (x > 0 ? '+' : '') + num(v, k); };
+const dy = v => sg(v) + (Math.abs(r(v)) === 1 ? ' day' : ' days');
+const pct = v => num(v * 100, v < .02 ? 1 : 0) + '%';
+const big = n => (n >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10).toLocaleString('en-CA');
+
+/* ---- Relevance: 100 studies, from the large-sample distribution of the group means ---- */
+function studies() {
+  let s = 20260 + S.seed * 7919; const u = () => (s = (s * 48271) % 2147483647) / 2147483647, z = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+  const c = S.wc, p = .1 + c / 2, vx = p * (1 - p), nv = (.9 + c / 2 * 5) / p - 3, sx = Math.sqrt(4 * vx / S.wn), sy = Math.sqrt(100 / S.wn), rho = Math.min(.9, nv * Math.sqrt(vx) / 5);
+  const est = [...Array(100)].map(() => { const a = z(), b = z(); return (TRUE * c + sy * (rho * a + Math.sqrt(1 - rho * rho) * b)) / (c + sx * a); }), so = est.slice().sort((a, b) => a - b);
+  return { est, lo: so[2], hi: so[97], F: (c / sx) ** 2 + 1, naive: nv };
+}
+/* ---- Power (Walker et al. 2017), SD 5, alpha .05 ---- */
+const Phi = x => { const k = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2), q = d * k * (.3193815 + k * (-.3565638 + k * (1.781478 + k * (-1.821256 + k * 1.330274)))); return x > 0 ? 1 - q : q; };
+const pw = (n, c, e) => { const k = e * c * .5 * Math.sqrt(n) / 5; return Phi(k - 1.959964) + Phi(-k - 1.959964); };
+const need = (c, e) => Math.ceil((2.801585 * 10 / (e * c)) ** 2);
+
+/* ---------- tabs ---------- */
+const NS = [2000, 5000, 10000, 20000, 50000, 100000, 200000, 400000, 800000], CS = [.005, .01, .02, .03, .05, .1, .2, .3];
+const R = (k, label, min, max, step, fmt) => ({ k, label, min, max, step, fmt });
+const L = (k, label, list, fmt) => ({ k, label, list, fmt });
+const days = v => num(v, 2) + (r(v, 2) === 1 ? ' day' : ' days');
+const TABS = {
+  0: { name: 'The basics', title: 'Which estimate finds the truth?', tag: '',
+    sub: () => `Half the neighbourhoods won a store by lottery, the ${term('instrument', 'instrument')}. Using cannabis really adds <b>2 poor days</b> in ${term('complier', 'compliers')}. The ${term('naive', 'naive')} estimate compares users with non-users. IV compares the two lottery groups.`,
+    q: [`Give always-takers more ${term('distress', 'psychological distress')} to begin with.`+' Which estimate moves?', 'Naive', 'IV', 'Both', 0, 'More psychological distress makes users look worse, but both lottery groups contain the same always-takers, so for IV they cancel out.'], demo: { extra: 6 },
+    ctl: [R('c', 'Compliers', .05, .5, .01, pct), R('extra', 'Extra psychological distress in always-takers', 0, 6, .5, days)],
+    why: K => Math.abs(K.naive - 2) > .35 ? `The naive estimate is ${num(K.naive)} because ${term('always', 'always-takers')} were ${S.extra ? 'worse off to begin with' : 'hurt more by use (3 days)'}. <b class="ok">IV stays at 2.</b>` : 'With many compliers and no extra psychological distress, users and non-users are nearly comparable. <b class="ok">IV was at 2 all along.</b>',
+    ch: ['Get the naive estimate down to 2.4 or less.', K => K.naive <= 2.42],
+    chk: () => 'Show the naive estimate beside the IV one, and explain the gap.', fix: () => `Say whose effect it is. The gold line is the truth for compliers, because IV gives the ${term('late', 'effect in compliers')}.` },
+  1: { name: 'Relevance', title: 'The lottery changes who uses', tag: 'Checkable in the data',
+    sub: () => 'Each dot is one whole study. The gold line is the truth.',
+    q: ['Suppose a store barely changes who uses. Where will the estimates land?', 'Close to 2', 'Almost anywhere', 'At 0', 1, `IV divides by the ${term('firststage', 'first stage')}, the share of compliers. When that is close to zero, chance alone throws the estimate in every direction.`], demo: { wc: .005 },
+    ctl: [L('wc', 'Compliers', CS, pct), L('wn', 'People per study', NS, v => v.toLocaleString('en-CA'))], again: 1,
+    why: K => K.F < 10 ? `This is a ${term('weak', 'weak instrument')}. <b class="bad">Don\u2019t trust any one of these studies.</b>` : K.F < 105 ? 'It passes the old rule of 10, but the estimates still spread widely. <b class="bad">Use weak-instrument methods.</b>' : 'The first stage is clear, so the estimates gather around the truth. <b class="ok">Strong instrument.</b>',
+    ch: ['Keep compliers at 1% and get F above 105.', K => S.wc === .01 && K.F > 105],
+    chk: () => `Report the ${term('fstat', 'first-stage F-statistic')}.`, fix: () => `Find a stronger instrument or a bigger sample, and report an ${term('ar', 'Anderson\u2013Rubin interval')}.` },
+  2: { name: 'Independence', title: 'The lottery is as good as random', tag: () => term('exch', 'Exchangeability'),
+    sub: () => `Now suppose it wasn\u2019t: cities got more stores, and city life adds 1 poor day by itself. Watch the ${term('bias', 'bias')}.`,
+    q: ['Cities get most of the stores. What happens to the IV estimate?', 'Too low', 'Stays at 2', 'Too high', 2, 'Store areas start out worse, and IV blames cannabis for it.'], demo: { city: .7 },
+    ctl: [R('city', 'Store areas that are in cities', .5, .9, .05, pct)], seg: ['adj', 'Adjust for city', [['No', 0], ['Yes', 1]]],
+    why: K => S.adj ? 'City is compared with city, so the difference is gone. <b class="ok">But this only works because we measured it.</b>' : S.city > .5 ? `City life adds ${num(2 * S.city - 1, 2)} days to the store areas. IV divides that by 0.20, so it becomes <b class="bad">${num(K.bias)} days of bias.</b>` : 'Store and no-store areas are alike. <b class="ok">No bias.</b>',
+    ch: ['Create 3 days of bias or more, then remove all of it without moving the slider.', () => S.city >= .8 && S.adj],
+    chk: 'Compare measured characteristics between the two groups, as in a trial\u2019s Table 1.', fix: () => 'Use a truly random instrument, or adjust for the shared causes you measured.' },
+  3: { name: 'Exclusion', title: 'The store works only through use', tag: 'No direct effect',
+    sub: () => 'Now suppose a store also brings noise that costs everyone nearby some poor days, users or not.',
+    q: ['Noise costs everyone just 0.2 days. How far off is the IV estimate?', '0.2 days', '1 day', 'Not at all', 1, 'IV divides everything by the first stage (the share of compliers): 0.2 \u00f7 0.20 = 1 day.'], demo: { delta: .2 },
+    ctl: [R('delta', 'Real harm from noise', 0, .6, .05, days), R('sub', 'Your guess, subtracted', 0, .6, .05, days)],
+    why: K => !S.delta && !S.sub ? 'Everything the store does goes through cannabis use. <b class="ok">No bias.</b>' : Math.abs(K.bias) < .05 ? 'Your guess matches the real harm, so the bias is gone. <b class="ok">In a real study you would never know that.</b>' : S.sub ? `Your guess is ${S.sub < S.delta ? 'too small' : 'too big'}. <b class="bad">Bias ${dy(K.bias)}.</b>` : `A harm of ${num(S.delta, 2)} becomes a bias of ${num(K.bias)}. <b class="bad">Small violations matter.</b>`,
+    ch: ['Set the real harm to 0. How big a guess wipes out the whole effect?', K => !S.delta && Math.abs(K.iv) < .05],
+    chk: 'It can\u2019t be tested. List every other way the instrument could matter, and look for an effect in people whose exposure it couldn\u2019t change.', fix: () => `None in the data. Do a ${term('sens', 'sensitivity analysis')}, which is what the guess slider does.` },
+  4: { name: 'Monotonicity', title: 'A store puts no one off', tag: 'No defiers',
+    sub: () => `Now add ${term('defier', 'defiers')}: people who used when it was hard to get, and stop once a store opens.`,
+    q: ['Some people stop using, and use hurt them more than most. The IV estimate becomes\u2026', 'Too low', 'Stays at 2', 'Too high', 0, 'Defiers get better when the store opens. That hides part of the harm to compliers.'], demo: { def: .05, defEff: 4 },
+    ctl: [R('def', 'Defiers', 0, .1, .01, pct), R('defEff', 'Effect of use in defiers', 0, 5, .5, days)],
+    why: K => !S.def ? 'No defiers, so the first stage is exactly the share of compliers. <b class="ok">No bias.</b>' : Math.abs(K.bias) < .05 ? 'Use has the same effect in both groups, so they cancel evenly. <b class="ok">No bias, but by luck.</b>' : `Defiers cancel some of the compliers, and their effect is different. <b class="bad">${num(K.iv)} describes no one.</b>`,
+    ch: ['Keep at least 5% defiers and still get 2.', K => S.def >= .05 && Math.abs(K.bias) < .05],
+    chk: 'It can\u2019t be tested directly. Ask who might do the opposite, and why.', fix: () => 'Choose an instrument that can only push one way.' },
+  5: { name: 'No interference', title: 'One person\u2019s use doesn\u2019t affect another', tag: () => term('consist', 'Consistency'),
+    sub: () => 'Two ways it can fail: people travel to stores elsewhere, or living around more use wears on everyone.',
+    q: ['Half the compliers without a store travel to one. The IV estimate\u2026', 'Halves', 'Stays at 2', 'Doubles', 1, 'Travel halves the change in use and the change in poor days, so their ratio stays the same.'], demo: { trav: .5 },
+    ctl: [R('trav', 'Compliers who travel to a store', 0, .8, .1, pct), R('spill', 'Harm from living around more use', 0, .4, .05, days)],
+    why: K => S.spill ? `Harm from <i>other</i> people\u2019s use gets counted as harm from your own. <b class="bad">Bias ${dy(K.bias)}.</b>` : S.trav ? 'Both parts of the ratio shrink together. <b class="ok">IV survives,</b> but there are fewer compliers, so you need more people.' : 'Nothing crosses between people. <b class="ok">No bias.</b>',
+    ch: ['Make IV say exactly 3 days.', K => Math.abs(K.iv - 3) < .05],
+    chk: 'Ask how people in one group could reach the exposure, or be affected by the other group.', fix: () => 'Assign larger areas, or leave a buffer between them.' },
+  7: { name: 'Power', title: 'Is your study big enough?', tag: '',
+    sub: () => `${term('power', 'Power')} is the chance of finding a real effect. Aim for 80%.`,
+    q: ['The share of compliers halves. How many more people do you need?', 'Twice as many', 'Four times', 'Ten times', 1, 'The number needed depends on 1 \u00f7 (compliers)\u00b2, so half the compliers means four times the people.'], demo: { pc: .1 },
+    ctl: [R('pn', 'People in your study', 500, 40000, 100, v => v.toLocaleString('en-CA')), R('pc', 'Compliers', .05, .5, .01, pct), R('eff', 'True effect', .5, 4, .5, days)],
+    why: K => K.p >= .795 ? 'Your study would probably find the effect. <b class="ok">Big enough.</b>' : `It would miss a real effect ${Math.round((1 - K.p) * 100)} times out of 100. <b class="bad">Too small.</b>`,
+    ch: ['Reach 80% power with 10% compliers or fewer.', K => K.p >= .795 && S.pc <= .1],
+    chk: 'Estimate the first stage from a pilot or earlier data before you start.', fix: () => 'Look for a stronger instrument first, then a bigger sample. If whole neighbourhoods are assigned, you need more people still.' },
+};
+
+/* ---------- chart ---------- */
+const svg = $('chart'), GT = 'light-dark(#8a6a00,#f0c93a)';
+const tx = (x, y, s, f = 'var(--ink)', a = 'start', fs = 14, fw = 500, h = 1) => `<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" style="font-size:${fs}px;font-weight:${fw}"${h ? ' class="halo"' : ''}>${s}</text>`;
+const line = (x1, y1, x2, y2, c, w = 1, d = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''} stroke-linecap="round"/>`;
+const COL = { A: 'var(--blue)', C: 'var(--inst)', D: 'var(--maroon)', N: 'var(--cf)' };
+function people(z, x0, y0, w, cols) {                /* 100 dots; filled = uses cannabis */
+  const list = []; const order = { A: 0, C: 1, D: 2, N: 3 };
+  cells(z).slice().sort((a, b) => order[a[0]] - order[b[0]] || b[2] - a[2]).forEach(([t, p, u]) => list.push([t, p, u]));
+  const n = list.map(l => Math.round(l[1] * 100)); n[n.length - 1] += 100 - n.reduce((a, b) => a + b, 0);
+  const d = w / cols, rad = Math.min(7, d * .35); let i = 0, g = '';
+  list.forEach(([t, , u], k) => { for (let j = 0; j < n[k]; j++, i++) g += `<circle cx="${(x0 + d * (i % cols + .5)).toFixed(1)}" cy="${(y0 + d * (Math.floor(i / cols) + .5)).toFixed(1)}" r="${rad.toFixed(1)}" fill="${u ? COL[t] : 'none'}" stroke="${COL[t]}" stroke-width="1.8"/>`; });
+  return [g, d * Math.ceil(100 / cols)];
+}
+function draw() {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const nar = W < 560; let g = '', K, label;
+  if (tab === 1) {
+    K = studies(); const A = 16, B = W - 16, x = v => A + (v + 6) / 16 * (B - A), top = 34, bot = H - 50;
+    g += line(x(2), top - 6, x(2), bot, 'var(--inst)', 3.5) + tx(x(2), top - 14, 'truth: 2', GT, 'middle', 14, 700);
+    g += line(x(K.naive), top + 10, x(K.naive), bot, 'var(--maroon)', 2, '6 5') + tx(x(K.naive) + 7, bot - 8, 'naive', 'var(--maroon)', 'start', 13, 700);
+    let lo = 0, hi = 0; K.est.forEach((v, i) => { if (v < -6) lo++; else if (v > 10) hi++; else g += `<circle class="pop" style="animation-delay:${i * 4}ms" cx="${x(v).toFixed(1)}" cy="${(top + 18 + ((i * 61) % 100) / 100 * (bot - top - 40)).toFixed(1)}" r="${nar ? 5 : 6}" fill="var(--blue)" opacity=".7"/>`; });
+    if (lo) g += tx(A, top + 2, `\u2190 ${lo} off the chart`, 'var(--mute)', 'start', 13, 600); if (hi) g += tx(B, top + 2, `${hi} off the chart \u2192`, 'var(--mute)', 'end', 13, 600);
+    g += line(A, bot, B, bot, 'var(--mute)'); [-6, -4, -2, 0, 2, 4, 6, 8, 10].forEach(v => g += tx(x(v), bot + 19, num(v), 'var(--mute)', v === -6 ? 'start' : v === 10 ? 'end' : 'middle', 13)); g += tx(W / 2, H - 8, 'IV estimate, in poor days', 'var(--ink)', 'middle');
+    label = `100 simulated studies, 95 of them between ${num(K.lo, 0)} and ${num(K.hi, 0)}; the truth is 2`;
+  } else if (tab === 7) {
+    const A = 46, B = W - 14, T = 26, Z = H - 48, mx = 40000, x = n => A + n / mx * (B - A), y = p => Z - p * (Z - T); K = { p: pw(S.pn, S.pc, S.eff), N: need(S.pc, S.eff), trial: need(1, S.eff) };
+    [0, .2, .4, .6, .8, 1].forEach(p => g += line(A, y(p), B, y(p), 'var(--grid)') + tx(A - 8, y(p) + 4, p * 100 + '%', 'var(--mute)', 'end', 13));
+    g += `<rect x="${A}" y="${y(1)}" width="${B - A}" height="${y(.8) - y(1)}" fill="var(--okc)" opacity=".1"/>` + tx(B - 6, y(.8) - 8, 'big enough', 'var(--okc)', 'end', 13, 700);
+    let d = ''; for (let k = 0; k <= 160; k++) { const n = 20 + (mx - 20) * (k / 160) ** 2; d += (k ? 'L' : 'M') + x(n).toFixed(1) + ' ' + y(pw(n, S.pc, S.eff)).toFixed(1); }
+    g += `<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="3.5"/>` + line(x(S.pn), y(K.p), x(S.pn), Z, 'var(--inst)', 2.5) + `<circle cx="${x(S.pn)}" cy="${y(K.p)}" r="10" fill="var(--inst)" stroke="var(--card)" stroke-width="2.5"/>`;
+    const rt = S.pn > mx * .62; g += tx(x(S.pn) + (rt ? -17 : 17), y(K.p) + (K.p > .9 ? 26 : 5), `your study: ${Math.round(K.p * 100)}%`, 'var(--ink)', rt ? 'end' : 'start', 16, 700);
+    (nar ? [0, 20000, 40000] : [0, 10000, 20000, 30000, 40000]).forEach(n => g += tx(x(n), Z + 19, n.toLocaleString('en-CA'), 'var(--mute)', n === mx ? 'end' : 'middle', 13)); g += tx((A + B) / 2, H - 6, 'People in the study', 'var(--ink)', 'middle');
+    label = `Your study has ${Math.round(K.p * 100)}% power; about ${big(K.N)} people are needed for 80%`;
+  } else {
+    K = compute(); const cols = nar ? 10 : 20, gap = nar ? 24 : 56, d0 = Math.min((W - gap) / 2 / cols, nar ? 14.5 : Math.min(21, (H - 330) / 5)), pw2 = d0 * cols, x0 = (W - gap - 2 * pw2) / 2; let y = 0;
+    [[0, 'No store', K.x0, K.y0], [1, 'Store nearby', K.x1, K.y1]].forEach(([z, t, u, p]) => { const px = x0 + z * (pw2 + gap), [q, h] = people(z, px, nar ? 42 : 28, pw2, cols), v = r(p, 2), dd = Number.isInteger(r(v * 10, 6)) ? v.toFixed(1) : v.toFixed(2);
+      g += tx(px + 2, 16, t, 'var(--ink)', 'start', nar ? 14 : 16, 700) + (nar ? tx(px + 2, 34, `${pct(u)} use \u00b7 ${dd} days`, 'var(--mute)', 'start', 13.5, 600) : tx(px + pw2, 16, `${pct(u)} use \u00b7 ${dd} poor days`, 'var(--ink)', 'end', 14.5, 600)) + q; y = (nar ? 42 : 28) + h; });
+    y += nar ? 10 : 12;
+    /* the division, live */
+    const bad = Math.abs(K.bias) >= .05, fs = nar ? 15 : 19, eq = `${num(K.itt - S.sub, 2)} days \u00f7 ${r(K.fs, 2).toFixed(2)} =`;
+    g += `<rect x="0.5" y="${y}" width="${W - 1}" height="${nar ? 40 : 46}" rx="10" fill="var(--panel)"/>` + `<text x="${W / 2}" y="${y + (nar ? 26 : 30)}" text-anchor="middle" style="font-size:${fs}px;font-weight:600" fill="var(--ink)">${nar ? '' : 'Change in poor days \u00f7 change in use:  '}${eq} <tspan style="font-weight:700" fill="${bad ? 'var(--maroon)' : 'var(--okc)'}">${num(K.iv)} days</tspan></text>`;
+    const T = y + (nar ? 74 : 84), Z = H - (nar ? 40 : 44), A = nar ? 62 : 118, B = W - 34, lo = -1, hi = 7, x = v => A + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (B - A), rh = (Z - T) / 2;
+    for (let v = lo; v <= hi; v++) g += line(x(v), T - 4, x(v), Z, 'var(--grid)') + tx(x(v), Z + 18, num(v), 'var(--mute)', 'middle', 13); g += tx((A + B) / 2, H - 4, 'Estimated effect, in poor days', 'var(--ink)', 'middle', 13.5);
+    g += line(x(2), T - 6, x(2), Z, 'var(--inst)', 3.5) + tx(x(2), T - 14, 'truth: 2', GT, 'middle', 14, 700);
+    [['Naive', K.naive, 'var(--cf)'], ['IV', K.iv, bad ? 'var(--maroon)' : 'var(--okc)']].forEach(([t, v, c], i) => { const yy = T + rh * (i + .5), iv = i === 1, off = v > hi || v < lo;
+      g += tx(A - 16, yy + 6, t, 'var(--ink)', 'end', iv ? 18 : 15, iv ? 700 : 600); if (iv && bad) g += line(x(2), yy, x(v), yy, 'var(--maroon)', 6);
+      g += `<circle cx="${x(v)}" cy="${yy}" r="${iv ? 12 : 9}" fill="${c}" stroke="var(--card)" stroke-width="2.5"/>`;
+      const left = v > 5.4 || (iv && v < 2 && v > 0); g += tx(x(v) + (left ? -19 : 19), yy + 6, num(v) + (off ? ' (off the chart)' : iv ? (bad ? ` (bias ${sg(K.bias)})` : ' \u2713') : ''), iv ? c : 'var(--ink)', left ? 'end' : 'start', iv ? 17 : 15, 700); });
+    label = `Without a store ${pct(K.x0)} use cannabis, with one ${pct(K.x1)}. Naive estimate ${num(K.naive)}, IV estimate ${num(K.iv)}, truth 2`;
+  }
+  svg.innerHTML = g; svg.setAttribute('aria-label', 'Chart. ' + label); K.label = label; texts(K); return K;
+}
+
+/* ---------- controls: built once per tab, so sliders keep focus while they move ---------- */
+let sync = [];
+function build() {
+  const T = TABS[tab], cb = $('cbar'); cb.innerHTML = ''; sync = [];
+  const grid = document.createElement('div'); grid.className = 'sls'; cb.appendChild(grid);
+  T.ctl.forEach(c => { const l = document.createElement('label'); l.className = 'sli'; l.innerHTML = `<span>${c.label}<output></output></span><input type="range" min="${c.list ? 0 : c.min}" max="${c.list ? c.list.length - 1 : c.max}" step="${c.list ? 1 : c.step}">`;
+    const i = l.querySelector('input'), o = l.querySelector('output'); i.dataset.k = c.k;
+    i.addEventListener('input', () => { stop(); S[c.k] = c.list ? c.list[+i.value] : +i.value; update(); }); i.addEventListener('change', () => say());
+    sync.push(() => { const v = S[c.k], f = c.fmt(v); i.value = c.list ? c.list.reduce((b, x, k) => Math.abs(x - v) < Math.abs(c.list[b] - v) ? k : b, 0) : v; o.textContent = f; i.setAttribute('aria-valuetext', f); i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'); });
+    grid.appendChild(l); });
+  if (T.seg) { const [k, name, opts] = T.seg, s = document.createElement('div'); s.className = 'sli'; s.innerHTML = `<span>${name}</span><span class="seg2" role="group" aria-label="${name}"></span>`; opts.forEach(([t, v]) => { const b = document.createElement('button'); b.type = 'button'; b.className = v ? 'good' : 'neu'; b.textContent = t; b.onclick = () => { stop(); S[k] = v; update(); say(); }; sync.push(() => b.setAttribute('aria-pressed', S[k] === v)); s.lastChild.appendChild(b); }); grid.appendChild(s); }
+  if (T.again) { const b = document.createElement('button'); b.type = 'button'; b.className = 'again'; b.innerHTML = '<span aria-hidden="true">\u21bb</span> Run 100 new studies'; b.onclick = () => { S.seed++; update(); say(); }; grid.appendChild(b); }
+}
+let KK; const update = () => { sync.forEach(f => f()); KK = draw(); if (KK) challenge(); };
+const say = () => { $('live').textContent = KK ? KK.label : ''; };
+
+/* ---------- predict first, then watch it happen ---------- */
+let anim = 0; const stop = () => cancelAnimationFrame(anim);
+function demo(to) {
+  stop(); const from = { ...S }, t0 = performance.now(), keys = Object.keys(to), lists = Object.fromEntries(TABS[tab].ctl.filter(c => c.list).map(c => [c.k, c.list]));
+  const step = now => { const p = reduce ? 1 : Math.min(1, (now - t0) / 1100), q = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
+    keys.forEach(k => { const l = lists[k]; S[k] = l ? l[Math.round(l.indexOf(from[k]) + (l.indexOf(to[k]) - l.indexOf(from[k])) * q)] : from[k] + (to[k] - from[k]) * q; }); if (p === 1) Object.assign(S, to); update(); if (p < 1) anim = requestAnimationFrame(step); else say(); };
+  anim = requestAnimationFrame(step);
+}
+const done = {}, won = {};
+function predict() {
+  const [q, a, b, c, ans, why] = TABS[tab].q, box = $('pred'); box.innerHTML = `<p class="pq">${q}</p><div class="po">${[a, b, c].map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('')}</div><p class="pw" role="status"></p>`;
+  const show = i => { done[tab] = i; box.querySelectorAll('.po button').forEach((x, k) => { x.classList.toggle('yes', k === ans); x.classList.toggle('no', k === i && i !== ans); x.setAttribute('aria-pressed', k === i); }); box.querySelector('.pw').innerHTML = `<b class="${i === ans ? 'ok' : 'bad'}">${i === ans ? 'Right.' : 'Not quite.'}</b> ${why}`; };
+  box.querySelectorAll('.po button').forEach((x, i) => x.onclick = () => { show(i); Object.assign(S, DEF, { seed: S.seed }); demo(TABS[tab].demo); if (innerWidth < 1101) box.parentNode.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); });
+  if (tab in done) show(done[tab]);
+}
+function challenge() {
+  const ok = TABS[tab].ch[1](KK); if (ok && tab in ready) won[tab] = 1; const e = $('chal'); e.classList.toggle('won', !!won[tab]);
+  e.querySelector('.cs').textContent = won[tab] ? '\u2713 Done' : '';
+}
+const ready = {};
+
+/* ---------- text: only rewritten when it changes, so an open definition survives ---------- */
+const setHTML = (el, h) => { if (el.dataset.src !== h) { el.innerHTML = h; el.dataset.src = h; } }, val = v => typeof v === 'function' ? v() : v;
+function texts(K) {
+  const T = TABS[tab]; $('defLbl').textContent = tab === 0 ? 'Start here' : tab === 7 ? 'Planning a study' : `Assumption ${tab}`;
+  $('aTitle').textContent = T.title; setHTML($('aSub'), val(T.sub)); setHTML($('aTag'), val(T.tag)); $('aTag').parentNode.hidden = !T.tag; setHTML($('whyTxt'), T.why(K)); setHTML($('chkTxt'), val(T.chk)); setHTML($('fixTxt'), val(T.fix));
+  const res = $('res'); if (tab === 1) { res.className = 'res ' + (K.F < 105 ? 'bad' : 'ok'); res.innerHTML = `<b>F \u2248 ${K.F < 10 ? num(K.F) : Math.round(K.F).toLocaleString('en-CA')}</b> 95 of 100 studies land between ${num(K.lo, Math.abs(K.lo) > 10 ? 0 : 1)} and ${num(K.hi, Math.abs(K.hi) > 10 ? 0 : 1)}`; }
+  else if (tab === 7) { res.className = 'res ' + (K.p >= .795 ? 'ok' : 'bad'); res.innerHTML = `<b>${big(K.N)} people</b> needed for 80% power. A trial everyone follows needs ${big(K.trial)}.`; }
+  else { const b = Math.abs(K.bias) >= .05; res.className = 'res ' + (b ? 'bad' : 'ok'); res.innerHTML = `<b>${b ? 'Bias ' + dy(K.bias) : 'No bias'}</b>`; }
+  $('legend').hidden = tab === 1 || tab === 7; $('lgD').hidden = tab !== 4;
+}
+
+let tab = 0;
+function go(n, focus) {
+  stop(); tab = n; Object.assign(S, DEF); delete ready[n]; document.querySelectorAll('#atabs button[data-step]').forEach(b => { const on = +b.dataset.step === n; b.setAttribute('aria-pressed', on); if (on && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' }); });
+  build(); predict(); $('chal').querySelector('.ct').textContent = TABS[n].ch[0]; ready[n] = 1; update();
+}
+const bar = $('atabs'), add = (n, c) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; if (c) b.className = c; b.innerHTML = c ? TABS[n].name : `<span class="tn">${n}</span>${TABS[n].name}`; b.onclick = () => go(n); bar.appendChild(b); }, sep = () => bar.insertAdjacentHTML('beforeend', '<span class="atsep"></span>');
+add(0, 'extra'); sep(); bar.insertAdjacentHTML('beforeend', '<span class="atl">Break an assumption</span>'); [1, 2, 3, 4, 5].forEach(n => add(n)); sep(); add(7, 'extra');
+{ const b = document.createElement('button'); b.type = 'button'; b.className = 'resetbtn'; b.innerHTML = '<span aria-hidden="true">\u21ba</span> Reset'; b.title = 'Put the sliders back'; b.onclick = () => { stop(); Object.assign(S, DEF); update(); say(); }; bar.appendChild(b); }
+new ResizeObserver(() => draw()).observe(svg);
+const fromHash = () => { const h = /^#t([0-57])$/.exec(location.hash); return h ? +h[1] : 0; };
+window.addEventListener('hashchange', () => go(fromHash())); go(fromHash());
+}
+
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["instrument", "Instrument (instrumental variable)", "Something that changes the chance of exposure, affects the outcome only through the exposure, and shares no causes with the outcome. Here, a lottery that decided which neighbourhoods got a cannabis store first."], ["nudge", "Nudge", "Something that makes some people more likely to be exposed, without forcing anyone. Here, a store nearby makes cannabis easier to get. The formal version is relevance: the instrument changes the probability of exposure."], ["quasi", "Quasi-experimental design", "A study that uses how a policy or event was rolled out (its timing, who it reached, or a cutoff) in place of randomization. Interrupted time series, difference-in-differences and regression discontinuity are examples."], ["natexp", "Natural experiment", "An event outside the researcher’s control that exposes some people and not others in a way that is close to random. A government lottery is the clearest case: the draw is random, but the researchers didn’t run it. If they had, it would be a randomized trial."], ["naive", "Naive comparison", "Comparing the outcome between people who were and weren’t exposed, with nothing done about confounding."], ["confounding", "Unmeasured confounding", "Bias from a common cause of the exposure and the outcome that wasn’t measured, so it can’t be adjusted for. Here, psychological distress."], ["distress", "Psychological distress", "Stress, anxiety or low mood that a person already had before using cannabis. It makes both cannabis use and later poor mental health days more likely."], ["reverse", "Reverse causation", "The outcome causes the exposure rather than the other way round. Here, people with poor mental health using cannabis to cope."], ["meas", "Measurement error", "The recorded exposure differs from the true exposure, for example when cannabis use is under-reported in a survey."], ["endog", "Endogeneity", "Economists’ term for an exposure whose association with the outcome is biased by confounding, measurement error or reverse causation. Formally, the exposure is correlated with the model’s error term."], ["dag", "Causal diagram (DAG)", "A directed acyclic graph: arrows show which variables cause which. Used to spot confounding and to argue that an instrument is valid."], ["encourage", "Encouragement design", "A trial that randomizes an offer (an invitation, a voucher, a nearby store) rather than the exposure itself. The randomized offer is an instrument."], ["noncomp", "Non-compliance", "People not taking the exposure they were offered, or taking it when they weren’t."], ["complier", "Compliers", "People whose exposure follows the instrument. Here, people who use cannabis only if a store opens nearby. IV estimates the effect in this group."], ["always", "Always-takers", "People who are exposed whatever the instrument. Here, people who use cannabis with or without a store nearby."], ["never", "Never-takers", "People who are unexposed whatever the instrument. Here, people who don’t use cannabis even when a store opens nearby."], ["defier", "Defiers", "People who do the opposite of what the instrument encourages. Here, people who would use cannabis only if no store opened nearby. Monotonicity assumes there are none."], ["potential", "Potential outcomes", "The outcome a person would have with the exposure (Y¹) and without it (Y⁰). Only one of the two is ever observed."], ["firststage", "First stage", "The effect of the instrument on the exposure. Here, how much a nearby store raises the share using cannabis. With a yes/no instrument and exposure, and no defiers, it equals the share of compliers."], ["itt", "Intention-to-treat effect", "The effect of the instrument itself on the outcome, whatever people did. Here, the difference in poor mental health days between neighbourhoods with and without a store."], ["reduced", "Reduced form", "The regression of the outcome on the instrument. In a trial, it is the intention-to-treat effect."], ["wald", "Wald estimator", "The IV estimate with a yes/no instrument: the difference in the outcome between instrument groups divided by the difference in exposure. Reduced form ÷ first stage."], ["late", "Local average treatment effect (LATE)", "The average effect of the exposure in compliers. Also called the complier average causal effect (CACE). It is what IV estimates when effects differ between people."], ["att", "Effect in the exposed (ATT)", "The average effect among the people who were actually exposed: the average treatment effect in the treated."], ["ate", "Average treatment effect (ATE)", "The average effect if everyone were exposed versus if no one were."], ["astreated", "As-treated analysis", "Comparing people by the exposure they actually received, ignoring the instrument. It gives up randomization, so it is open to confounding."], ["perprotocol", "Per-protocol analysis", "Comparing only the people who did what their assignment encouraged. It also gives up randomization: people who follow their assignment differ from those who don’t."], ["relevance", "Relevance", "The instrument changes the exposure. The only IV assumption you can check in the data, through the first stage."], ["independence", "Independence", "The instrument is as good as randomly assigned: it shares no causes with the outcome. Also called exchangeability or ignorability of the instrument."], ["exclusion", "Exclusion restriction", "The instrument affects the outcome only through the exposure: there is no other path from the instrument to the outcome."], ["monotonicity", "Monotonicity", "The instrument pushes everyone’s exposure in the same direction, or not at all: there are no defiers. Needed to read the IV estimate as the effect in compliers."], ["sutva", "No interference", "One person’s instrument doesn’t change another person’s exposure or outcome. Part of the stable unit treatment value assumption (SUTVA), which epidemiologists treat as part of consistency."], ["tsls", "Two-stage least squares (2SLS)", "The regression version of IV. Stage 1: predict the exposure from the instrument (and covariates). Stage 2: regress the outcome on the predicted exposure. With one yes/no instrument and no covariates it equals the Wald estimate."], ["exog", "Exogenous variables", "In 2SLS, the instruments and the covariates that are not instrumented. Covariates go in both stages."], ["weak", "Weak instrument", "An instrument that changes the exposure only slightly. The IV estimate is then imprecise and biased toward the naive estimate."], ["fstat", "First-stage F-statistic", "Tests whether the instrument(s) predict the exposure. With one instrument it is the square of the first-stage t-statistic. The old rule of thumb is F above 10."], ["effF", "Effective F", "A first-stage F (Montiel Olea and Pflueger) that stays valid when the scatter isn’t constant or the data are clustered. With one instrument, it is the F computed with robust standard errors."], ["ar", "Anderson–Rubin interval", "A confidence interval for the IV estimate that stays valid when the instrument is weak. It collects every effect size for which the instrument no longer predicts the outcome once that effect is taken out. With a weak instrument it can be very wide or unbounded."], ["overid", "Over-identification test", "With more instruments than exposures, tests whether the instruments give the same estimate (Sargan or Hansen J test). Disagreement means at least one is invalid, but not which."], ["power", "Power", "The chance that a study detects an effect of a given size if it exists. Studies usually aim for 80%."], ["residsd", "Residual standard deviation", "How much the outcome varies around the model’s prediction. More scatter means less power."], ["robust", "Robust standard errors", "Standard errors that don’t assume the scatter around the model is the same for everyone (heteroskedasticity-consistent)."], ["mr", "Mendelian randomization", "IV analysis that uses genetic variants as instruments. Genes are allocated at conception, somewhat like a lottery."], ["pref", "Physician preference instrument", "A doctor’s general prescribing habit (for example, the drug they gave their previous patient) used as an instrument for which drug a patient receives."], ["indication", "Confounding by indication", "Bias that arises because the reason a treatment was given is itself related to the outcome. Here, patients at higher risk of stomach bleeding are given the drug thought to be safer for the stomach."], ["pleio", "Pleiotropy", "One gene affecting several traits. If a genetic instrument affects the outcome through another trait, the exclusion restriction fails."], ["fuzzy", "Fuzzy regression discontinuity", "A cutoff that changes the probability of exposure, but not from 0 to 1. Estimated as IV: the jump in the outcome ÷ the jump in exposure, with being above the cutoff as the instrument."], ["pp", "Percentage points", "The plain difference between two percentages. Going from 10% to 30% is a rise of 20 percentage points."], ["ci", "95% confidence interval (CI)", "The range of values that fit the data reasonably well. A wide range means an imprecise estimate. It reflects random error, not bias."], ["se", "Standard error", "How much an estimate would vary between repeated studies of the same size. Smaller means more precise."], ["cov", "Covariate", "Another measured characteristic included in the analysis, such as age."], ["regr", "Regression", "A model that estimates how an outcome changes with one variable while holding others constant."], ["pscore", "Propensity score", "A person’s estimated chance of being exposed, given what you measured about them. Used to compare exposed and unexposed people who were equally likely to be exposed."], ["bias", "Bias", "How far an estimate is from the truth because of how the study was done, rather than by chance. A bigger sample doesn’t fix it."], ["biasan", "Bias analysis", "Working out how much an unmeasured confounder, or another flaw, could have changed the estimate."], ["exch", "Exchangeability", "The groups being compared would have had the same outcomes if they had had the same exposure. A random lottery gives this by design."], ["consist", "Consistency", "The exposure is well defined, and each person’s outcome depends only on their own exposure."], ["parallel", "Parallel trends", "Without the policy, both groups would have changed by the same amount. The main assumption of difference-in-differences."], ["its", "Interrupted time series (ITS)", "Compares an outcome after a policy with what the trend before it predicted, in the same population."], ["did", "Difference-in-differences (DiD)", "Compares how much an exposed group changed with how much an unexposed group changed over the same period."], ["rdd", "Regression discontinuity (RDD)", "Compares people just either side of a cutoff that decides exposure, such as a minimum legal age."], ["sens", "Sensitivity analysis", "Re-estimating under different assumptions, such as a small direct effect of the instrument on the outcome, to see how much the conclusion depends on them."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+    say(g[1] + ': ' + g[2]);
+  });
+
+  /* Screen readers: announce a definition when it opens. Esc closes the one you're in. */
+  var live = document.createElement('div');
+  live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+  document.body.appendChild(live);
+  function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 60); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var a = document.activeElement, d = a && a.closest && a.closest('.tmdef'), b = d && d.previousTermBtn;
+    if (!d && a && a.classList && a.classList.contains('tm') && a.getAttribute('aria-expanded') === 'true') {
+      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+      d = host.querySelector(':scope > .tmdef[data-t="' + b.getAttribute('data-t') + '"]');
+    }
+    if (!d) return;
+    d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    e.preventDefault();
+  });
+})();
+</script>
+<style id="a11y-fixes">
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* contrast */
+.question .ql{color:#fff0c2}
+.tmhint{opacity:1}
+.tc{color:light-dark(#697180,#8d98ab)}
+.copy{color:light-dark(#6d7481,#9aa6b8);opacity:1}
+.step .c0{color:light-dark(#a84a12,var(--c0))}
+.step .cfw{color:light-dark(#666d7c,var(--cf))}
+.step .qc,.step .qcn,.dt td.qc,.dd td.qc{color:light-dark(#a7590f,#f0a55a)}
+.step .ex,.dt td.ex,.dd td.ex{color:light-dark(#a84a12,#f0955a)}
+.seg2 button.bad[aria-pressed=true],.seg2 button.good[aria-pressed=true]{color:light-dark(#fff,#17120e)}
+/* a step you tab into is shown at full strength */
+.step:focus-within .card{opacity:1}
+/* keyboard-scrollable boxes */
+pre[tabindex]:focus-visible,dl[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<style>
+.lab3 .ex p{font-size:.95rem}.def p{color:var(--ink)}
+.atagp{margin-top:6px!important}.atagp .tmdef{text-transform:none}.lab3 .nxt{order:9;grid-column:1/-1;grid-row:3;text-align:center;margin:8px 0 0}.nxt a{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:10px 20px}
+.pred{border:2px solid var(--navy)}.pq{font-weight:600;margin:2px 0 8px!important}
+.po{display:flex;flex-wrap:wrap;gap:6px}.po button{font:inherit;font-size:.92rem;font-weight:500;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;min-height:38px;cursor:pointer}
+.po button:hover{border-color:var(--navy)}.po button:focus-visible,.again:focus-visible,.sli input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.po .yes{border-color:var(--okc);background:color-mix(in srgb,var(--okc) 14%,var(--card));font-weight:700}.po .no{border-color:var(--maroon);text-decoration:line-through}
+.pw:empty{display:none}.pw{margin-top:8px!important}.lab3 b.ok{color:var(--okc)}.atabs{column-gap:6px}
+.lab3 b.bad{color:var(--maroon)}
+.chal .cs{float:right;font-weight:700;color:var(--okc);font-size:.88rem}.chal.won{background:color-mix(in srgb,var(--okc) 10%,var(--card))}
+.sls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 28px;align-items:end}
+.sli{display:block;font-size:.92rem;font-weight:500}.sli>span:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}.sli output{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sli input{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:none;cursor:pointer;border-radius:8px}
+.sli input::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--navy) var(--p,0%),var(--line) var(--p,0%))}.sli input::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--navy) var(--p,0%),var(--line) var(--p,0%))}
+.sli input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--card);border:4px solid var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.3)}.sli input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--navy)}
+.again{font:inherit;font-weight:600;font-size:.92rem;color:#fff;background:var(--navy);border:0;border-radius:999px;padding:8px 18px;min-height:42px;cursor:pointer}
+.legend{--blue:light-dark(#d9701f,#f0955a)}.card3 .legend{display:flex;flex-wrap:wrap;gap:3px 16px;margin:0 0 8px;font-size:.88rem;color:var(--mute);padding:0}.legend i{width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid var(--c);box-sizing:border-box}.legend i.h{background:none}
+.card3 .res{margin:6px 0 0;font-size:.98rem;color:var(--ink)}.card3 .res b{font-size:1.08rem;margin-right:6px}
+@keyframes pop{from{opacity:0;transform:translateY(-14px)}}.pop{animation:pop .35s ease backwards}@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+@media(min-width:1101px){html,body{height:auto!important;overflow:visible!important}body{min-height:100vh}.lab3{grid-template-rows:auto auto auto!important}.lab3 .expl{overflow:visible}.lab3 .card3{align-self:start}.card3 .fig{flex:none;height:clamp(390px,50vh,600px)}}.pred{scroll-margin-top:8px}
+@media(max-width:1100px){.lab3 .pred{order:2}.lab3 .card3{order:3}.lab3 .why{order:4}.lab3 .chal{order:5}.lab3 #chkBox{order:6}#glossBox{order:7}.card3 .fig{height:470px}}
+@media(max-width:560px){.card3 .fig{height:440px}.card3{padding:12px 12px 14px}}
+</style>
+<style id="iv-theme">
+/* Instrumental variables: orange pages; figures keep the Epi Lab colours (blue data, gold instrument) */
+:root{--inst:#e8b500;--outc:light-dark(#0e7c72,#5fc4b8)}
+#chart,.legend,.fl{--blue:light-dark(#3a7dc9,#6fa8ec);--accent:light-dark(#083d7a,#cfe2fb);--navy:light-dark(#0b4f9c,#6fa8ec)}
+.ivt{margin:0 0 8px;padding:4px 0 8px;font-size:1.05rem;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.25)}
+header a:focus-visible{outline-color:#fff}
+.tm{text-align:left}
+header .question{background:rgba(0,0,0,.18)}header .home{color:#fff}.question .ql{color:#fff0c2}
+.defbox{border:1.5px solid var(--navy);border-radius:10px;background:var(--bg);padding:10px 14px;margin:0 0 12px}
+.defbox p{margin:0 0 4px!important}.defbox p:last-child{margin:0!important}
+.defbox .dbk{font-weight:700;color:var(--accent)}
+.defbox .dbe{font-size:.92em}
+@media(max-width:520px){.intro .mode a{padding:3px 7px!important;font-size:.79rem!important;white-space:nowrap}}
+</style>
+</body>
+</html>
