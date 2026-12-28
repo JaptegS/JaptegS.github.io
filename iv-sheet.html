@@ -421,7 +421,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
     if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
     var b = e.target.closest('.tm'); if (!b) return;
     var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
-    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.closest('.cards3 > div, .ivf > div') || b.parentNode;
     var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
     if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
     var d = document.createElement('span');
@@ -441,7 +441,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
     if (e.key !== 'Escape') return;
     var a = document.activeElement, d = a && a.closest && a.closest('.tmdef'), b = d && d.previousTermBtn;
     if (!d && a && a.classList && a.classList.contains('tm') && a.getAttribute('aria-expanded') === 'true') {
-      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.closest('.cards3 > div, .ivf > div') || b.parentNode;
       d = host.querySelector(':scope > .tmdef[data-t="' + b.getAttribute('data-t') + '"]');
     }
     if (!d) return;

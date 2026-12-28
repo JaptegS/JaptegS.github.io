@@ -282,7 +282,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
       <h2>The offer is random. The choice isn't.</h2>
       <p>Each dot is 100 people. Filled dots used cannabis.</p>
 <p>The lottery makes the two panels alike. But it only offers easier access; people still choose. Without a store, <span class="num">10%</span> use cannabis. With one, <span class="num">30%</span>.</p>
-<p>This is just like a randomized trial where not everyone takes the treatment they were assigned: <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="noncomp" aria-expanded="false">non-compliance</button></b>.</span></p>
+<p>The same thing happens in a randomized trial when some people don't take the treatment they were assigned. This is called <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="noncomp" aria-expanded="false">non-compliance</button></b>.</span></p>
 <details class="more"><summary>Is IV a study design?</summary><p>Some books say so. Here we treat it as a way of analysing one. The study underneath can be a trial, a lottery, a cohort or a <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="fuzzy" aria-expanded="false">fuzzy regression discontinuity</button></b>.</span> <a href="iv-why.html#designs">More on this</a>.</p></details>
     </div></section>
 
@@ -564,7 +564,7 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
     render(S[+steps[i].dataset.step]());
     const core = 14; count.textContent = i < core ? `${i + 1} of ${core}` : `Extra ${i + 1 - core} of ${steps.length - core}`;
     document.querySelectorAll('#parts a').forEach(a => a.dataset.part === steps[i].dataset.part ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')); follow();
-    document.getElementById('capSim').style.visibility = steps[i].id === 'vitamin-a' ? 'hidden' : '';
+    document.getElementById('capSim').style.visibility = /^(vitamin-a|chen-french)$/.test(steps[i].id) ? 'hidden' : '';
     prev.disabled = i === 0; next.disabled = i === steps.length - 1;
   };
   /* current step = the last card that has reached the reading area (below the chart on phones, mid-screen otherwise) */
