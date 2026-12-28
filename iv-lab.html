@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://japteg.com/iv-lab.html">
 <title>Instrumental variables · Try it · Japteg Singh</title>
-<meta name="description" content="Interactive instrumental variables: predict, then move the sliders to break one assumption at a time and watch the estimate change, using a simulated cannabis store lottery.">
+<meta name="description" content="Interactive instrumental variables: flip a switch to break one assumption at a time and see what happens to the bias, using a simulated cannabis store lottery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
@@ -430,21 +430,19 @@ details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;pad
 <main class="lab3">
 <nav class="atabs" id="atabs" aria-label="Assumptions"></nav>
 <section class="expl" id="expl">
-  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle"></h2><p id="aSub"></p><p class="atagp" hidden><span class="atag" id="aTag"></span></p></div>
-  <div class="ex pred"><span class="exl">Predict first</span><div id="pred"></div></div>
-  <div class="ex why"><span class="exl">What you're seeing</span><p id="whyTxt"></p></div>
-  <div class="ex chal" id="chal"><span class="exl">Challenge</span> <span class="cs"></span><p class="ct"></p></div>
-  <details class="ex" id="chkBox"><summary class="exl">In a real study</summary><p><b class="cfk">Check:</b> <span id="chkTxt"></span></p><p><b class="cfk">Fix:</b> <span id="fixTxt"></span></p></details>
-  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss="instrument complier naive distress always late firststage weak fstat ar exch bias sens defier consist power" tabindex="0"></dl></details>
+  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle" tabindex="-1"></h2><p id="aSub"></p><p class="atagp" hidden><span class="atag" id="aTag"></span></p></div>
+  <div class="ex swb" id="swBox"><p class="swq" id="swAsk"></p><button type="button" class="ivsw" id="sw" role="switch" aria-checked="false" aria-describedby="swWhat"><i aria-hidden="true"></i><span id="swTxt"></span></button><p class="sww"><b>On:</b> <span id="swWhat"></span></p><div class="cbar" id="cbar"></div><p class="swh" id="swHint"></p></div>
+  <div class="ex why" id="whyBox"><span class="exl">What you're seeing</span><div id="res" class="res rds"></div><p id="whyTxt"></p></div>
+  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss="always complier defier never instrument naive confounding distress att late firststage weak fstat ar exch bias sens dag consist power" tabindex="0"></dl></details>
 </section>
 <section class="card3">
-  <p class="legend" id="legend"><span><i style="--c:var(--blue)"></i>Always-takers</span><span><i style="--c:var(--inst)"></i>Compliers</span><span id="lgD" hidden><i style="--c:var(--maroon)"></i>Defiers</span><span><i class="h" style="--c:var(--cf)"></i>Never-takers</span><span class="lgn">Filled = uses cannabis</span></p>
   <div class="fig"><svg id="chart" role="img" aria-label="Chart of estimates"></svg></div>
-  <span id="res" class="res"></span>
-  <div class="cbar" id="cbar"></div>
+  <details id="ppl"><summary>The people behind these numbers</summary>
+  <div><p class="legend" id="legend"><span><i style="--c:var(--blue)"></i><button type="button" class="tm" data-t="always" aria-expanded="false">Always-takers</button></span><span><i style="--c:var(--inst)"></i><button type="button" class="tm" data-t="complier" aria-expanded="false">Compliers</button></span><span id="lgD" hidden><i style="--c:var(--maroon)"></i><button type="button" class="tm" data-t="defier" aria-expanded="false">Defiers</button></span><span><i class="h" style="--c:var(--cf)"></i><button type="button" class="tm" data-t="never" aria-expanded="false">Never-takers</button></span><span class="lgn">Filled = uses cannabis</span></p><svg id="dots" role="img" aria-label="People with and without a store"></svg></div></details>
   <p id="live" class="vh" aria-live="polite"></p>
 </section>
-<p class="nxt"><a href="iv-code.html">Next: run it in R →</a></p>
+<details class="ex real" id="chkBox"><summary class="exl">In a real study: how to check and fix it</summary><div class="rg"><p><b class="cfk">How to check</b><span id="chkTxt"></span></p><p><b class="cfk">How to fix it</b><span id="fixTxt"></span></p></div></details>
+<p class="nxt"><a id="nxt" href="iv-code.html">Next: run it in R →</a></p>
 </main>
 
 <footer style="max-width:1280px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:.85rem"><a href="teaching.html">← Epi Lab</a> · <a href="iv-story.html">Learn it</a> · Simulated data, inspired by Chen and French (2026); not the study's results · Japteg Singh</footer>
@@ -456,7 +454,7 @@ const $ = id => document.getElementById(id);
    Poor mental health days without use: compliers 3, never-takers 3, always-takers 3 + extra.
    Effect of use: compliers 2, always-takers 3, never-takers 0. ---- */
 const TRUE = 2;
-const DEF = { c: .2, extra: 3, city: .5, adj: 0, delta: 0, sub: 0, def: 0, defEff: 2, trav: 0, spill: 0, wc: .2, wn: 20000, seed: 1, pc: .2, eff: 2, pn: 5000 };
+const DEF = { c: .2, extra: 3, city: .5, adj: 0, delta: 0, sub: 0, def: 0, defEff: 4, trav: 0, spill: 0, wc: .2, wn: 20000, seed: 1, pc: .2, eff: 2, pn: 5000 };
 const S = { ...DEF };
 const term = (k, x) => `<span class="nw"><button type="button" class="tm" data-t="${k}" aria-expanded="false">${x}</button></span>`;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -487,7 +485,8 @@ function studies() {
   let s = 20260 + S.seed * 7919; const u = () => (s = (s * 48271) % 2147483647) / 2147483647, z = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
   const c = S.wc, p = .1 + c / 2, vx = p * (1 - p), nv = (.9 + c / 2 * 5) / p - 3, sx = Math.sqrt(4 * vx / S.wn), sy = Math.sqrt(100 / S.wn), rho = Math.min(.9, nv * Math.sqrt(vx) / 5);
   const est = [...Array(100)].map(() => { const a = z(), b = z(); return (TRUE * c + sy * (rho * a + Math.sqrt(1 - rho * rho) * b)) / (c + sx * a); }), so = est.slice().sort((a, b) => a - b);
-  return { est, lo: so[2], hi: so[97], F: (c / sx) ** 2 + 1, naive: nv };
+  const m = [...Array(4001)].map(() => { const a = z(), b = z(); return (TRUE * c + sy * (rho * a + Math.sqrt(1 - rho * rho) * b)) / (c + sx * a); }).sort((a, b) => a - b)[2000];
+  return { est, mid: m, lo: so[2], hi: so[97], F: (c / sx) ** 2 + 1, naive: nv };
 }
 /* ---- Power (Walker et al. 2017), SD 5, alpha .05 ---- */
 const Phi = x => { const k = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2), q = d * k * (.3193815 + k * (-.3565638 + k * (1.781478 + k * (-1.821256 + k * 1.330274)))); return x > 0 ? 1 - q : q; };
@@ -498,56 +497,50 @@ const need = (c, e) => Math.ceil((2.801585 * 10 / (e * c)) ** 2);
 const NS = [2000, 5000, 10000, 20000, 50000, 100000, 200000, 400000, 800000], CS = [.005, .01, .02, .03, .05, .1, .2, .3];
 const R = (k, label, min, max, step, fmt) => ({ k, label, min, max, step, fmt });
 const L = (k, label, list, fmt) => ({ k, label, list, fmt });
-const days = v => num(v, 2) + (r(v, 2) === 1 ? ' day' : ' days');
+const days = v => num(v, 2) + (Math.abs(r(v, 2)) === 1 ? ' day' : ' days');
+/* sw: [question, label when off, label when on, what flipping it does]; on: values when the switch is on */
 const TABS = {
-  0: { name: 'The basics', title: 'Which estimate finds the truth?', tag: '',
-    sub: () => `Half the neighbourhoods won a store by lottery, the ${term('instrument', 'instrument')}. Using cannabis really adds <b>2 poor days</b> in ${term('complier', 'compliers')}. The ${term('naive', 'naive')} estimate compares users with non-users. IV compares the two lottery groups.`,
-    q: [`Give always-takers more ${term('distress', 'psychological distress')} to begin with.`+' Which estimate moves?', 'Naive', 'IV', 'Both', 0, 'More psychological distress makes users look worse, but both lottery groups contain the same always-takers, so for IV they cancel out.'], demo: { extra: 6 },
-    ctl: [R('c', 'Compliers', .05, .5, .01, pct), R('extra', 'Extra psychological distress in always-takers', 0, 6, .5, days)],
-    why: K => Math.abs(K.naive - 2) > .35 ? `The naive estimate is ${num(K.naive)} because ${term('always', 'always-takers')} were ${S.extra ? 'worse off to begin with' : 'hurt more by use (3 days)'}. <b class="ok">IV stays at 2.</b>` : 'With many compliers and no extra psychological distress, users and non-users are nearly comparable. <b class="ok">IV was at 2 all along.</b>',
-    ch: ['Get the naive estimate down to 2.4 or less.', K => K.naive <= 2.42],
-    chk: () => 'Show the naive estimate beside the IV one, and explain the gap.', fix: () => `Say whose effect it is. The gold line is the truth for compliers, because IV gives the ${term('late', 'effect in compliers')}.` },
-  1: { name: 'Relevance', title: 'The lottery changes who uses', tag: 'Checkable in the data',
-    sub: () => 'Each dot is one whole study. The gold line is the truth.',
-    q: ['Suppose a store barely changes who uses. Where will the estimates land?', 'Close to 2', 'Almost anywhere', 'At 0', 1, `IV divides by the ${term('firststage', 'first stage')}, the share of compliers. When that is close to zero, chance alone throws the estimate in every direction.`], demo: { wc: .005 },
-    ctl: [L('wc', 'Compliers', CS, pct), L('wn', 'People per study', NS, v => v.toLocaleString('en-CA'))], again: 1,
-    why: K => K.F < 10 ? `This is a ${term('weak', 'weak instrument')}. <b class="bad">Don\u2019t trust any one of these studies.</b>` : K.F < 105 ? 'It passes the old rule of 10, but the estimates still spread widely. <b class="bad">Use weak-instrument methods.</b>' : 'The first stage is clear, so the estimates gather around the truth. <b class="ok">Strong instrument.</b>',
-    ch: ['Keep compliers at 1% and get F above 105.', K => S.wc === .01 && K.F > 105],
+  0: { name: 'The basics', title: 'Compare people by the lottery, not by who uses cannabis', tag: '',
+    sub: () => `Half the neighbourhoods won a store by lottery, the ${term('instrument', 'instrument')}. The ${term('naive', 'naive')} estimate compares users with non-users. IV compares the two lottery groups. The true effect is <b>2 poor days</b> in ${term('complier', 'compliers')}.`,
+    sw: ['Which estimate will move?', 'No confounding', 'Confounding', `This adds ${term('confounding', 'confounding')}: some users already had ${term('distress', 'psychological distress')}.`], off: { extra: 0 }, on: { extra: 3 },
+    ctl: [R('extra', 'Extra poor days from distress', 0, 6, .5, days)], ask: 'How much distress?',
+    why: K => !S.extra ? `Users and non-users would have had the same poor days without cannabis. Naive gives 2.5, the ${term('att', 'true effect in everyone who used')}. IV gives 2, the ${term('late', 'true effect in compliers')}. <b class="ok">Neither is biased.</b>` : `${term('always', 'Always-takers')} now have more poor days even without cannabis. <b class="bad">The naive estimate blames cannabis for that and rises to ${num(K.naive)}.</b> Both lottery groups have the same share of always-takers, so <b class="ok">IV stays at 2.</b>`,
+    chk: 'You can\u2019t see confounding you didn\u2019t measure. Show the naive estimate beside the IV one, and explain the gap.', fix: () => 'Use a good instrument, if there is one. Then check its five assumptions: that is what the next tabs do.' },
+  1: { name: 'Relevance', title: 'The instrument changes the exposure', tag: 'Checkable in the data',
+    sub: () => `A store nearby raises cannabis use from 10% to 30%, so 20% of people are ${term('complier', 'compliers')}. Each dot in the chart is one whole study.`,
+    sw: ['Where will the dots go?', 'Assumption holds', 'Assumption nearly broken', 'A store barely changes who uses: only 0.5% are compliers.'], off: { wc: .2, wn: 20000 }, on: { wc: .005, wn: 20000 },
+    ctl: [L('wc', 'Compliers', CS, pct), L('wn', 'People per study', NS, v => v.toLocaleString('en-CA'))], ask: 'What would rescue it?', again: 1,
+    why: K => K.F >= 105 ? `A store changes use in ${pct(S.wc)} of people. That is a clear ${term('firststage', 'first stage')}, so the studies gather around the truth. <b class="ok">No real bias.</b>` : K.F >= 10 ? 'Better, but the studies still spread widely. This passes the old rule (F above 10) and not the newer one (about 105). <b class="bad">Don\u2019t trust the usual interval.</b>' : `IV divides by the share of compliers. That is now almost zero, so <b class="bad">chance throws the estimates everywhere</b>. Their middle also slides toward the naive estimate (dashed line). This is a ${term('weak', 'weak instrument')}.`,
     chk: () => `Report the ${term('fstat', 'first-stage F-statistic')}.`, fix: () => `Find a stronger instrument or a bigger sample, and report an ${term('ar', 'Anderson\u2013Rubin interval')}.` },
-  2: { name: 'Independence', title: 'The lottery is as good as random', tag: () => term('exch', 'Exchangeability'),
-    sub: () => `Now suppose it wasn\u2019t: cities got more stores, and city life adds 1 poor day by itself. Watch the ${term('bias', 'bias')}.`,
-    q: ['Cities get most of the stores. What happens to the IV estimate?', 'Too low', 'Stays at 2', 'Too high', 2, 'Store areas start out worse, and IV blames cannabis for it.'], demo: { city: .7 },
-    ctl: [R('city', 'Store areas that are in cities', .5, .9, .05, pct)], seg: ['adj', 'Adjust for city', [['No', 0], ['Yes', 1]]],
-    why: K => S.adj ? 'City is compared with city, so the difference is gone. <b class="ok">But this only works because we measured it.</b>' : S.city > .5 ? `City life adds ${num(2 * S.city - 1, 2)} days to the store areas. IV divides that by 0.20, so it becomes <b class="bad">${num(K.bias)} days of bias.</b>` : 'Store and no-store areas are alike. <b class="ok">No bias.</b>',
-    ch: ['Create 3 days of bias or more, then remove all of it without moving the slider.', () => S.city >= .8 && S.adj],
+  2: { name: 'Independence', title: 'The instrument shares no causes with the outcome', tag: () => term('exch', 'Exchangeability'),
+    sub: () => `Stores were given out by lottery, so areas with and without one start out alike: the same mix of cities, ages and ${term('distress', 'psychological distress')}.`,
+    sw: ['What will happen to the IV estimate?', 'Assumption holds', 'Assumption broken', 'Cities get most of the stores, and city life adds 1 poor day by itself.'], off: { city: .5, adj: 0 }, on: { city: .7, adj: 0 }, part: ['city life', 'city'],
+    ctl: [R('city', 'Store areas that are in cities', .5, .9, .05, pct)], seg: ['adj', 'Fix it: adjust for city', [['No', 0], ['Yes', 1]]], ask: 'How badly is it broken?',
+    why: K => S.city <= .5 ? 'City and non-city areas are equally common in both groups. The store is the only difference, so all of the change comes from cannabis. <b class="ok">No bias.</b>' : S.adj ? 'City areas are now compared with city areas, so city life can\u2019t explain the difference. <b class="ok">The bias is gone,</b> but only because we measured city.' : `Now ${pct(S.city)} of store areas are in cities, but only ${pct(1 - S.city)} of the others. City life adds ${num(K.itt - .4, 2)} days to the difference, and IV blames cannabis for it. Dividing by 0.20 makes it bigger: <b class="bad">${dy(K.bias)} of</b> ${term('bias', 'bias')}.`,
     chk: 'Compare measured characteristics between the two groups, as in a trial\u2019s Table 1.', fix: () => 'Use a truly random instrument, or adjust for the shared causes you measured.' },
-  3: { name: 'Exclusion', title: 'The store works only through use', tag: 'No direct effect',
-    sub: () => 'Now suppose a store also brings noise that costs everyone nearby some poor days, users or not.',
-    q: ['Noise costs everyone just 0.2 days. How far off is the IV estimate?', '0.2 days', '1 day', 'Not at all', 1, 'IV divides everything by the first stage (the share of compliers): 0.2 \u00f7 0.20 = 1 day.'], demo: { delta: .2 },
-    ctl: [R('delta', 'Real harm from noise', 0, .6, .05, days), R('sub', 'Your guess, subtracted', 0, .6, .05, days)],
-    why: K => !S.delta && !S.sub ? 'Everything the store does goes through cannabis use. <b class="ok">No bias.</b>' : Math.abs(K.bias) < .05 ? 'Your guess matches the real harm, so the bias is gone. <b class="ok">In a real study you would never know that.</b>' : S.sub ? `Your guess is ${S.sub < S.delta ? 'too small' : 'too big'}. <b class="bad">Bias ${dy(K.bias)}.</b>` : `A harm of ${num(S.delta, 2)} becomes a bias of ${num(K.bias)}. <b class="bad">Small violations matter.</b>`,
-    ch: ['Set the real harm to 0. How big a guess wipes out the whole effect?', K => !S.delta && Math.abs(K.iv) < .05],
-    chk: 'It can\u2019t be tested. List every other way the instrument could matter, and look for an effect in people whose exposure it couldn\u2019t change.', fix: () => `None in the data. Do a ${term('sens', 'sensitivity analysis')}, which is what the guess slider does.` },
-  4: { name: 'Monotonicity', title: 'A store puts no one off', tag: 'No defiers',
-    sub: () => `Now add ${term('defier', 'defiers')}: people who used when it was hard to get, and stop once a store opens.`,
-    q: ['Some people stop using, and use hurt them more than most. The IV estimate becomes\u2026', 'Too low', 'Stays at 2', 'Too high', 0, 'Defiers get better when the store opens. That hides part of the harm to compliers.'], demo: { def: .05, defEff: 4 },
-    ctl: [R('def', 'Defiers', 0, .1, .01, pct), R('defEff', 'Effect of use in defiers', 0, 5, .5, days)],
-    why: K => !S.def ? 'No defiers, so the first stage is exactly the share of compliers. <b class="ok">No bias.</b>' : Math.abs(K.bias) < .05 ? 'Use has the same effect in both groups, so they cancel evenly. <b class="ok">No bias, but by luck.</b>' : `Defiers cancel some of the compliers, and their effect is different. <b class="bad">${num(K.iv)} describes no one.</b>`,
-    ch: ['Keep at least 5% defiers and still get 2.', K => S.def >= .05 && Math.abs(K.bias) < .05],
+  3: { name: 'Exclusion', title: 'The instrument affects the outcome only through the exposure', tag: 'No direct effect',
+    sub: () => 'A store changes poor mental health days only by changing who uses cannabis. It does nothing else to the people nearby.',
+    sw: ['What will happen to the IV estimate?', 'Assumption holds', 'Assumption broken', 'A store also brings noise, which adds poor days for everyone nearby, users or not.'], off: { delta: 0 }, on: { delta: .2 }, part: ['noise', 'noise'],
+    ctl: [R('delta', 'Poor days added by noise', 0, .6, .05, days)], ask: 'How badly is it broken?',
+    why: K => !S.delta ? 'Everything the store does to mental health goes through cannabis use. <b class="ok">No bias.</b>' : `Noise adds ${days(S.delta)} for everyone near a store. IV can\u2019t tell noise from cannabis, so it blames cannabis. Dividing by 0.20 turns ${num(S.delta, 2)} into <b class="bad">${dy(K.bias)} of bias.</b> Small violations matter.`,
+    chk: 'It can\u2019t be tested directly. List every other way the instrument could matter, and look for an effect in people whose exposure it couldn\u2019t change.', fix: () => `The data can\u2019t fix it. Do a ${term('sens', 'sensitivity analysis')}: try different sizes of harm, as this slider does, and see how large it must be to change your conclusion.` },
+  4: { name: 'Monotonicity', title: 'The instrument never pushes anyone the opposite way', tag: 'No defiers',
+    sub: () => `A store leads some people to start using cannabis, and no one to stop. A ${term('dag', 'causal diagram')} can\u2019t show this one, so look at the people instead.`,
+    sw: ['What will happen to the IV estimate?', 'Assumption holds', 'Assumption broken', `Some people do the opposite: they stop using once a store opens. These are ${term('defier', 'defiers')}.`], off: { def: 0, defEff: 4 }, on: { def: .05, defEff: 4 }, part: ['defiers', 'defiers'],
+    ctl: [R('def', 'Defiers', 0, .1, .01, pct), R('defEff', 'Effect of use in defiers', 0, 5, .5, days)], ask: 'How badly is it broken?',
+    why: K => !S.def ? 'Everyone who changes, changes the same way. So the change in use is exactly the share of compliers. <b class="ok">No bias.</b>' : Math.abs(K.bias) < .05 ? 'Use has the same effect in defiers and compliers, so the two parts of the sum shrink equally. <b class="ok">No bias, but only by luck.</b>' : `Defiers stop using when a store opens, so they cancel out some of the compliers in both parts of the sum. But use affects them differently (${days(S.defEff)}, not 2), so the parts don\u2019t shrink equally. <b class="bad">IV says ${num(K.iv)}, which is no one\u2019s effect.</b>`,
     chk: 'It can\u2019t be tested directly. Ask who might do the opposite, and why.', fix: () => 'Choose an instrument that can only push one way.' },
-  5: { name: 'No interference', title: 'One person\u2019s use doesn\u2019t affect another', tag: () => term('consist', 'Consistency'),
-    sub: () => 'Two ways it can fail: people travel to stores elsewhere, or living around more use wears on everyone.',
-    q: ['Half the compliers without a store travel to one. The IV estimate\u2026', 'Halves', 'Stays at 2', 'Doubles', 1, 'Travel halves the change in use and the change in poor days, so their ratio stays the same.'], demo: { trav: .5 },
-    ctl: [R('trav', 'Compliers who travel to a store', 0, .8, .1, pct), R('spill', 'Harm from living around more use', 0, .4, .05, days)],
-    why: K => S.spill ? `Harm from <i>other</i> people\u2019s use gets counted as harm from your own. <b class="bad">Bias ${dy(K.bias)}.</b>` : S.trav ? 'Both parts of the ratio shrink together. <b class="ok">IV survives,</b> but there are fewer compliers, so you need more people.' : 'Nothing crosses between people. <b class="ok">No bias.</b>',
-    ch: ['Make IV say exactly 3 days.', K => Math.abs(K.iv - 3) < .05],
-    chk: 'Ask how people in one group could reach the exposure, or be affected by the other group.', fix: () => 'Assign larger areas, or leave a buffer between them.' },
-  7: { name: 'Power', title: 'Is your study big enough?', tag: '',
-    sub: () => `${term('power', 'Power')} is the chance of finding a real effect. Aim for 80%.`,
-    q: ['The share of compliers halves. How many more people do you need?', 'Twice as many', 'Four times', 'Ten times', 1, 'The number needed depends on 1 \u00f7 (compliers)\u00b2, so half the compliers means four times the people.'], demo: { pc: .1 },
-    ctl: [R('pn', 'People in your study', 500, 40000, 100, v => v.toLocaleString('en-CA')), R('pc', 'Compliers', .05, .5, .01, pct), R('eff', 'True effect', .5, 4, .5, days)],
-    why: K => K.p >= .795 ? 'Your study would probably find the effect. <b class="ok">Big enough.</b>' : `It would miss a real effect ${Math.round((1 - K.p) * 100)} times out of 100. <b class="bad">Too small.</b>`,
-    ch: ['Reach 80% power with 10% compliers or fewer.', K => K.p >= .795 && S.pc <= .1],
+  5: { name: 'No interference', title: 'One person\u2019s instrument or exposure doesn\u2019t affect another person', tag: () => term('consist', 'Consistency'),
+    sub: () => 'Your poor mental health days depend on your own cannabis use, not on your neighbours\u2019 use.',
+    sw: ['What will happen to the IV estimate?', 'Assumption holds', 'Assumption broken', 'Living around more cannabis use wears on everyone, including people who don\u2019t use.'], off: { spill: 0 }, on: { spill: .2 }, part: ['other people\u2019s use', 'others'],
+    ctl: [R('spill', 'Poor days added by other people\u2019s use', 0, .4, .05, days)], ask: 'How badly is it broken?',
+    why: K => !S.spill ? 'Each person is affected only by their own use. So the change comes only from people who started using. <b class="ok">No bias.</b>' : `More use nearby adds ${days(S.spill)} for everyone in store areas, even non-users. IV counts this as harm from a person\u2019s <i>own</i> use. Dividing by 0.20 turns ${num(S.spill, 2)} into <b class="bad">${dy(K.bias)} of bias.</b>`,
+    chk: 'Ask how one person\u2019s use could affect another person\u2019s mental health.', fix: () => 'Study larger areas, or leave a buffer between them.' },
+  7: { name: 'Power', title: 'Your study needs enough people to find a real effect', tag: '',
+    sub: () => `${term('power', 'Power')} is the chance of finding it. Aim for 80%. Only ${term('complier', 'compliers')} tell you anything about cannabis, so IV needs far more people than a trial.`,
+    sw: ['What will happen to your power?', '20% compliers', '10% compliers', 'The instrument moves half as many people.'], off: { pc: .2 }, on: { pc: .1 }, keep: 1,
+    ctl: [R('pn', 'People in your study', 500, 40000, 100, v => v.toLocaleString('en-CA')), R('eff', 'True effect in compliers', .5, 4, .5, days)],
+    why: K => (K.p >= .795 ? `Your study would find the effect about ${Math.round(K.p * 100)} times out of 100. <b class="ok">Big enough.</b>` : `Your study would miss a real effect about ${Math.round((1 - K.p) * 100)} times out of 100. <b class="bad">Too small.</b>`) + (S.pc < .2 ? ' Half as many compliers means you need <b>four times</b> as many people.' : ''),
     chk: 'Estimate the first stage from a pilot or earlier data before you start.', fix: () => 'Look for a stronger instrument first, then a bigger sample. If whole neighbourhoods are assigned, you need more people still.' },
 };
 
@@ -564,11 +557,39 @@ function people(z, x0, y0, w, cols) {                /* 100 dots; filled = uses 
   list.forEach(([t, , u], k) => { for (let j = 0; j < n[k]; j++, i++) g += `<circle cx="${(x0 + d * (i % cols + .5)).toFixed(1)}" cy="${(y0 + d * (Math.floor(i / cols) + .5)).toFixed(1)}" r="${rad.toFixed(1)}" fill="${u ? COL[t] : 'none'}" stroke="${COL[t]}" stroke-width="1.8"/>`; });
   return [g, d * Math.ceil(100 / cols)];
 }
+/* ---------- causal diagram: the maroon part is what the switch adds ---------- */
+const arr = (x1, y1, x2, y2, c, w = 2.5, d = '', o = 1, q) => { const [ax, ay] = q || [x1, y1], L = Math.hypot(x2 - ax, y2 - ay) || 1, ux = (x2 - ax) / L, uy = (y2 - ay) / L, k = 7 + w * 1.6, bx = x2 - ux * k, by = y2 - uy * k, h = 3.6 + w * .7;
+  return `<g opacity="${o}"><path d="M${x1} ${y1}${q ? `Q${ax} ${ay} ` : 'L'}${bx} ${by}" fill="none" stroke="${c}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''}/><path d="M${x2} ${y2}L${bx - uy * h} ${by + ux * h}L${bx + uy * h} ${by - ux * h}Z" fill="${c}"/></g>`; };
+const box = (x, y, w, h, a, b, c, o = 1, d = '') => `<g opacity="${o}"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8" fill="color-mix(in srgb,${c} 10%,var(--card))" stroke="${c}" stroke-width="2"${d ? ` stroke-dasharray="${d}"` : ''}/>` + tx(x, y - (b ? 3 : -5), a, 'var(--ink)', 'middle', w < 110 ? 13 : 14.5, 700, 0) + (b ? tx(x, y + 14, b, w < 110 ? 'var(--ink)' : 'var(--mute)', 'middle', 13, w < 110 ? 700 : 500, 0) : '') + '</g>';
+function diagram(W, nar) {
+  const M = 'var(--maroon)', Q = 'var(--mute)', G = 'var(--inst)', B = 'var(--blue)', O = 'var(--outc)', w = nar ? (tab === 1 ? 76 : 84) : 150, h = nar ? 42 : 48, span = Math.min(W, 660), L = (W - span) / 2, xs = L + w / 2 + 1, xu = W / 2, xp = W - L - w / 2 - 1;
+  const up = tab === 2 || tab === 3 || tab === 5, dn = tab !== 1, y = (up ? (nar ? 74 : 80) : tab === 1 ? 6 : 4) + h / 2, H = y + h / 2 + (dn ? (nar ? 74 : 84) : 8), top = y - h / 2, bot = y + h / 2; let g = '', say = '';
+  const mine = tab === 5;
+  if (tab === 1) { const k = Math.min(1, S.wc / .2), weak = S.wc < .03; g += arr(xs + w / 2, y, xu - w / 2 - 2, y, G, 1.5 + 5 * k, weak ? '4 4' : '') + tx((xs + xu) / 2, y - 12, pct(S.wc), GT, 'middle', nar ? 13 : 15, 700); say = `The store changes use in ${pct(S.wc)} of people.`; }
+  else g += arr(xs + w / 2, y, xu - w / 2 - 2, y, G, 3) + (nar ? '' : tx((xs + xu) / 2, y - 10, 'nudges', GT, 'middle', 13.5, 600));
+  g += arr(xu + w / 2, y, xp - w / 2 - 2, y, 'var(--navy)', 3) + (nar ? '' : tx((xu + xp) / 2, y - 10, 'effect?', 'var(--navy)', 'middle', 13.5, 600));
+  if (dn) { const o = tab === 0 ? Math.min(1, S.extra / 3) : 1, c = tab === 0 ? M : Q, x = (xu + xp) / 2, yy = H - (nar ? 20 : 25), bw = nar ? 112 : 190, bh = nar ? 38 : 46;
+    if (o > 0) { g += arr(x - bw * .28, yy - bh / 2, xu + w * .2, bot + 2, c, 2, '5 4', o) + arr(x + bw * .28, yy - bh / 2, xp - w * .1, bot + 2, c, 2, '5 4', o) + (nar ? `<g opacity="${o}"><rect x="${x - bw / 2}" y="${yy - bh / 2}" width="${bw}" height="${bh}" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>` + tx(x, yy - 2, 'Psychological', 'var(--ink)', 'middle', 13, 600, 0) + tx(x, yy + 13, 'distress', 'var(--ink)', 'middle', 13, 600, 0) + '</g>' : box(x, yy, bw, bh, 'Psychological distress', 'unmeasured', c, o, '5 4')); if (tab === 0) say = 'Psychological distress affects both cannabis use and poor days.'; } }
+  const ty = nar ? 21 : 24, th = nar ? 36 : 40;
+  if (tab === 2 && S.city > .5) { const o = Math.min(1, (S.city - .5) / .2), c = S.adj ? Q : M, d = S.adj ? '4 5' : '', tw = nar ? 118 : 160; g += arr(xu - tw / 2, ty + 6, xs + 6, top - 2, c, 2.5 + (S.adj ? 0 : 3 * (S.city - .5)), d, o) + arr(xu + tw / 2, ty + 6, xp - 6, top - 2, c, 2.5 + (S.adj ? 0 : 3 * (S.city - .5)), d, o) + box(xu, ty, tw, th, 'City life', S.adj ? 'adjusted for' : '', c, o); say = S.adj ? 'City life is adjusted for.' : 'City life affects both who gets a store and poor days.'; }
+  if (tab === 3 && S.delta > 0) { const o = Math.min(1, S.delta / .2), sw = 2.5 + 4 * S.delta; g += arr(xs, top, xp, top - 2, M, sw, '', o, [xu, nar ? -26 : -34]) + `<g opacity="${o}">` + tx(xu, nar ? 48 : 50, 'noise', M, 'middle', 15, 700) + '</g>'; say = 'An extra arrow runs from the store straight to poor days, through noise.'; }
+  if (tab === 5 && S.spill > 0) { const o = Math.min(1, S.spill / .2), sw = 2.5 + 5 * S.spill, tw = nar ? 124 : 190; g += arr(xs + 6, top, xu - tw / 2 - 2, ty + 6, M, sw, '', o) + arr(xu + tw / 2, ty + 6, xp - 6, top - 2, M, sw, '', o) + box(xu, ty, tw, th, nar ? 'Others\u2019 use' : 'Other people\u2019s use', '', M, o); say = 'An extra path runs from the store, through other people\u2019s use, to your poor days.'; }
+  g += nar ? box(xs, y, w, h, 'Store', 'lottery', G) + box(xu, y, w, h, mine ? 'Your' : 'Cannabis', mine ? 'own use' : 'use', B) + box(xp, y, w, h, mine ? 'Your poor' : 'Poor', 'days', O)
+    : box(xs, y, w, h, 'Store lottery', 'instrument', G) + box(xu, y, w, h, mine ? 'Your own use' : 'Cannabis use', 'exposure', B) + box(xp, y, w, h, mine ? 'Your poor days' : 'Poor days', 'outcome', O);
+  return [g, H, say || 'The store lottery reaches poor days only through cannabis use.'];
+}
+function dots() {
+  const e = $('dots'), W = e.clientWidth; if (!W) return; const nar = W < 560, K = compute(), cols = nar ? 10 : 20, gap = nar ? 24 : 56, d0 = Math.min((W - gap) / 2 / cols, nar ? 14.5 : 21), pw2 = d0 * cols, x0 = (W - gap - 2 * pw2) / 2; let g = '', y = 0;
+  [[0, 'No store', K.x0, K.y0], [1, 'Store nearby', K.x1, K.y1]].forEach(([z, t, u, p]) => { const px = x0 + z * (pw2 + gap), [q, h] = people(z, px, nar ? 42 : 28, pw2, cols), v = r(p, 2), dd = Number.isInteger(r(v * 10, 6)) ? v.toFixed(1) : v.toFixed(2);
+    g += tx(px + 2, 16, t, 'var(--ink)', 'start', nar ? 14 : 16, 700) + (nar ? tx(px + 2, 34, `${pct(u)} use \u00b7 ${dd} days`, 'var(--mute)', 'start', 13.5, 600) : tx(px + pw2, 16, `${pct(u)} use \u00b7 ${dd} poor days`, 'var(--ink)', 'end', 14.5, 600)) + q; y = (nar ? 42 : 28) + h; });
+  e.style.height = y + 4 + 'px'; e.innerHTML = g; e.setAttribute('aria-label', `100 people without a store: ${pct(K.x0)} use cannabis, ${num(K.y0)} poor days each. 100 with a store: ${pct(K.x1)} use, ${num(K.y1)} poor days each.`);
+}
+const setH = h => { const f = svg.parentNode, v = Math.round(h) + 'px'; if (f.style.height !== v) f.style.height = v; return Math.round(h); };
 function draw() {
-  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
-  const nar = W < 560; let g = '', K, label;
+  const W = svg.clientWidth; if (!W) return;
+  const nar = W < 560; let H, D, top0 = 0, dsay = ''; let g = '', K, label;
   if (tab === 1) {
-    K = studies(); const A = 16, B = W - 16, x = v => A + (v + 6) / 16 * (B - A), top = 34, bot = H - 50;
+    K = studies(); [D, top0, dsay] = diagram(W, nar); g += D; H = setH(top0 + (nar ? 320 : 370)); const A = 16, B = W - 16, x = v => A + (v + 6) / 16 * (B - A), top = top0 + 40, bot = H - 50;
     g += line(x(2), top - 6, x(2), bot, 'var(--inst)', 3.5) + tx(x(2), top - 14, 'truth: 2', GT, 'middle', 14, 700);
     g += line(x(K.naive), top + 10, x(K.naive), bot, 'var(--maroon)', 2, '6 5') + tx(x(K.naive) + 7, bot - 8, 'naive', 'var(--maroon)', 'start', 13, 700);
     let lo = 0, hi = 0; K.est.forEach((v, i) => { if (v < -6) lo++; else if (v > 10) hi++; else g += `<circle class="pop" style="animation-delay:${i * 4}ms" cx="${x(v).toFixed(1)}" cy="${(top + 18 + ((i * 61) % 100) / 100 * (bot - top - 40)).toFixed(1)}" r="${nar ? 5 : 6}" fill="var(--blue)" opacity=".7"/>`; });
@@ -576,7 +597,7 @@ function draw() {
     g += line(A, bot, B, bot, 'var(--mute)'); [-6, -4, -2, 0, 2, 4, 6, 8, 10].forEach(v => g += tx(x(v), bot + 19, num(v), 'var(--mute)', v === -6 ? 'start' : v === 10 ? 'end' : 'middle', 13)); g += tx(W / 2, H - 8, 'IV estimate, in poor days', 'var(--ink)', 'middle');
     label = `100 simulated studies, 95 of them between ${num(K.lo, 0)} and ${num(K.hi, 0)}; the truth is 2`;
   } else if (tab === 7) {
-    const A = 46, B = W - 14, T = 26, Z = H - 48, mx = 40000, x = n => A + n / mx * (B - A), y = p => Z - p * (Z - T); K = { p: pw(S.pn, S.pc, S.eff), N: need(S.pc, S.eff), trial: need(1, S.eff) };
+    H = setH(nar ? 330 : 420); const A = 46, B = W - 14, T = 26, Z = H - 48, mx = 40000, x = n => A + n / mx * (B - A), y = p => Z - p * (Z - T); K = { p: pw(S.pn, S.pc, S.eff), N: need(S.pc, S.eff), trial: need(1, S.eff) };
     [0, .2, .4, .6, .8, 1].forEach(p => g += line(A, y(p), B, y(p), 'var(--grid)') + tx(A - 8, y(p) + 4, p * 100 + '%', 'var(--mute)', 'end', 13));
     g += `<rect x="${A}" y="${y(1)}" width="${B - A}" height="${y(.8) - y(1)}" fill="var(--okc)" opacity=".1"/>` + tx(B - 6, y(.8) - 8, 'big enough', 'var(--okc)', 'end', 13, 700);
     let d = ''; for (let k = 0; k <= 160; k++) { const n = 20 + (mx - 20) * (k / 160) ** 2; d += (k ? 'L' : 'M') + x(n).toFixed(1) + ' ' + y(pw(n, S.pc, S.eff)).toFixed(1); }
@@ -585,42 +606,41 @@ function draw() {
     (nar ? [0, 20000, 40000] : [0, 10000, 20000, 30000, 40000]).forEach(n => g += tx(x(n), Z + 19, n.toLocaleString('en-CA'), 'var(--mute)', n === mx ? 'end' : 'middle', 13)); g += tx((A + B) / 2, H - 6, 'People in the study', 'var(--ink)', 'middle');
     label = `Your study has ${Math.round(K.p * 100)}% power; about ${big(K.N)} people are needed for 80%`;
   } else {
-    K = compute(); const cols = nar ? 10 : 20, gap = nar ? 24 : 56, d0 = Math.min((W - gap) / 2 / cols, nar ? 14.5 : Math.min(21, (H - 330) / 5)), pw2 = d0 * cols, x0 = (W - gap - 2 * pw2) / 2; let y = 0;
-    [[0, 'No store', K.x0, K.y0], [1, 'Store nearby', K.x1, K.y1]].forEach(([z, t, u, p]) => { const px = x0 + z * (pw2 + gap), [q, h] = people(z, px, nar ? 42 : 28, pw2, cols), v = r(p, 2), dd = Number.isInteger(r(v * 10, 6)) ? v.toFixed(1) : v.toFixed(2);
-      g += tx(px + 2, 16, t, 'var(--ink)', 'start', nar ? 14 : 16, 700) + (nar ? tx(px + 2, 34, `${pct(u)} use \u00b7 ${dd} days`, 'var(--mute)', 'start', 13.5, 600) : tx(px + pw2, 16, `${pct(u)} use \u00b7 ${dd} poor days`, 'var(--ink)', 'end', 14.5, 600)) + q; y = (nar ? 42 : 28) + h; });
-    y += nar ? 10 : 12;
+    K = compute(); let y = 0; if (tab !== 4) { [D, y, dsay] = diagram(W, nar); g += D; } y += tab === 4 ? 2 : 12;
     /* the division, live */
-    const bad = Math.abs(K.bias) >= .05, fs = nar ? 15 : 19, eq = `${num(K.itt - S.sub, 2)} days \u00f7 ${r(K.fs, 2).toFixed(2)} =`;
-    g += `<rect x="0.5" y="${y}" width="${W - 1}" height="${nar ? 40 : 46}" rx="10" fill="var(--panel)"/>` + `<text x="${W / 2}" y="${y + (nar ? 26 : 30)}" text-anchor="middle" style="font-size:${fs}px;font-weight:600" fill="var(--ink)">${nar ? '' : 'Change in poor days \u00f7 change in use:  '}${eq} <tspan style="font-weight:700" fill="${bad ? 'var(--maroon)' : 'var(--okc)'}">${num(K.iv)} days</tspan></text>`;
-    const T = y + (nar ? 74 : 84), Z = H - (nar ? 40 : 44), A = nar ? 62 : 118, B = W - 34, lo = -1, hi = 7, x = v => A + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (B - A), rh = (Z - T) / 2;
+    const bad = Math.abs(K.bias) >= .05, fs = nar ? 15 : 19, own = tab === 4 ? .4 : 2 * K.fs, add = r(K.itt - own, 2), P = TABS[tab].part, brk = P && Math.abs(add) >= .005, M = 'fill="var(--maroon)" style="font-weight:700"',
+      eq = brk ? `(${num(own, 2)}${nar ? '' : ' from cannabis'} <tspan ${M}>${add < 0 ? '\u2212' : '+'} ${num(Math.abs(add), 2)} ${nar ? P[1] : 'from ' + P[0]}</tspan>) \u00f7 ${r(K.fs, 2).toFixed(2)} =` : `${num(K.itt, 2)} days \u00f7 ${r(K.fs, 2).toFixed(2)} =`;
+    g += `<rect x="0.5" y="${y}" width="${W - 1}" height="${nar ? 40 : 46}" rx="10" fill="var(--panel)"/>` + `<text x="${W / 2}" y="${y + (nar ? 26 : 30)}" text-anchor="middle" style="font-size:${fs}px;font-weight:600" fill="var(--ink)">${nar || brk ? '' : 'Change in poor days \u00f7 change in use:  '}${eq} <tspan style="font-weight:700" fill="${bad ? 'var(--maroon)' : 'var(--okc)'}">${num(K.iv)} days</tspan></text>`;
+    const T = y + (nar ? 74 : 84), rows = tab === 0 ? 2 : 1, Z = T + rows * (nar ? 48 : 54), A = nar ? 62 : 118, B = W - 34, lo = -1, hi = 7, x = v => A + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (B - A), rh = (Z - T) / rows; H = setH(Z + (nar ? 40 : 44));
     for (let v = lo; v <= hi; v++) g += line(x(v), T - 4, x(v), Z, 'var(--grid)') + tx(x(v), Z + 18, num(v), 'var(--mute)', 'middle', 13); g += tx((A + B) / 2, H - 4, 'Estimated effect, in poor days', 'var(--ink)', 'middle', 13.5);
     g += line(x(2), T - 6, x(2), Z, 'var(--inst)', 3.5) + tx(x(2), T - 14, 'truth: 2', GT, 'middle', 14, 700);
-    [['Naive', K.naive, 'var(--cf)'], ['IV', K.iv, bad ? 'var(--maroon)' : 'var(--okc)']].forEach(([t, v, c], i) => { const yy = T + rh * (i + .5), iv = i === 1, off = v > hi || v < lo;
+    const nb = tab === 0 && S.extra > 0; [['Naive', K.naive, nb ? 'var(--maroon)' : 'var(--cf)'], ['IV', K.iv, bad ? 'var(--maroon)' : 'var(--okc)']].slice(2 - rows).forEach(([t, v, c], i) => { const yy = T + rh * (i + .5), iv = i === rows - 1, off = v > hi || v < lo;
       g += tx(A - 16, yy + 6, t, 'var(--ink)', 'end', iv ? 18 : 15, iv ? 700 : 600); if (iv && bad) g += line(x(2), yy, x(v), yy, 'var(--maroon)', 6);
       g += `<circle cx="${x(v)}" cy="${yy}" r="${iv ? 12 : 9}" fill="${c}" stroke="var(--card)" stroke-width="2.5"/>`;
-      const left = v > 5.4 || (iv && v < 2 && v > 0); g += tx(x(v) + (left ? -19 : 19), yy + 6, num(v) + (off ? ' (off the chart)' : iv ? (bad ? ` (bias ${sg(K.bias)})` : ' \u2713') : ''), iv ? c : 'var(--ink)', left ? 'end' : 'start', iv ? 17 : 15, 700); });
-    label = `Without a store ${pct(K.x0)} use cannabis, with one ${pct(K.x1)}. Naive estimate ${num(K.naive)}, IV estimate ${num(K.iv)}, truth 2`;
+      const up = iv && bad && (v > (nar ? 4.4 : 5.4) || v <= 0); const left = v > (nb && !iv ? 3.6 : 5.4) || (iv && v < 2 && v > 0); g += tx(x(v) + (up ? (v > 2 ? 14 : -14) : left ? -19 : 19), yy + (up ? -20 : 6), num(v) + (off ? ' (off the chart)' : nb && !iv ? ' (confounded)' : iv ? (bad ? ` (bias ${sg(K.bias)})` : ' \u2713') : ''), iv ? c : 'var(--ink)', (up ? v > 2 : left) ? 'end' : 'start', iv ? 17 : 15, 700); });
+    label = (tab === 0 ? `Naive estimate ${num(K.naive)}, ` : '') + `IV estimate ${num(K.iv)}, truth 2`;
   }
-  svg.innerHTML = g; svg.setAttribute('aria-label', 'Chart. ' + label); K.label = label; texts(K); return K;
+  if (dsay) label = dsay + ' ' + label; dots(); svg.innerHTML = g; svg.setAttribute('aria-label', 'Chart. ' + label); K.label = label; texts(K); return K;
 }
 
 /* ---------- controls: built once per tab, so sliders keep focus while they move ---------- */
 let sync = [];
 function build() {
   const T = TABS[tab], cb = $('cbar'); cb.innerHTML = ''; sync = [];
-  const grid = document.createElement('div'); grid.className = 'sls'; cb.appendChild(grid);
-  T.ctl.forEach(c => { const l = document.createElement('label'); l.className = 'sli'; l.innerHTML = `<span>${c.label}<output></output></span><input type="range" min="${c.list ? 0 : c.min}" max="${c.list ? c.list.length - 1 : c.max}" step="${c.list ? 1 : c.step}">`;
+  const grid = document.createElement('div'); grid.className = 'sls';
+  if (on || T.keep) { if (T.ask) { const h = document.createElement('p'); h.className = 'ask'; h.textContent = T.ask; cb.appendChild(h); } }
+  cb.appendChild(grid); if (on || T.keep) T.ctl.forEach(c => { const l = document.createElement('label'); l.className = 'sli'; l.innerHTML = `<span>${c.label}<output></output></span><input type="range" min="${c.list ? 0 : c.min}" max="${c.list ? c.list.length - 1 : c.max}" step="${c.list ? 1 : c.step}">`;
     const i = l.querySelector('input'), o = l.querySelector('output'); i.dataset.k = c.k;
     i.addEventListener('input', () => { stop(); S[c.k] = c.list ? c.list[+i.value] : +i.value; update(); }); i.addEventListener('change', () => say());
     sync.push(() => { const v = S[c.k], f = c.fmt(v); i.value = c.list ? c.list.reduce((b, x, k) => Math.abs(x - v) < Math.abs(c.list[b] - v) ? k : b, 0) : v; o.textContent = f; i.setAttribute('aria-valuetext', f); i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'); });
     grid.appendChild(l); });
-  if (T.seg) { const [k, name, opts] = T.seg, s = document.createElement('div'); s.className = 'sli'; s.innerHTML = `<span>${name}</span><span class="seg2" role="group" aria-label="${name}"></span>`; opts.forEach(([t, v]) => { const b = document.createElement('button'); b.type = 'button'; b.className = v ? 'good' : 'neu'; b.textContent = t; b.onclick = () => { stop(); S[k] = v; update(); say(); }; sync.push(() => b.setAttribute('aria-pressed', S[k] === v)); s.lastChild.appendChild(b); }); grid.appendChild(s); }
+  if (T.seg && on) { const [k, name, opts] = T.seg, s = document.createElement('div'); s.className = 'sli'; s.innerHTML = `<span>${name}</span><span class="seg2" role="group" aria-label="${name}"></span>`; opts.forEach(([t, v]) => { const b = document.createElement('button'); b.type = 'button'; b.className = v ? 'good' : 'neu'; b.textContent = t; b.onclick = () => { stop(); S[k] = v; update(); say(); }; sync.push(() => b.setAttribute('aria-pressed', S[k] === v)); s.lastChild.appendChild(b); }); grid.appendChild(s); }
   if (T.again) { const b = document.createElement('button'); b.type = 'button'; b.className = 'again'; b.innerHTML = '<span aria-hidden="true">\u21bb</span> Run 100 new studies'; b.onclick = () => { S.seed++; update(); say(); }; grid.appendChild(b); }
 }
-let KK; const update = () => { sync.forEach(f => f()); KK = draw(); if (KK) challenge(); };
+let KK; const update = () => { sync.forEach(f => f()); KK = draw(); };
 const say = () => { $('live').textContent = KK ? KK.label : ''; };
 
-/* ---------- predict first, then watch it happen ---------- */
+/* ---------- the switch ---------- */
 let anim = 0; const stop = () => cancelAnimationFrame(anim);
 function demo(to) {
   stop(); const from = { ...S }, t0 = performance.now(), keys = Object.keys(to), lists = Object.fromEntries(TABS[tab].ctl.filter(c => c.list).map(c => [c.k, c.list]));
@@ -628,39 +648,39 @@ function demo(to) {
     keys.forEach(k => { const l = lists[k]; S[k] = l ? l[Math.round(l.indexOf(from[k]) + (l.indexOf(to[k]) - l.indexOf(from[k])) * q)] : from[k] + (to[k] - from[k]) * q; }); if (p === 1) Object.assign(S, to); update(); if (p < 1) anim = requestAnimationFrame(step); else say(); };
   anim = requestAnimationFrame(step);
 }
-const done = {}, won = {};
-function predict() {
-  const [q, a, b, c, ans, why] = TABS[tab].q, box = $('pred'); box.innerHTML = `<p class="pq">${q}</p><div class="po">${[a, b, c].map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('')}</div><p class="pw" role="status"></p>`;
-  const show = i => { done[tab] = i; box.querySelectorAll('.po button').forEach((x, k) => { x.classList.toggle('yes', k === ans); x.classList.toggle('no', k === i && i !== ans); x.setAttribute('aria-pressed', k === i); }); box.querySelector('.pw').innerHTML = `<b class="${i === ans ? 'ok' : 'bad'}">${i === ans ? 'Right.' : 'Not quite.'}</b> ${why}`; };
-  box.querySelectorAll('.po button').forEach((x, i) => x.onclick = () => { show(i); Object.assign(S, DEF, { seed: S.seed }); demo(TABS[tab].demo); if (innerWidth < 1101) box.parentNode.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); });
-  if (tab in done) show(done[tab]);
+let on = false;
+function paint() {
+  const [ask, off, brk, what] = TABS[tab].sw, b = $('sw'); setHTML($('swAsk'), ask); setHTML($('swWhat'), what);
+  b.setAttribute('aria-checked', on); $('swTxt').textContent = on ? brk : off; $('swBox').classList.toggle('on', on);
+  $('swHint').textContent = on ? (TABS[tab].ask ? 'Move the slider, or flip back to compare.' : 'Flip the switch back to compare.') : 'Flip the switch to find out.';
 }
-function challenge() {
-  const ok = TABS[tab].ch[1](KK); if (ok && tab in ready) won[tab] = 1; const e = $('chal'); e.classList.toggle('won', !!won[tab]);
-  e.querySelector('.cs').textContent = won[tab] ? '\u2713 Done' : '';
-}
-const ready = {};
+$('sw').onclick = () => { stop(); on = !on; const T = TABS[tab], start = { ...S }; paint(); Object.assign(S, start); build(); demo(on ? T.on : T.off); };
 
 /* ---------- text: only rewritten when it changes, so an open definition survives ---------- */
 const setHTML = (el, h) => { if (el.dataset.src !== h) { el.innerHTML = h; el.dataset.src = h; } }, val = v => typeof v === 'function' ? v() : v;
 function texts(K) {
-  const T = TABS[tab]; $('defLbl').textContent = tab === 0 ? 'Start here' : tab === 7 ? 'Planning a study' : `Assumption ${tab}`;
-  $('aTitle').textContent = T.title; setHTML($('aSub'), val(T.sub)); setHTML($('aTag'), val(T.tag)); $('aTag').parentNode.hidden = !T.tag; setHTML($('whyTxt'), T.why(K)); setHTML($('chkTxt'), val(T.chk)); setHTML($('fixTxt'), val(T.fix));
-  const res = $('res'); if (tab === 1) { res.className = 'res ' + (K.F < 105 ? 'bad' : 'ok'); res.innerHTML = `<b>F \u2248 ${K.F < 10 ? num(K.F) : Math.round(K.F).toLocaleString('en-CA')}</b> 95 of 100 studies land between ${num(K.lo, Math.abs(K.lo) > 10 ? 0 : 1)} and ${num(K.hi, Math.abs(K.hi) > 10 ? 0 : 1)}`; }
-  else if (tab === 7) { res.className = 'res ' + (K.p >= .795 ? 'ok' : 'bad'); res.innerHTML = `<b>${big(K.N)} people</b> needed for 80% power. A trial everyone follows needs ${big(K.trial)}.`; }
-  else { const b = Math.abs(K.bias) >= .05; res.className = 'res ' + (b ? 'bad' : 'ok'); res.innerHTML = `<b>${b ? 'Bias ' + dy(K.bias) : 'No bias'}</b>`; }
-  $('legend').hidden = tab === 1 || tab === 7; $('lgD').hidden = tab !== 4;
+  const T = TABS[tab]; $('defLbl').textContent = tab === 0 ? 'Start here \u00b7 The basics' : tab === 7 ? 'Planning a study \u00b7 Power' : `Assumption ${tab} \u00b7 ${T.name}`;
+  $('aTitle').textContent = T.title; setHTML($('aSub'), val(T.sub)); setHTML($('aTag'), val(T.tag)); $('aTag').parentNode.hidden = !T.tag; setHTML($('whyTxt'), T.why(K)); $('whyBox').className = 'ex why ' + (tab === 1 ? (K.F < 105 ? 'isbad' : 'isok') : tab === 7 ? (K.p < .795 ? 'isbad' : 'isok') : Math.abs(K.bias) >= .05 || (tab === 0 && S.extra) ? 'isbad' : 'isok'); setHTML($('chkTxt'), val(T.chk)); setHTML($('fixTxt'), val(T.fix));
+  const res = $('res'), W = (t, v, c = '') => `<span class="rd ${c}"><small>${t}</small><b>${v}</b></span>`; let h;
+  if (tab === 7) h = W('Your power', Math.round(K.p * 100) + '%', K.p >= .795 ? 'ok' : 'bad') + W('People needed for 80%', big(K.N)) + W('In a trial everyone follows', big(K.trial));
+  else if (tab === 1) h = W('Bias in a typical study', Math.abs(K.mid - TRUE) < .1 ? 'None' : dy(K.mid - TRUE), Math.abs(K.mid - TRUE) < .1 ? 'ok' : 'bad') + W('95 of 100 studies land between', `${num(K.lo, Math.abs(K.lo) > 10 ? 0 : 1)} and ${num(K.hi, Math.abs(K.hi) > 10 ? 0 : 1)}`) + W('F-statistic', K.F < 10 ? num(K.F) : Math.round(K.F).toLocaleString('en-CA'));
+  else if (tab === 0) h = W('Naive estimate', num(K.naive) + ' days', S.extra ? 'bad' : '') + W('IV estimate', num(K.iv) + ' days', 'ok') + W('True effect in compliers', '2 days');
+  else { const x = Math.abs(K.bias) >= .05; h = W('Truth', '2 days') + W('IV estimate', days(r(K.iv)), x ? 'bad' : '') + W('Bias', x ? dy(K.bias) : 'None', x ? 'bad' : 'ok'); }
+  if (res.innerHTML !== h) res.innerHTML = h;
+  $('ppl').hidden = tab === 1 || tab === 7; $('ppl').classList.toggle('first', tab === 4); $('lgD').hidden = tab !== 4;
 }
 
+const ORDER = [0, 1, 2, 3, 4, 5, 7];
 let tab = 0;
 function go(n, focus) {
-  stop(); tab = n; Object.assign(S, DEF); delete ready[n]; document.querySelectorAll('#atabs button[data-step]').forEach(b => { const on = +b.dataset.step === n; b.setAttribute('aria-pressed', on); if (on && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' }); });
-  build(); predict(); $('chal').querySelector('.ct').textContent = TABS[n].ch[0]; ready[n] = 1; update();
+  stop(); tab = n; on = false; Object.assign(S, DEF, TABS[n].off, { seed: S.seed }); document.querySelectorAll('#atabs button[data-step]').forEach(b => { const on = +b.dataset.step === n; b.setAttribute('aria-pressed', on); if (on && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' }); });
+  $('ppl').open = n === 4; const i = ORDER.indexOf(n), nx = ORDER[i + 1], a = $('nxt'); a.textContent = nx === undefined ? 'Next: run it in R \u2192' : `Next: ${TABS[nx].name} \u2192`; a.href = nx === undefined ? 'iv-code.html' : '#t' + nx;
+  build(); paint(); update();
 }
 const bar = $('atabs'), add = (n, c) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; if (c) b.className = c; b.innerHTML = c ? TABS[n].name : `<span class="tn">${n}</span>${TABS[n].name}`; b.onclick = () => go(n); bar.appendChild(b); }, sep = () => bar.insertAdjacentHTML('beforeend', '<span class="atsep"></span>');
 add(0, 'extra'); sep(); bar.insertAdjacentHTML('beforeend', '<span class="atl">Break an assumption</span>'); [1, 2, 3, 4, 5].forEach(n => add(n)); sep(); add(7, 'extra');
-{ const b = document.createElement('button'); b.type = 'button'; b.className = 'resetbtn'; b.innerHTML = '<span aria-hidden="true">\u21ba</span> Reset'; b.title = 'Put the sliders back'; b.onclick = () => { stop(); Object.assign(S, DEF); update(); say(); }; bar.appendChild(b); }
-new ResizeObserver(() => draw()).observe(svg);
+new ResizeObserver(() => draw()).observe(svg); $('ppl').addEventListener('toggle', dots);
+$('nxt').addEventListener('click', e => { const nx = ORDER[ORDER.indexOf(tab) + 1]; if (nx === undefined) return; e.preventDefault(); go(nx); history.replaceState(null, '', '#t' + nx); $('atabs').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); $('aTitle').focus({ preventScroll: true }); });
 const fromHash = () => { const h = /^#t([0-57])$/.exec(location.hash); return h ? +h[1] : 0; };
 window.addEventListener('hashchange', () => go(fromHash())); go(fromHash());
 }
@@ -732,32 +752,40 @@ window.addEventListener('hashchange', () => go(fromHash())); go(fromHash());
 pre[tabindex]:focus-visible,dl[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <style>
-.lab3 .ex p{font-size:.95rem}.def p{color:var(--ink)}
-.atagp{margin-top:6px!important}.atagp .tmdef{text-transform:none}.lab3 .nxt{order:9;grid-column:1/-1;grid-row:3;text-align:center;margin:8px 0 0}.nxt a{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:10px 20px}
-.pred{border:2px solid var(--navy)}.pq{font-weight:600;margin:2px 0 8px!important}
-.po{display:flex;flex-wrap:wrap;gap:6px}.po button{font:inherit;font-size:.92rem;font-weight:500;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;min-height:38px;cursor:pointer}
-.po button:hover{border-color:var(--navy)}.po button:focus-visible,.again:focus-visible,.sli input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.po .yes{border-color:var(--okc);background:color-mix(in srgb,var(--okc) 14%,var(--card));font-weight:700}.po .no{border-color:var(--maroon);text-decoration:line-through}
-.pw:empty{display:none}.pw{margin-top:8px!important}.lab3 b.ok{color:var(--okc)}.atabs{column-gap:6px}
+.lab3 .ex p{font-size:.95rem}.def #aSub{color:var(--mute)}.def #aSub b,.def #aSub .tm{color:var(--ink)}
+.atagp{margin-top:6px!important}.atagp .tmdef{text-transform:none}.atag .tm{text-transform:uppercase;letter-spacing:inherit}.atagp .tmdef *{letter-spacing:normal}.lab3 .nxt{order:9;grid-column:1/-1;grid-row:4;text-align:center;margin:8px 0 0}.nxt a{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:10px 20px}
+.swb{border:2px solid var(--navy);scroll-margin-top:8px}.swq{font-weight:600;margin:0 0 9px!important}
+.ivsw{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-weight:700;color:var(--okc);background:none;border:0;padding:4px 0;min-height:44px;cursor:pointer;text-align:left}
+.ivsw i{flex:none;width:62px;height:34px;border-radius:999px;background:var(--okc);position:relative;transition:background .25s}.ivsw i::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s}
+.ivsw[aria-checked=true]{color:var(--maroon)}.ivsw[aria-checked=true] i{background:var(--maroon)}.ivsw[aria-checked=true] i::after{transform:translateX(28px)}
+.ivsw:focus-visible,.again:focus-visible,.sli input:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
+.sww{margin:8px 0 0!important}.swh{margin:6px 0 0!important;color:var(--mute);font-size:.88rem!important}
+#aTitle:focus{outline:none}#atabs{scroll-margin-top:8px}
+.lab3 .card3 .fig{flex:none;min-height:0!important;height:380px;margin:0}#dots{display:block;width:100%;height:160px}#ppl{margin:10px 0 4px;border-top:1px solid var(--line);padding-top:10px}#ppl summary{font-weight:600;font-size:.92rem;color:var(--accent);cursor:pointer;min-height:28px}#ppl .legend{margin-top:8px}#ppl.first{order:-1;border-top:0;padding-top:0;margin-top:0}
+.real .rg{padding-top:8px}.real .cfk{display:block;font-size:.9rem}.real p{margin:0 0 8px}.real p:last-child{margin:0}
+.swb .cbar{border-top:1px solid var(--line);margin:12px 0 0;padding:10px 0 0;background:none}.swb .sls{grid-template-columns:1fr;gap:12px}
+.why{border-left:5px solid var(--okc)}.why.isbad{border-left-color:var(--maroon)}
+.lab3 .rds{display:flex;flex-wrap:wrap;gap:8px 24px;padding:4px 0 10px;margin:0 0 8px;border-bottom:1px solid var(--line)}.rd{display:flex;flex-direction:column}.rd small{font-size:.84rem;color:var(--mute);font-weight:500}.rd b{font-size:1.25rem;margin:0;color:var(--ink);font-variant-numeric:tabular-nums}.rd.bad b{color:var(--maroon)}.rd.ok b{color:var(--okc)}
+.ask{font-weight:700;margin:4px 0 8px}.cbar:not(:has(.sli,.again)){display:none}
+@media(prefers-reduced-motion:reduce){.ivsw i,.ivsw i::after{transition:none}}
+.lab3 b.ok{color:var(--okc)}.atabs{column-gap:6px}
 .lab3 b.bad{color:var(--maroon)}
-.chal .cs{float:right;font-weight:700;color:var(--okc);font-size:.88rem}.chal.won{background:color-mix(in srgb,var(--okc) 10%,var(--card))}
 .sls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 28px;align-items:end}
 .sli{display:block;font-size:.92rem;font-weight:500}.sli>span:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}.sli output{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sli input{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:none;cursor:pointer;border-radius:8px}
 .sli input::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--navy) var(--p,0%),var(--line) var(--p,0%))}.sli input::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--navy) var(--p,0%),var(--line) var(--p,0%))}
 .sli input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--card);border:4px solid var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.3)}.sli input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--navy)}
 .again{font:inherit;font-weight:600;font-size:.92rem;color:#fff;background:var(--navy);border:0;border-radius:999px;padding:8px 18px;min-height:42px;cursor:pointer}
-.legend{--blue:light-dark(#d9701f,#f0955a)}.card3 .legend{display:flex;flex-wrap:wrap;gap:3px 16px;margin:0 0 8px;font-size:.88rem;color:var(--mute);padding:0}.legend i{width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid var(--c);box-sizing:border-box}.legend i.h{background:none}
-.card3 .res{margin:6px 0 0;font-size:.98rem;color:var(--ink)}.card3 .res b{font-size:1.08rem;margin-right:6px}
+.legend .tmdef{display:block!important}.legend{--blue:light-dark(#d9701f,#f0955a)}.card3 .legend{display:flex;flex-wrap:wrap;gap:3px 16px;margin:0 0 8px;font-size:.88rem;color:var(--mute);padding:0}.legend i{width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid var(--c);box-sizing:border-box}.legend i.h{background:none}
 @keyframes pop{from{opacity:0;transform:translateY(-14px)}}.pop{animation:pop .35s ease backwards}@media(prefers-reduced-motion:reduce){.pop{animation:none}}
-@media(min-width:1101px){html,body{height:auto!important;overflow:visible!important}body{min-height:100vh}.lab3{grid-template-rows:auto auto auto!important}.lab3 .expl{overflow:visible}.lab3 .card3{align-self:start}.card3 .fig{flex:none;height:clamp(390px,50vh,600px)}}.pred{scroll-margin-top:8px}
-@media(max-width:1100px){.lab3 .pred{order:2}.lab3 .card3{order:3}.lab3 .why{order:4}.lab3 .chal{order:5}.lab3 #chkBox{order:6}#glossBox{order:7}.card3 .fig{height:470px}}
-@media(max-width:560px){.card3 .fig{height:440px}.card3{padding:12px 12px 14px}}
+@media(min-width:1101px){html,body{height:auto!important;overflow:visible!important}body{min-height:100vh}.lab3{grid-template-rows:auto auto 1fr auto!important}.lab3 .expl{grid-row:2/4!important}.lab3 .real{grid-column:2;grid-row:3;align-self:start}.real .rg{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.lab3 .nxt{grid-row:4!important}.lab3 .expl{overflow:visible}.lab3 .card3{align-self:start}}
+@media(max-width:1100px){.lab3 .swb{order:2}.lab3 .card3{order:3}.lab3 .why{order:4}.lab3 #chkBox{order:6}#glossBox{order:7}}
+@media(max-width:560px){.card3{padding:12px 12px 14px}}
 </style>
 <style id="iv-theme">
 /* Instrumental variables: orange pages; figures keep the Epi Lab colours (blue data, gold instrument) */
 :root{--inst:#e8b500;--outc:light-dark(#0e7c72,#5fc4b8)}
-#chart,.legend,.fl{--blue:light-dark(#3a7dc9,#6fa8ec);--accent:light-dark(#083d7a,#cfe2fb);--navy:light-dark(#0b4f9c,#6fa8ec)}
+#chart,#dots,.legend,.fl{--blue:light-dark(#3a7dc9,#6fa8ec);--accent:light-dark(#083d7a,#cfe2fb);--navy:light-dark(#0b4f9c,#6fa8ec)}
 .ivt{margin:0 0 8px;padding:4px 0 8px;font-size:1.05rem;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.25)}
 header a:focus-visible{outline-color:#fff}
 .tm{text-align:left}

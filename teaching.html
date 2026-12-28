@@ -542,9 +542,10 @@ div.hdr > .measure > .band { animation: none; }
         </div>
 
         <p class="sub-h lect-h">Lecture</p>
-        <article class="lecture">
-          <h3>Interrupted time series and difference-in-differences</h3>
-          <p class="meta">Canadian cannabis policy as a natural experiment · 36 slides</p>
+        <article class="lecture lc"><details>
+          <summary><h3>Interrupted time series and difference-in-differences</h3>
+          <p class="meta">Canadian cannabis policy as a natural experiment · 36 slides</p></summary>
+          <div class="lb">
           <p class="desc">How ITS and DiD build a counterfactual, what each assumes, and how to probe it, using two Canadian cannabis studies.</p>
           <div class="btns">
             <a class="btn primary" href="its-did-lecture.pdf" target="_blank" rel="noopener" data-goatcounter-click="/its-did-lecture.pdf" data-goatcounter-title="ITS and DiD slides (PDF)">Slides (PDF)</a>
@@ -582,7 +583,8 @@ div.hdr > .measure > .band { animation: none; }
           <li>Goulding K. Differences-in-differences estimation in R and Stata. 2011.<span class="ref-link"><a class="chip" href="https://thetarzan.wordpress.com/" target="_blank" rel="noopener">Visit website ↗</a></span></li>
             </ul>
           </details>
-        </article>
+        </div>
+        </details></article>
       </section>
 
       <section id="iv" class="topic">
@@ -596,7 +598,7 @@ div.hdr > .measure > .band { animation: none; }
         <div class="cards">
           <article class="card">
             <div class="c-art"><svg viewBox="0 0 120 56" aria-hidden="true"><path class="ln" d="M33 40 H47 M43 36 L47 40 L43 44"/><path class="ln" d="M73 40 H87 M83 36 L87 40 L83 44"/><path class="cf" d="M64 31 L73 19 M96 31 L87 19"/><circle cx="22" cy="40" r="8" class="iv-z"/><circle cx="60" cy="40" r="8" class="d1"/><circle cx="98" cy="40" r="8" class="iv-y"/><circle cx="80" cy="12" r="7" class="dcf"/></svg></div>
-            <div class="c-body"><h3><a class="c-link" href="iv-story.html">Does cannabis use worsen mental health?</a></h3><p>A random nudge toward an exposure, and how to use it</p><p class="c-ex"><span>Example</span>A simulated lottery decides which neighbourhoods get a cannabis store</p></div>
+            <div class="c-body"><h3><a class="c-link" href="iv-story.html">Does cannabis use worsen mental health?</a></h3><p>Use a random nudge to separate the effect of cannabis from the reasons people use it</p><p class="c-ex"><span><i class="gd" aria-hidden="true"></i>The instrument</span>A lottery (simulated) that decides which neighbourhoods get a cannabis store. It makes some people more likely to use cannabis, and has nothing to do with their mental health beforehand.</p></div>
             <div class="c-acts"><a href="iv-story.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5v9c-2-1.3-4-1.3-6-.5zM14 3.5c-2-.8-4-.8-6 .5v9c2-1.3 4-1.3 6-.5z"/></svg><span>Learn it</span></a><a href="iv-lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="7" cy="12" r="1.6"/></svg><span>Try it</span></a><a href="iv-code.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Code it</span></a><a href="iv-sheet.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h9v11h-9zM5.8 5.5h4.4M5.8 8h4.4M5.8 10.5h2.6"/></svg><span>Cheat sheet</span></a></div>
           </article>
         </div>
@@ -604,7 +606,6 @@ div.hdr > .measure > .band { animation: none; }
 
       <section id="decomposition" class="topic topic-soon" aria-labelledby="t-decomp">
         <h2 class="topic-h" id="t-decomp">Decomposition analysis <span class="soon-tag">Coming soon</span></h2>
-        <p class="topic-sub">Breaking down health inequalities: how much of a gap comes from who is in each group, and how much from differences within groups?</p>
       </section>
 
     <footer>
@@ -693,6 +694,11 @@ div.hdr { max-width: 1020px; margin: 0 auto; padding-left: clamp(22px, 5vw, 48px
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #iv{--accent:#f0a47c}}
 :root[data-theme="dark"] #iv{--accent:#f0a47c}
 #iv .cards{grid-template-columns:minmax(0,1fr)}
+.c-ex .gd{display:inline-block;width:.95em;height:.95em;border-radius:50%;background:#c9a227;margin:0 6px 0 0;vertical-align:-.1em}
+.lecture.lc{padding:0}.lc>details>summary{list-style:none;cursor:pointer;position:relative;padding:20px 60px 20px 92px;border-radius:18px}.lc>details>summary::-webkit-details-marker{display:none}.lc>details>summary .meta{margin:0}
+.lc>details>summary::after{content:"+";position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:1.7rem;line-height:1;font-weight:400;color:var(--soft)}.lc>details[open]>summary::after{content:"\2212"}
+.lc>details>summary:hover h3,.lc>details>summary:hover::after{color:var(--accent)}.lc>details>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}.lc .lb{padding:2px 24px 12px 92px}
+@media (max-width:640px){.lecture.lc{padding:0}.lc::before{left:16px!important}.lc::after{left:32px!important}.lc>details>summary{padding:20px 46px 20px 76px}.lc>details>summary::after{right:16px}.lc .lb{padding:2px 18px 10px}.lecture.lc h3{font-size:1.15rem}}
 .c-art .iv-z{fill:#c9a227}.c-art .iv-y{fill:#0e7c72}
 #iv .c-art .ln{stroke:#0b4f9c}#iv .c-art .d1{fill:#0b4f9c}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #iv .c-art .ln{stroke:#8db8ee}:root:not([data-theme="light"]) #iv .c-art .d1{fill:#8db8ee}}
