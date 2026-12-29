@@ -512,14 +512,14 @@ div.hdr > .measure > .band { animation: none; }
       <h1 class="page-title">Epi Lab</h1>
       <p class="page-sub"><span class="beats"><span>Learn the idea.</span> <span>Break the assumptions.</span> <span>Run the code.</span></span>Hands-on tutorials in epidemiological methods, built as I learn them.</p>
       <p class="credit">By Japteg Singh, McGill University · HTML coded with help from AI</p>
-      <p class="credit fb">Epi Lab is still growing. Spot something off? <a href="mailto:japteg.singh@mail.mcgill.ca?subject=japteg.com%3A%20Epi%20Lab">Let me know.</a></p>
+      <nav class="jumps" aria-label="Topics"><a href="#its-did">Quasi-experimental designs</a><a href="#iv">Instrumental variables</a><a href="#decomposition">Decomposition analysis</a></nav>
 
       <section id="its-did" class="topic">
         <h2 class="topic-h">Quasi-experimental designs</h2>
-        <p class="topic-sub">Estimating policy effects when randomization isn't possible.</p>
-        <a class="start-card" href="quasi-experimental.html#start">
+        <p class="topic-sub">Estimate the effect of a policy when randomization isn't possible.</p>
+        <a class="start-card" href="quasi-experimental.html#start" aria-label="Start here: Why and when to use them (quasi-experimental designs)">
           <span class="sc-ico" aria-hidden="true">?</span>
-          <span class="sc-tx"><span class="sc-k">Start here</span><span class="sc-t">Why and when to use quasi-experimental designs</span></span>
+          <span class="sc-tx"><span class="sc-k">Start here</span><span class="sc-t">Why and when to use them</span></span>
           <span class="sc-go" aria-hidden="true">→</span>
         </a>
 
@@ -541,10 +541,9 @@ div.hdr > .measure > .band { animation: none; }
           </article>
         </div>
 
-        <p class="sub-h lect-h">Lecture</p>
         <article class="lecture lc"><details>
           <summary><h3>Interrupted time series and difference-in-differences</h3>
-          <p class="meta">Canadian cannabis policy as a natural experiment · 36 slides</p></summary>
+          <p class="meta">Lecture · 36 slides · Canadian cannabis policy as a natural experiment</p></summary>
           <div class="lb">
           <p class="desc">How ITS and DiD build a counterfactual, what each assumes, and how to probe it, using two Canadian cannabis studies.</p>
           <div class="btns">
@@ -589,25 +588,39 @@ div.hdr > .measure > .band { animation: none; }
 
       <section id="iv" class="topic">
         <h2 class="topic-h">Instrumental variables</h2>
-        <p class="topic-sub">Estimating the effect of an exposure when there is confounding you can't measure.</p>
-        <a class="start-card" href="iv-why.html">
+        <p class="topic-sub">Estimate an effect when there is confounding you can't measure.</p>
+        <a class="start-card" href="iv-why.html" aria-label="Start here: What they are, and why we use them (instrumental variables)">
           <span class="sc-ico" aria-hidden="true">?</span>
-          <span class="sc-tx"><span class="sc-k">Start here</span><span class="sc-t">What instrumental variable studies are, and why we use them</span></span>
+          <span class="sc-tx"><span class="sc-k">Start here</span><span class="sc-t">What they are, and why we use them</span></span>
           <span class="sc-go" aria-hidden="true">→</span>
         </a>
         <div class="cards">
           <article class="card">
             <div class="c-art"><svg viewBox="0 0 120 56" aria-hidden="true"><path class="ln" d="M33 40 H47 M43 36 L47 40 L43 44"/><path class="ln" d="M73 40 H87 M83 36 L87 40 L83 44"/><path class="cf" d="M64 31 L73 19 M96 31 L87 19"/><circle cx="22" cy="40" r="8" class="iv-z"/><circle cx="60" cy="40" r="8" class="d1"/><circle cx="98" cy="40" r="8" class="iv-y"/><circle cx="80" cy="12" r="7" class="dcf"/></svg></div>
-            <div class="c-body"><h3><a class="c-link" href="iv-story.html">Does the flu shot prevent sick days?</a></h3><p>Use a random nudge to separate the effect of the shot from the reasons people get it</p><p class="c-ex"><span><i class="gd" aria-hidden="true"></i>The instrument</span>A reminder letter (simulated), sent to patients picked at random. It makes some people more likely to get the flu shot, and has nothing to do with how healthy they are beforehand.</p></div>
+            <div class="c-body"><h3><a class="c-link" href="iv-story.html">Does the flu shot prevent sick days?</a></h3><p>Patients picked at random get a reminder letter. We use that letter, the instrument, to estimate the effect of the shot.</p></div>
             <div class="c-acts"><a href="iv-story.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5v9c-2-1.3-4-1.3-6-.5zM14 3.5c-2-.8-4-.8-6 .5v9c2-1.3 4-1.3 6-.5z"/></svg><span>Learn it</span></a><a href="iv-lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="7" cy="12" r="1.6"/></svg><span>Try it</span></a><a href="iv-code.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Code it</span></a><a href="iv-sheet.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h9v11h-9zM5.8 5.5h4.4M5.8 8h4.4M5.8 10.5h2.6"/></svg><span>Cheat sheet</span></a></div>
           </article>
         </div>
       </section>
 
-      <section id="decomposition" class="topic topic-soon" aria-labelledby="t-decomp">
-        <h2 class="topic-h" id="t-decomp">Decomposition analysis <span class="soon-tag">Coming soon</span></h2>
+      <section id="decomposition" class="topic" aria-labelledby="t-decomp">
+        <h2 class="topic-h" id="t-decomp">Decomposition analysis</h2>
+        <p class="topic-sub">Find what accounts for a health inequality, and what would reduce it.</p>
+        <a class="start-card" href="dec-why.html" aria-label="Start here: What it is, and why we use it (decomposition analysis)">
+          <span class="sc-ico" aria-hidden="true">?</span>
+          <span class="sc-tx"><span class="sc-k">Start here</span><span class="sc-t">What it is, and why we use it</span></span>
+          <span class="sc-go" aria-hidden="true">→</span>
+        </a>
+        <div class="cards">
+          <article class="card">
+            <div class="c-art"><svg viewBox="0 0 120 56" aria-hidden="true"><rect x="20" y="6" width="22" height="44" rx="1.5" class="dx-a"/><path class="ln" d="M50 28 H64 M60 24 L64 28 L60 32"/><rect x="74" y="6" width="22" height="28" rx="1.5" class="dx-b"/><rect x="74" y="36" width="22" height="14" rx="1.5" class="dx-c"/></svg></div>
+            <div class="c-body"><h3><a class="c-link" href="dec-story.html">Why do children in low-income neighbourhoods have more asthma attacks?</a></h3><p>Mould is more common in low-income homes. How much of the inequality does it account for, and what would repairs change?</p></div>
+            <div class="c-acts"><a href="dec-story.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .5v9c-2-1.3-4-1.3-6-.5zM14 3.5c-2-.8-4-.8-6 .5v9c2-1.3 4-1.3 6-.5z"/></svg><span>Learn it</span></a><a href="dec-lab.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="7" cy="12" r="1.6"/></svg><span>Try it</span></a><a href="dec-code.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg><span>Code it</span></a><a href="dec-sheet.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h9v11h-9zM5.8 5.5h4.4M5.8 8h4.4M5.8 10.5h2.6"/></svg><span>Cheat sheet</span></a></div>
+          </article>
+        </div>
       </section>
 
+    <p class="credit fb end">Epi Lab is still growing. Spot something off? <a href="mailto:japteg.singh@mail.mcgill.ca?subject=japteg.com%3A%20Epi%20Lab">Let me know.</a></p>
     <footer>
       <div class="links">
         <a href="mailto:japteg.singh@mail.mcgill.ca">japteg.singh@mail.mcgill.ca</a>
@@ -706,6 +719,32 @@ div.hdr { max-width: 1020px; margin: 0 auto; padding-left: clamp(22px, 5vw, 48px
 :root[data-theme="dark"] #iv .c-art .d1{fill:#8db8ee}
 #iv .c-acts{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (min-width:821px){#iv .card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:1fr auto}#iv .c-art{grid-row:1/3;display:flex;align-items:center}}
+</style>
+<style>
+#decomposition { --sc-bg: color-mix(in srgb, var(--accent) 9%, #fff); --sc-bg-h: color-mix(in srgb, var(--accent) 15%, #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #decomposition { --sc-bg: color-mix(in srgb, var(--accent) 12%, var(--paper)); --sc-bg-h: color-mix(in srgb, var(--accent) 18%, var(--paper)); } }
+:root[data-theme="dark"] #decomposition { --sc-bg: color-mix(in srgb, var(--accent) 12%, var(--paper)); --sc-bg-h: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
+#decomposition a.start-card, #decomposition a.start-card:hover, #decomposition a.start-card:focus, #decomposition a.start-card:visited { background: var(--sc-bg); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
+#decomposition a.start-card:hover { filter: none; background: var(--sc-bg-h); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 24px -16px rgba(0,0,0,.35); }
+#decomposition .sc-ico { background: var(--accent); color: var(--paper); }
+#decomposition .sc-t { color: var(--ink); }
+#decomposition .sc-k { opacity: 1; }
+#decomposition .cards{grid-template-columns:minmax(0,1fr)}#decomposition .c-acts{grid-template-columns:repeat(4,minmax(0,1fr))}
+#decomposition .dx-a{fill:light-dark(#4a2d85,#d3c6f5)}#decomposition .dx-b{fill:light-dark(#8a63d2,#a88be6)}#decomposition .dx-c{fill:light-dark(#c4b2ea,#5b4691)}#decomposition .c-art .ln{stroke:var(--soft)}
+@media (min-width:821px){#decomposition .card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:1fr auto}#decomposition .c-art{grid-row:1/3;display:flex;align-items:center}}
+</style>
+<style id="tidy">
+.jumps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px auto 44px}
+.jumps a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border-radius:999px;font-size:.88rem;font-weight:600;color:var(--ink);text-decoration:none;background:color-mix(in srgb,var(--paper) 55%,light-dark(#fff,#000));box-shadow:inset 0 0 0 1px var(--hair)}
+.jumps a::before{content:"";width:9px;height:9px;border-radius:50%;background:light-dark(#0b4f9c,#8db8ee)}.jumps a:nth-child(2)::before{background:light-dark(#a03c0a,#f0a878)}.jumps a:nth-child(3)::before{background:light-dark(#6a45b0,#b49ced)}
+.jumps a:hover{box-shadow:inset 0 0 0 1.5px var(--ink);text-decoration:none}.jumps a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.topic{scroll-margin-top:84px}.topic+.topic{margin-top:56px}
+.credit.fb.end{margin:60px auto 0}
+.c-art{padding:16px 46px 12px}.c-body{padding-bottom:4px}
+.lecture.lc{margin-top:22px}
+@media (min-width:821px){#iv .card,#decomposition .card{grid-template-columns:calc((100% - 44px)/3) minmax(0,1fr)}#iv .c-art,#decomposition .c-art{padding:14px 46px}#iv .c-body,#decomposition .c-body{padding-top:20px}#iv .c-body h3,#decomposition .c-body h3{font-size:1.3rem}}
+@media (max-width:480px){.sc-t{font-size:1.08rem}.start-card{padding:14px 16px;gap:13px}}
+@media (max-width:820px){.c-art{padding:12px 22% 10px}.cards{gap:14px}.topic+.topic{margin-top:48px}.jumps{margin:18px auto 36px;gap:7px}.jumps a{padding:0 12px;font-size:.82rem;gap:7px}}
 </style>
 </body>
 </html>

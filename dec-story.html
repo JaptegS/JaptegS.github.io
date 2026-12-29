@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://japteg.com/dec-story.html">
+<title>Decomposition analysis · Japteg Singh</title>
+<meta name="description" content="A scrolling, step-by-step introduction to decomposition analysis for epidemiologists: Kitagawa, standardization, causal decomposition, Oaxaca–Blinder and the assumptions, with a simple made-up asthma example.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the hands-on simulator: McGill blue band, Fira Sans, blue = exposed series, gold = policy, maroon = threats */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13101c);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#5b3a9e,#45297d);--blue:light-dark(#8a63d2,#b49ced);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#f5f1fc,#211a33);--line:light-dark(#ded8ea,#3d3353);--grid:light-dark(#efecf5,#221c31);--cf:light-dark(#6b7383,#a3adbd);--accent:light-dark(#4a2d85,#e4d9fa);--c0:light-dark(#8a63d2,#b49ced)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(5vw,16px) 34px}
+.top{display:flex;justify-content:space-between;gap:16px;font-size:.9rem;margin-bottom:26px}
+.top a{color:#fff;text-decoration:none;font-weight:500;opacity:.9}
+.top a:hover{opacity:1;text-decoration:underline}
+.site{margin:0 0 8px;font-size:.95rem;font-weight:700}
+.site a{color:#fff;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.25);margin:0 0 18px}
+.tabs a{color:#e4d9fa;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:.92rem;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+:root[data-theme=dark] .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}}
+.mode{display:flex;justify-content:center;margin:0 0 26px}
+.mode a{font-weight:500;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.6);padding:6px 18px;min-height:40px;display:inline-flex;align-items:center}
+.mode a:first-child{border-radius:999px 0 0 999px}
+.mode a:last-child{border-radius:0 999px 999px 0;border-left:0}
+.mode a[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+.mode a:not([aria-current]):hover{background:rgba(255,255,255,.12)}
+@media(max-width:600px){.tabs a{padding:6px 10px;font-size:.82rem}}
+.intro{max-width:780px;margin:0 auto;text-align:center}
+.intro .k{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.intro h1{font-weight:700;font-size:clamp(28px,4.6vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+.intro p{color:#e4d9fa;margin:0 auto;max-width:620px}
+.intro .hint{margin-top:22px;font-size:.85rem;color:#e4d9fa}
+
+.intro h1{margin-bottom:22px}
+.question{background:rgba(255,255,255,.1);border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:16px 22px;text-align:left;max-width:680px;margin:0 auto}
+.question .ql{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.intro .question p{color:#fff;font-size:clamp(19px,2.3vw,23px);line-height:1.35;font-weight:500;margin:0;max-width:none}
+.intro .how{margin-top:16px;font-size:.95rem}
+.story{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:44px;max-width:1440px;margin:0 auto;padding:0 max(3vw,16px)}
+.steps{padding:4vh 0 50vh}
+.step:first-child{align-items:flex-start;padding-top:3vh}
+.step{min-height:75vh;display:flex;align-items:center}
+.step .card{background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:0 12px 12px 0;padding:20px 22px;opacity:.12;transition:opacity .3s ease,border-color .3s ease}
+.step.on .card{opacity:1;border-left-color:var(--accent);background:var(--panel)}
+.step .n{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.step h2{font-weight:700;font-size:1.35rem;line-height:1.2;margin:0 0 10px;color:var(--accent)}
+.step p{margin:0 0 10px}.step p:last-child{margin-bottom:0}
+.step b{font-weight:500}
+.step .num{font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.step .cfw{color:var(--cf);font-weight:500}
+.step .ww{color:var(--maroon);font-weight:500}
+.step .eq{font-size:1.05rem;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-variant-numeric:tabular-nums}
+.step .small-eq{font-size:.95rem;margin-top:12px}
+.step .c0{color:var(--c0);font-weight:700}
+.step .c2{color:var(--accent);font-weight:700}
+.dt{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.dt th{text-align:right;font-weight:500;color:var(--mute);border-bottom:2px solid var(--line);padding:3px 6px}
+.dt td{text-align:right;border-bottom:1px solid var(--line);padding:3px 6px}
+.dt th:first-child,.dt td:first-child{text-align:left}
+.dt tr.gap td{color:var(--mute);text-align:center;border-bottom:1px solid var(--line)}
+.dt tr.post td:nth-child(4),.dt tr.post td:nth-child(5){color:var(--accent);font-weight:700}
+.step .small{font-size:.82rem;color:var(--mute)}
+.defs{margin:0 0 8px;padding-left:18px}.defs li{margin:2px 0}
+.step .words{font-size:.95rem;line-height:1.5}
+.coef{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:2px;font-size:.92rem}
+.coef li>span{display:inline-block;min-width:92px;font-variant-numeric:tabular-nums}
+
+.interp{margin-top:12px!important;border-left:4px solid var(--gold);padding:6px 0 6px 12px;font-size:.98rem}
+.interp .il{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+
+.math,.eq.math,.mi{font-family:"STIX Two Text","Cambria Math","Times New Roman",serif}
+.eq.math{font-size:1.3rem;text-align:center;padding:10px 12px;letter-spacing:.01em}
+.math sub,.eq.math sub{font-size:.68em}
+.mi{font-style:italic}
+.coef .math{font-size:1.1em}
+
+.btn{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:500;padding:10px 18px;border-radius:999px}
+.btn:hover{filter:brightness(1.1)}
+
+.figure{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:16px 0 72px}
+.figure svg{max-height:calc(100vh - 150px)}
+.figure .cap{font-size:.8rem;color:var(--mute);margin:8px 0 0 62px}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{font-family:"Fira Sans",system-ui,sans-serif}
+.ax{stroke:var(--mute);stroke-width:1}
+.tick{font-size:12px;fill:var(--mute)}
+.ylab{font-size:13px;fill:var(--ink);font-weight:500}
+.grid{stroke:var(--grid);stroke-width:1}
+.pt{transition:opacity .5s ease}
+.fade{transition:opacity .6s ease}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease,opacity .4s ease}
+.draw.in{stroke-dashoffset:0}
+.lab{font-size:13px;font-weight:500}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+
+/* Step navigation bar */
+.stepnav{position:fixed;left:50%;bottom:16px;transform:translate(-50%,24px);opacity:0;pointer-events:none;z-index:20;display:flex;align-items:center;gap:4px;background:var(--navy);color:#fff;border-radius:999px;padding:4px;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);transition:opacity .25s ease,transform .25s ease}
+.stepnav.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.stepnav button{white-space:nowrap;font:inherit;font-size:.9rem;font-weight:500;color:#fff;background:none;border:0;border-radius:999px;min-height:40px;padding:6px 14px;cursor:pointer}
+.stepnav button:hover:not(:disabled){background:rgba(255,255,255,.15)}
+.stepnav button:disabled{opacity:.35;cursor:default}
+.stepnav button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.stepnav .count{font-size:.85rem;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#e4d9fa}
+@media(max-width:480px){.stepnav button{padding:6px 16px;font-size:1rem}.stepnav .t{display:none}.stepnav{bottom:10px}}
+
+.outro{max-width:780px;margin:0 auto;padding:0 max(5vw,16px) 60px;text-align:center;color:var(--mute);font-size:.88rem}
+
+@media(max-width:820px){
+  .story{grid-template-columns:minmax(0,1fr);gap:0}
+  .figure{grid-row:1;height:auto;top:0;z-index:5;background:var(--bg);padding:10px 0 6px;box-shadow:0 10px 14px -12px rgba(0,0,0,.25)}
+  .figure .cap{margin-left:0;font-size:.75rem}
+  .figure .cap .long{display:none}
+  .steps{grid-row:2;padding:10vh 0 40vh}
+  .step{min-height:70vh}
+  .step .card{opacity:.2}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+header{position:relative}
+.home{position:absolute;right:max(2vw,16px);top:12px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:500;text-decoration:none;z-index:2}
+.home:hover{color:#fff;text-decoration:underline}
+@media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
+
+/* ---------- shared header for Learn it and Try it ---------- */
+header{padding:6px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 8px}
+.intro{max-width:1200px;margin:0 auto;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.intro .mode{display:flex;justify-content:center;margin:0 0 10px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.intro .question{display:inline-flex;gap:14px;align-items:baseline;max-width:100%;margin:0 auto;padding:8px 18px;text-align:left;border-left-width:5px;border-radius:0 10px 10px 0}
+.intro .question .ql{display:inline;margin:0;white-space:nowrap;font-size:.7rem}
+.intro .question p{font-size:clamp(14px,1.25vw,16px);line-height:1.4;font-weight:500;max-width:none}
+.intro .how{margin:10px auto 0;font-size:.88rem}
+@media(max-width:760px){.intro .question{display:block}.intro .question .ql{display:block;margin:0 0 2px}}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.intro .mode{margin-top:6px}
+/* ---------- DiD Learn it ---------- */
+:root{--cmp:light-dark(#c76a12,#f0a55a)}
+.mode a+a,.mode a+span{border-left:0}
+.step .ex{color:var(--blue);font-weight:500}
+.step .qc,.step .qcn{color:var(--cmp);font-weight:500}
+.step .qcn{font-weight:700}
+.step .as{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.95rem}
+.step .as .al{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.dd{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:4px 0 10px;font-size:.95rem}
+.dd th{font-weight:500;color:var(--mute);text-align:right;padding:4px 8px;border-bottom:2px solid var(--line)}
+.dd td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+.dd th:first-child,.dd td:first-child{text-align:left}
+.dd tr.tot td{font-weight:700;border-bottom:0}
+.dd tr.tot td:last-child{color:var(--accent);background:var(--bg);border-radius:6px;font-size:1.05rem}
+.dt tr.hl td{font-weight:700}
+.dt tr.hl td:last-child{color:var(--accent)}
+.dt td.ex,.dd td.ex{color:var(--blue);font-weight:500}
+.dt td.qc,.dd td.qc{color:var(--cmp);font-weight:500}
+.asl{margin:0 0 10px;padding-left:20px}.asl li{margin:0 0 6px}
+.coef li .c2{color:var(--accent);font-weight:700}
+:root{--okc:light-dark(#1f7a4a,#7fd1a5)}
+.step .okn{color:var(--okc)}
+.step .eq .small-n{display:block;font-size:.95rem;color:var(--mute);margin-top:2px}
+details.more{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.92rem}
+details.more summary{cursor:pointer;list-style:none;padding:9px 14px;font-weight:500;color:var(--accent);display:flex;gap:10px;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;border:1px solid currentColor;font-size:.9rem;line-height:1}
+details.more[open] summary::before{content:"−"}
+details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+details.more>ul,details.more>p{margin:0 14px 10px}
+details.more>ul{padding-left:18px}
+details.more li{margin:0 0 6px}
+.ic{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:.9rem;line-height:1.45}
+.ic p{margin:0 0 4px!important}.ic p:last-child{margin:0!important}
+.ic .icn{font-weight:700;color:var(--accent);font-size:.95rem}
+.ic .icr{display:grid;grid-template-columns:78px 1fr;gap:8px}
+.ic .icl{padding-top:3px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 2px;vertical-align:1px}
+details.more .src{margin:0 14px 10px!important;font-size:.82rem;color:var(--mute)}
+.stepnav .navsep{width:1px;height:22px;background:rgba(255,255,255,.3);margin:0 2px}
+</style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
+<style>
+details.gloss>dl.gl{max-height:22rem;overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+details.gloss>.glmore{margin:0!important;padding:7px 0 9px;text-align:center;font-size:.85rem!important;font-weight:600;color:var(--accent);border-top:1px solid var(--line)}details.gloss>.glmore.end{color:var(--mute)}
+details.ex.gloss>.glmore{padding-bottom:0}
+</style>
+</head>
+<body>
+<header>
+<div class="ivtop"><p class="ivt">Decomposition analysis</p><a class="home" href="teaching.html">← Epi Lab · Japteg Singh</a></div>
+<nav class="tabs" aria-label="Decomposition analysis"><a href="dec-why.html">What and why</a><a href="dec-story.html" aria-current="page">Decomposition analysis</a><a href="dec-sheet.html">Cheat sheet</a></nav>
+<div class="intro">
+  <h1 class="vh">Decomposition analysis</h1>
+  <nav class="mode" aria-label="Decomposition analysis: learn, try or code"><a href="dec-story.html" aria-current="page">Learn it</a><a href="dec-lab.html">Try it</a><a href="dec-code.html">Code it</a></nav>
+  <div class="question"><span class="ql">The question</span><p>Why do children in low-income neighbourhoods have more asthma attacks?</p></div>
+</div>
+</header>
+<nav class="parts" id="parts" aria-label="Parts of this page"><a href="#part-pr" data-part="The problem"><span class="pn">1</span>The problem</a><a href="#part-sp" data-part="Decomposition"><span class="pn">2</span>Decomposition</a><a href="#part-ca" data-part="Causation"><span class="pn">3</span>Causation</a><a href="#assumptions" data-part="Assumptions"><span class="pn">4</span>Assumptions</a><a href="#part-gf" data-part="Going further"><span class="pn">+</span>Going further</a></nav>
+
+<div class="story" role="main">
+  <div class="steps">
+    <section class="step" data-step="1" id="part-pr" data-part="The problem"><div class="card">
+      <p class="n">The problem · Step 1</p>
+      <h2>Why do children in low-income neighbourhoods have more asthma attacks?</h2>
+      <p>Imagine we follow 2,000 children with asthma for one year. Half live in low-income neighbourhoods and half in high-income neighbourhoods.</p>
+<ul class="defs"><li><b>Low-income:</b> <span class="num">50%</span> had an asthma attack.</li><li><b>High-income:</b> <span class="num">20%</span> had an asthma attack.</li></ul>
+<p>The <b><button type="button" class="tm" data-t="rd" aria-expanded="false">risk difference</button></b> is <span class="num ww">30</span> <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="pp" aria-expanded="false">percentage points</button></b>.</span> This is the <b><button type="button" class="tm" data-t="ineq" aria-expanded="false">inequality</button></b> we want to understand.</p>
+<p class="tk">A decomposition asks: what accounts for those 30 points?</p>
+<p>We answer in two parts. First we <b>describe</b> where the 30 points come from. Then we ask what would happen if we <b>changed</b> something.</p>
+<p class="small tmhint">Tap any term with a dotted underline for a definition.</p>
+<details class="more ctx"><summary>Where the example comes from</summary>
+<p><b>The children and the numbers are made up.</b> They are round so that you can follow the arithmetic. The methods come from the original papers, cited as we go. Two <a href="#mould-trial">real asthma studies</a> appear near the end.</p></details>
+<details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss="rd pp ineq comp rates strat ratec kitagawa wavg std effect desc cdec dag target confounding crude adjust reduct remain exch positivity consist interf itt bias inter refg three regr ob expl unexpl coef allow hr pscore sens" tabindex="0"></dl></details>
+    </div></section>
+
+    <section class="step" data-step="2" data-part="The problem"><div class="card">
+      <p class="n">The problem · Step 2</p>
+      <h2>One factor that differs: mould at home</h2>
+      <p>Mould can trigger asthma attacks, so we record whether each child has mould at home.</p>
+<p>In the chart, each dot is 10 children. <b>Blue</b> means mould at home. <b>Filled</b> means the child had an attack.</p>
+<ul class="defs"><li>The prevalence of mould is higher in low-income homes: <span class="num">60%</span> against <span class="num">20%</span>.</li>
+<li>In both groups, attacks are more common among children with mould.</li></ul>
+<p class="tk">But mould can't account for everything. Even among children <i>without</i> mould (grey dots), attacks are more common in the low-income group: 20% against 10%.</p>
+    </div></section>
+
+    <section class="step" data-step="3" id="part-sp" data-part="Decomposition"><div class="card">
+      <p class="n">Decomposition · Step 3</p>
+      <h2>Two things differ between the groups</h2>
+      <ul class="defs"><li><b><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="comp" aria-expanded="false">Composition</button></b>:</span></b> how common mould is. The prevalence is 60% against 20%.</li>
+<li><b><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="rates" aria-expanded="false">Stratum-specific risks</button></b>:</span></b> how common attacks are among children with the same exposure to mould. With mould, 70% against 60%. Without mould, 20% against 10%.</li></ul>
+<p>A <b><button type="button" class="tm" data-t="strat" aria-expanded="false">stratum</button></b> is a category of the factor. Here there are two: homes with mould and homes without.</p>
+<p class="tk">Both differences raise the overall risk in low-income neighbourhoods. A decomposition tells us how much each one contributes.</p>
+    </div></section>
+
+    <section class="step" data-step="4" data-part="Decomposition"><div class="card">
+      <p class="n">Decomposition · Step 4</p>
+      <h2>What is a decomposition?</h2>
+      <div class="defbox"><p class="dbk">Decomposition</p><p>Splitting a difference between two groups into <b>components that add up to the total</b>.</p></div>
+<p>With one factor, there are two components:</p>
+<ol class="asl"><li><b>Composition component:</b> from the difference in the prevalence of mould</li><li><b><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="ratec" aria-expanded="false">Rate component</button></b>:</span></b> from the difference in risk within the same stratum</li></ol>
+<p>Evelyn Kitagawa set this out in 1955, so it is often called a <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="kitagawa" aria-expanded="false">Kitagawa decomposition</button></b>.</span></p>
+<p class="small">The paper: <a href="https://www.jstor.org/stable/2281213" target="_blank" rel="noopener">Kitagawa (1955)</a>, Components of a difference between two rates.</p>
+    </div></section>
+
+    <section class="step" data-step="5" data-part="Decomposition"><div class="card">
+      <p class="n">Decomposition · Step 5</p>
+      <h2>An overall risk is a weighted average</h2>
+      <p>To see how the decomposition works, start with how each overall risk is made up. Take 100 children from each group.</p>
+<ul class="defs"><li><b>Low-income:</b> 60 have mould, and 70% of them have an attack: 42. The other 40 don't have mould, and 20% have an attack: 8. Total: <span class="num">50</span>.</li>
+<li><b>High-income:</b> 20 have mould, and 60% have an attack: 12. The other 80 don't, and 10% have an attack: 8. Total: <span class="num">20</span>.</li></ul>
+<p class="tk">An overall risk is a <b><button type="button" class="tm" data-t="wavg" aria-expanded="false">weighted average</button></b> of the stratum-specific risks. The weights are the composition.</p>
+    </div></section>
+
+    <section class="step" data-step="6" data-part="Decomposition"><div class="card">
+      <p class="n">Decomposition · Step 6</p>
+      <h2>The composition component</h2>
+      <p>Now change <b>only the composition</b>. Give low-income children the same prevalence of mould as high-income children, 20% instead of 60%. Keep their own stratum-specific risks, 70% and 20%.</p>
+<p class="eq">20 × 70% + 80 × 20% = 14 + 16 = <span class="c2">30</span></p>
+<p class="tk">Their overall risk goes from 50% to 30%. The composition component is 20 points.</p>
+<p class="small">This is <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="std" aria-expanded="false">standardization</button></b>:</span> the same calculation as an age-standardized rate, with mould in place of age. Kitagawa used the average of the two groups' risks. Here, both ways give 20.</p>
+    </div></section>
+
+    <section class="step" data-step="7" data-part="Decomposition"><div class="card">
+      <p class="n">Decomposition · Step 7</p>
+      <h2>The rate component</h2>
+      <p>The composition is now the same in both groups, but the risks still differ: 30% against 20%. The remaining <span class="num">10 points</span> are the rate component.</p>
+<p>You can see them in the stratum-specific risks. Low-income children have a risk 10 points higher with mould (70% against 60%) and without it (20% against 10%).</p>
+<p class="eq"><b>30 = 20 (composition) + 10 (rates)</b></p>
+<div class="chk" data-a="0"><p class="ckq"><b>Quick check.</b> In another city, the prevalence of mould is the same in both groups, but the risk of an attack differs by 12 points. How large is the composition component?</p><div class="cko"><button type="button">0 points</button><button type="button">6 points</button><button type="button">12 points</button></div><p class="ckw" role="status" data-w="The composition is already the same, so there is nothing to change. All 12 points are in the rate component."></p></div>
+    </div></section>
+
+    <section class="step" data-step="8" id="part-ca" data-part="Causation"><div class="card">
+      <p class="n">Causation · Step 8</p>
+      <h2>Descriptive or causal?</h2>
+      <p>The composition component is 20 points. What does that tell us? It depends on the question.</p>
+<ul class="defs"><li><b>Descriptive:</b> how much of the inequality is accounted for by the difference in mould? 20 of the 30 points.</li>
+<li><b>Causal:</b> how much would the inequality shrink if we intervened to reduce mould? To answer this, we need the <b><button type="button" class="tm" data-t="effect" aria-expanded="false">causal effect</button></b> of mould on asthma attacks.</li></ul>
+<p class="tk">A <b><button type="button" class="tm" data-t="desc" aria-expanded="false">descriptive decomposition</button></b> is arithmetic. A <b><button type="button" class="tm" data-t="cdec" aria-expanded="false">causal decomposition</button></b> also needs assumptions.</p>
+<p class="small">The causal version was developed by <a href="https://doi.org/10.1097/EDE.0000000000000105" target="_blank" rel="noopener">VanderWeele &amp; Robinson (2014)</a> and <a href="https://doi.org/10.1097/EDE.0000000000000901" target="_blank" rel="noopener">Jackson &amp; VanderWeele (2018)</a>.</p>
+<div class="chk" data-a="2"><p class="ckq"><b>Quick check.</b> A descriptive decomposition finds that income accounts for 60% of a health inequality. What can we conclude?</p><div class="cko"><button type="button">Raising incomes would remove 60% of it</button><button type="button">Income causes 60% of it</button><button type="button">Neither of these</button></div><p class="ckw" role="status" data-w="Both are causal claims. The study shows that 60% is accounted for by the difference in income. To say what raising incomes would do, we need the causal effect of income."></p></div>
+    </div></section>
+
+    <section class="step" data-step="9" id="diagram" data-part="Causation"><div class="card">
+      <p class="n">Causation · Step 9</p>
+      <h2>Draw the causal diagram</h2>
+      <p>In this <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="dag" aria-expanded="false">causal diagram</button></b>,</span> neighbourhood income affects children's housing and surroundings, and these affect the risk of an attack.</p>
+<ul class="defs"><li><b>Mould</b> is the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="target" aria-expanded="false">target factor</button></b>:</span> the one we imagine intervening on.</li>
+<li><b>Income</b> is not changed. It only defines the two groups we compare.</li>
+<li><b>Traffic</b> is a <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="confounding" aria-expanded="false">confounder</button></b>:</span> living near a busy road affects both mould and attacks. These homes tend to be older and damper, so they have more mould, and traffic fumes trigger attacks.</li></ul>
+<p class="tk">To estimate the effect of mould, we have to separate it from the effect of traffic.</p>
+<details class="more"><summary>Do we have to assume that income causes attacks?</summary><p>No. We ask what would happen to the inequality if we changed <i>mould</i>, so we only need the causal effect of mould. This makes the approach useful for groups such as race or immigrant status, which can't be assigned in a trial.</p></details>
+    </div></section>
+
+    <section class="step" data-step="10" data-part="Causation"><div class="card">
+      <p class="n">Causation · Step 10</p>
+      <h2>Adjust for confounding</h2>
+      <p>Among low-income children, compare the risk of an attack with and without mould:</p>
+<ul class="defs"><li><b><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="crude" aria-expanded="false">Crude</button></b>:</span></b> 70% against 20%. Risk difference: <span class="num ww">50 points</span>.</li>
+<li><b>Away from busy roads:</b> 40% against 15%. Risk difference: <span class="num">25 points</span>.</li>
+<li><b>Near busy roads:</b> 90% against 65%. Risk difference: <span class="num">25 points</span>.</li></ul>
+<p>Why the change? Of the homes with mould, 60% are near a busy road. Of the homes without, only 10% are. So the crude difference mixes the effect of mould with the effect of traffic.</p>
+<p class="tk"><b><button type="button" class="tm" data-t="adjust" aria-expanded="false">Adjusted</button></b> for traffic, mould raises the risk by 25 points, not 50. The other 25 were confounding.</p>
+    </div></section>
+
+    <section class="step" data-step="11" data-part="Causation"><div class="card">
+      <p class="n">Causation · Step 11</p>
+      <h2>The causal decomposition</h2>
+      <p>Suppose we repair low-income homes until 20% have mould, the same as high-income homes. That is 40 fewer homes with mould in every 100. In each one, the child's risk falls by 25 points.</p>
+<p class="eq">40% × 25 = <span class="c2">10 points</span></p>
+<ul class="defs"><li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="reduct" aria-expanded="false">Inequality reduction</button></b>:</span> 10 points</li><li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="remain" aria-expanded="false">Inequality remaining</button></b>:</span> 20 points, from traffic and other differences we didn't change</li></ul>
+<p class="tk">The inequality would fall from 30 points to 20, not to 10. The descriptive answer wasn't wrong. It answered a different question.</p>
+<details class="more"><summary>What happens to traffic?</summary><p>Nothing. We adjust for traffic to get the effect of mould right, but repairs don't move homes away from busy roads. So the difference in traffic between the groups stays, and it is part of the 20 points that remain. This approach was introduced by <a href="https://doi.org/10.1097/EDE.0000000000000901" target="_blank" rel="noopener">Jackson &amp; VanderWeele (2018)</a> (their Proposition 4).</p></details>
+    </div></section>
+
+    <section class="step" data-step="12" id="assumptions" data-part="Assumptions"><div class="card">
+      <p class="n">Assumptions · Step 12</p>
+      <h2>Four assumptions for a causal decomposition</h2>
+      <ol class="asl"><li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="exch" aria-expanded="false">Exchangeability</button></b>:</span> after adjusting, children with and without mould are comparable. There is no unmeasured confounding.</li>
+<li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="positivity" aria-expanded="false">Positivity</button></b>:</span> in every stratum we adjust for, some homes have mould and some don't.</li>
+<li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="consist" aria-expanded="false">Consistency</button></b>:</span> the intervention is well defined. "Removing mould" means the same thing in every home.</li>
+<li><span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="interf" aria-expanded="false">No interference</button></b>:</span> repairing one home doesn't affect children in other homes.</li></ol>
+<p class="tk">These are what let us say "would fall by". A descriptive decomposition doesn't need them.</p>
+<details class="more"><summary>Is this the usual list?</summary><p>Many papers list only the first three, and treat no interference as part of consistency. If you use a regression model, it also has to be correctly specified.</p></details>
+<div class="chk" data-a="2"><p class="ckq"><b>Quick check.</b> The repairs are done, but mould returns in half of the homes. Which assumption is violated?</p><div class="cko"><button type="button">Exchangeability</button><button type="button">Positivity</button><button type="button">Consistency</button></div><p class="ckw" role="status" data-w="&quot;Repaired&quot; now means two different things: homes that stay free of mould and homes that don't. The estimate was for homes that stay free of mould."></p></div>
+    </div></section>
+
+    <section class="step" data-step="13" id="mould-trial" data-part="Assumptions"><div class="card">
+      <p class="n">Assumptions · Step 13</p>
+      <h2>Does removing mould reduce attacks?</h2>
+      <p>A causal decomposition relies on the effect of the target factor. The best evidence for an effect is a randomized trial, because randomizing makes the groups comparable.</p>
+<p>In one, 62 children with asthma and mould at home were randomized. All of them received an asthma action plan and education. One group also received home repairs to stop the moisture.</p>
+<p>Between 6 and 12 months, <span class="num ww">28%</span> of the control group and <span class="num">10%</span> of the repair group had an emergency visit or hospital stay.</p>
+<p class="tk">The estimate favours repairs, but the trial was small (p = 0.11), so the size of the effect is uncertain.</p>
+<p class="small">Real data (<span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="itt" aria-expanded="false">intention-to-treat</button></b>)</span> from <a href="https://doi.org/10.1289/ehp.8742" target="_blank" rel="noopener">Kercsmar et al. (2006)</a>. The reduction in days with symptoms was clearer (p = 0.004).</p>
+    </div></section>
+
+    <section class="step" data-step="14" data-part="Assumptions"><div class="card">
+      <p class="n">Your turn</p>
+      <h2>Back to our question</h2>
+      <p>Why do children in low-income neighbourhoods have more asthma attacks? In our example, there are two answers:</p>
+<ul class="defs"><li><b>Descriptive:</b> the difference in mould accounts for <span class="num">20</span> of the 30 points. The other 10 are a difference in risk between children with the same exposure to mould.</li>
+<li><b>Causal:</b> if the four assumptions hold, repairs would reduce the inequality by <span class="num">10</span> points. The other 20 would remain.</li></ul>
+<p>Next, violate each assumption yourself and see how much <b><button type="button" class="tm" data-t="bias" aria-expanded="false">bias</button></b> it causes.</p>
+<a class="btn" href="dec-lab.html">Try it →</a>
+<p class="small">Or keep scrolling for six extra steps: the reference group, Oaxaca–Blinder, several factors, allowable covariates, a real study and reporting.</p>
+    </div></section>
+
+    <section class="step" data-step="15" id="part-gf" data-part="Going further"><div class="card">
+      <p class="n">Going further · Extra 1</p>
+      <h2>Which group's risks should you use?</h2>
+      <p>In our example it didn't matter: the crude risk difference for mould was 50 points in both groups. Suppose it was 50 in low-income homes but only 30 in high-income homes. This is <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="inter" aria-expanded="false">effect measure modification</button></b>.</span></p>
+<p>The composition component now depends on the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="refg" aria-expanded="false">reference group</button></b>:</span></p>
+<ul class="defs"><li>Low-income risks: 40% × 50 = <span class="num">20 points</span></li><li>High-income risks: 40% × 30 = <span class="num">12 points</span></li><li>Average of the two (Kitagawa): <span class="num">16 points</span></li></ul>
+<p><b>For a descriptive question,</b> all three are valid. State which one you used.</p>
+<p><b>For a causal question,</b> use the group that would receive the intervention. Here that is the low-income group, and you still need to adjust for confounding.</p>
+<details class="more"><summary>Why some papers report three components</summary><p>The difference between 12 and 20 is an overlap of 8 points. It exists because low-income homes have both more mould <i>and</i> a larger risk difference for mould. A <b><button type="button" class="tm" data-t="three" aria-expanded="false">three-component decomposition</button></b> reports it separately: 12 (composition) + 14 (rates) + 8 (interaction) = 34. With two components, the 8 goes to composition, to rates, or half to each.</p></details>
+    </div></section>
+
+    <section class="step" data-step="16" data-part="Going further"><div class="card">
+      <p class="n">Going further · Extra 2</p>
+      <h2>Oaxaca–Blinder: the regression version</h2>
+      <p>In 1973, the economists Ronald Oaxaca and Alan Blinder used <b><button type="button" class="tm" data-t="regr" aria-expanded="false">regression</button></b> to decompose differences in wages. This is now called the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="ob" aria-expanded="false">Oaxaca–Blinder decomposition</button></b>.</span></p>
+<p>The chart shows one regression line for each group.</p>
+<ul class="defs"><li><b><b><button type="button" class="tm" data-t="expl" aria-expanded="false">Explained part</button></b></b> (composition): move along the low-income line from 60% mould to 20%. The risk falls by 20 points.</li><li><b><b><button type="button" class="tm" data-t="unexpl" aria-expanded="false">Unexplained part</button></b></b> (rates): the distance that is left between the two lines, 10 points.</li></ul>
+<p class="eq">explained = difference in prevalence × <b><button type="button" class="tm" data-t="coef" aria-expanded="false">coefficient</button></b> = 0.40 × 50 = 20</p>
+<p class="tk">"Explained" is a statistical term. It doesn't mean "caused".</p>
+<details class="more"><summary>How does it relate to Kitagawa?</summary><p>Kitagawa's decomposition is a special case. The two give identical results when the outcome is binary, all factors are categorical, the model is linear, and the average of the two groups' coefficients is used. Oaxaca himself showed this (<a href="https://doi.org/10.1371/journal.pone.0321874" target="_blank" rel="noopener">Oaxaca &amp; Sierminska, 2025</a>). Oaxaca–Blinder also handles continuous outcomes and factors, such as blood pressure and income.</p></details>
+<p class="small">The papers: <a href="https://doi.org/10.2307/2525981" target="_blank" rel="noopener">Oaxaca (1973)</a> and <a href="https://www.jstor.org/stable/144855" target="_blank" rel="noopener">Blinder (1973)</a>.</p>
+    </div></section>
+
+    <section class="step" data-step="17" data-part="Going further"><div class="card">
+      <p class="n">Going further · Extra 3</p>
+      <h2>Decomposing by more than one factor</h2>
+      <p>The groups also differ in traffic: 40% of low-income homes are near a busy road, against 20% of high-income homes. With both factors in the regression:</p>
+<ul class="defs"><li>Mould: 0.40 × 25 = <span class="num">10 points</span></li><li>Traffic: 0.20 × 50 = <span class="num">10 points</span></li><li>Unexplained: <span class="num">10 points</span></li></ul>
+<p>So the 20 points from the first decomposition were 10 for mould and 10 for the traffic that occurs with it.</p>
+<p class="tk">The results depend on which factors are in the model. Report which ones you included and which you couldn't measure.</p>
+<details class="more"><summary>Would moving homes away from busy roads remove 10 points?</summary><p>Not necessarily. In our diagram, living near a busy road also affects mould. The coefficient for traffic holds mould constant, so it leaves out the effect that operates through mould. For a causal question, choose one target factor, or a small set, and build the model around it. <a href="https://doi.org/10.1097/EDE.0000000000000901" target="_blank" rel="noopener">Jackson &amp; VanderWeele (2018)</a> give the same advice.</p></details>
+    </div></section>
+
+    <section class="step" data-step="18" data-part="Going further"><div class="card">
+      <p class="n">Going further · Extra 4</p>
+      <h2>Allowable covariates: which differences are unfair?</h2>
+      <p>Suppose the low-income children were also younger, and younger children have more attacks. Most people wouldn't call the part due to age unfair. So we would first compare children of the same age.</p>
+<p>John Jackson calls a characteristic like age <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="allow" aria-expanded="false">allowable</button></b>.</span></p>
+<p>Traffic is different. Living near a busy road is part of what makes the difference unfair. We adjust for it to estimate the effect of mould, but we don't remove it from the inequality.</p>
+<p class="tk">Deciding what is allowable is a value judgement. State what you chose and why.</p>
+<p class="small">The paper: <a href="https://doi.org/10.1097/EDE.0000000000001319" target="_blank" rel="noopener">Jackson (2021)</a>, Meaningful causal decompositions in health equity research.</p>
+    </div></section>
+
+    <section class="step" data-step="19" id="real-study" data-part="Going further"><div class="card">
+      <p class="n">Going further · Extra 5</p>
+      <h2>A real study: asthma readmissions in Cincinnati</h2>
+      <p>Researchers followed 695 children admitted to hospital for asthma. African American children were readmitted at more than twice the rate of white children: <b><button type="button" class="tm" data-t="hr" aria-expanded="false">hazard ratio</button></b> <span class="num">2.26</span>.</p>
+<p>They drew a causal diagram, then used <b><button type="button" class="tm" data-t="pscore" aria-expanded="false">weighting</button></b> to balance measured characteristics between the groups:</p>
+<ul class="defs"><li>Socioeconomic hardship balanced: <span class="num">1.47</span>, accounting for 53% of the inequality.</li><li>Other factors also balanced, such as smoke exposure, traffic pollution and access to care: <span class="num">1.18</span>, or 80%.</li></ul>
+<p class="tk">Limitations: it was one hospital, and unmeasured factors may account for the rest.</p>
+<p class="small">Real data from <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5503118/" target="_blank" rel="noopener">Beck et al. (2016)</a>, JAMA Pediatrics.</p>
+    </div></section>
+
+    <section class="step" data-step="20" data-part="Going further"><div class="card">
+      <p class="n">Going further · Extra 6</p>
+      <h2>Reporting a decomposition</h2>
+      <p>This report card shows what a reader needs. The first four items come from the data. The last four are assumptions, which you have to justify, ideally with a causal diagram.</p>
+<p>State whether your question is descriptive or causal, and use wording that matches. For a causal question, include a <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="sens" aria-expanded="false">sensitivity analysis</button></b>:</span> how strong would an unmeasured confounder have to be to change your conclusion?</p>
+<a class="btn" href="dec-lab.html">Try it →</a>
+<details class="more"><summary>Further reading</summary>
+<ul class="small"><li><b>The original method:</b> <a href="https://www.jstor.org/stable/2281213" target="_blank" rel="noopener">Kitagawa (1955)</a>, Components of a difference between two rates.</li>
+<li><b>With regression:</b> <a href="https://doi.org/10.2307/2525981" target="_blank" rel="noopener">Oaxaca (1973)</a> and <a href="https://www.jstor.org/stable/144855" target="_blank" rel="noopener">Blinder (1973)</a>.</li>
+<li><b>How the two relate:</b> <a href="https://doi.org/10.1371/journal.pone.0321874" target="_blank" rel="noopener">Oaxaca &amp; Sierminska (2025)</a>, Oaxaca-Blinder meets Kitagawa.</li>
+<li><b>Causal decomposition:</b> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4125322/" target="_blank" rel="noopener">VanderWeele &amp; Robinson (2014)</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6218173/" target="_blank" rel="noopener">Jackson &amp; VanderWeele (2018)</a>.</li>
+<li><b>Allowable covariates:</b> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8478117/" target="_blank" rel="noopener">Jackson (2021)</a>.</li>
+<li><b>A recent review:</b> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12201975/" target="_blank" rel="noopener">Qin &amp; Jackson (2025)</a>.</li></ul></details>
+    </div></section>
+  </div>
+
+  <div class="figure">
+    <svg id="chart" viewBox="0 0 640 436" role="img" aria-label="Chart that changes with each step; the text of each step describes it"></svg>
+    <p class="cap"><span id="capSim">Simulated for teaching.</span></p>
+  </div>
+</div>
+
+<nav class="stepnav" id="stepnav" aria-label="Steps"><button type="button" id="prev" aria-label="Previous step">←<span class="t"> Previous</span></button><span class="count" id="count" aria-live="polite"></span><button type="button" id="next" aria-label="Next step"><span class="t">Next </span>→</button><span class="navsep" aria-hidden="true"></span><button type="button" id="totop" aria-label="Back to top" title="Back to top">↑<span class="t"> Top</span></button></nav>
+
+<p class="outro" role="contentinfo">Part of Epi Lab by Japteg Singh · <a href="teaching.html">Back to Epi Lab</a></p>
+
+<script>
+{
+  /* Made-up example: 1,000 children with asthma in each kind of neighbourhood. Attacks this year: low-income 70% with mould (60% of homes) and 20% without; high-income 60% with mould (20% of homes) and 10% without. */
+  const ns = 'http://www.w3.org/2000/svg', svg = document.getElementById('chart');
+  const mk = (t, a = {}, p = svg) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const C = { out: 'var(--outc)', ex: 'var(--blue)', ext: 'light-dark(#346fb3,#6fa8ec)', gold: 'var(--inst)', nav: 'var(--accent)', bad: 'var(--maroon)', ink: 'var(--ink)', mute: 'var(--mute)', cf: 'var(--cf)', ok: 'var(--okc)', bg: 'var(--bg)', panel: 'var(--panel)', line: 'var(--line)', gt: 'light-dark(#8a6a00,#f0c93a)' };
+  const PH = matchMedia('(max-width: 820px)').matches, K = PH ? 1.32 : 1;   /* bigger figure text on phones */
+  const defs = mk('defs');
+  const MK = { ex: C.ex, out: C.out, nav: C.nav, bad: C.bad, gold: C.gold, mute: C.mute };
+  for (const k in MK) { const m = mk('marker', { id: 'ah-' + k, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 7, markerHeight: 7, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs); m.setAttribute('markerWidth', 12); m.setAttribute('markerHeight', 12); mk('path', { d: 'M0 0L10 5L0 10z', fill: MK[k] }, m); }
+  const layer = { g: mk('g'), r: mk('g'), p: mk('g'), c: mk('g'), t: mk('g') };
+  const cur = {}, TAG = { r: 'rect', p: 'path', c: 'circle', t: 'text' };
+  const apply = c => { const s = c.now, e = c.el; e.style.opacity = s.op;
+    if (s.k === 'r') { ['x', 'y', 'rx'].forEach(a => e.setAttribute(a, s[a] || 0)); e.setAttribute('width', Math.max(0, s.w)); e.setAttribute('height', Math.max(0, s.h)); e.style.fill = s.f; e.style.stroke = s.s || 'none'; e.setAttribute('stroke-width', s.sw || 1.5); e.setAttribute('stroke-dasharray', s.d || 'none'); }
+    else if (s.k === 'c') { e.setAttribute('cx', s.x); e.setAttribute('cy', s.y); e.setAttribute('r', s.r); e.style.fill = s.f; e.style.stroke = s.s || 'none'; e.setAttribute('stroke-width', s.sw || 1.8); }
+    else if (s.k === 't') { e.setAttribute('x', s.x); e.setAttribute('y', s.y); e.setAttribute('text-anchor', s.a || 'middle'); e.style.fill = s.f || C.ink; e.style.fontSize = (s.fs || 14) * K + 'px'; e.style.fontWeight = s.fw || 500; if (s.rot) e.setAttribute('transform', `rotate(-90 ${s.x} ${s.y})`); if (e.textContent !== s.t) e.textContent = s.t; }
+    else { const q = s.pts; e.setAttribute('d', q.length === 4 ? `M${q[0]} ${q[1]}L${q[2]} ${q[3]}` : `M${q[0]} ${q[1]}Q${q[2]} ${q[3]} ${q[4]} ${q[5]}`); e.style.fill = 'none'; e.style.stroke = s.s; e.setAttribute('stroke-width', s.sw || 2.4); e.setAttribute('stroke-dasharray', s.d || 'none'); e.setAttribute('stroke-linecap', 'round'); if (s.m) e.setAttribute('marker-end', `url(#ah-${s.m})`); else e.removeAttribute('marker-end'); } };
+  const NUM = ['x', 'y', 'w', 'h', 'r', 'op'];
+  let raf = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const render = items => {
+    const seen = new Set(); items = items.map(it => ({ ...it, id: it.k + ':' + it.id }));   /* a bar and a label may share a name */
+    items.forEach(it => { seen.add(it.id); let c = cur[it.id];
+      if (!c) { const e = mk(TAG[it.k], it.k === 't' && !it.nh ? { class: 'halo' } : {}, layer[it.l || it.k]); c = cur[it.id] = { el: e, now: { ...it, op: 0 } }; }
+      c.from = { ...c.now }; c.to = { op: 1, ...it }; c.dead = false; });
+    for (const id in cur) if (!seen.has(id)) { const c = cur[id]; c.from = { ...c.now }; c.to = { ...c.now, op: 0 }; c.dead = true; }
+    cancelAnimationFrame(raf); const t0 = performance.now(), dur = reduce ? 1 : 700;
+    const frame = now => { const p = Math.max(0, Math.min(1, (now - t0) / dur)), q = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2, mix = (a, b) => a + (b - a) * q;
+      for (const id in cur) { const c = cur[id], n = { ...c.to };
+        NUM.forEach(k => { if (typeof c.to[k] === 'number' && typeof c.from[k] === 'number') n[k] = mix(c.from[k], c.to[k]); });
+        if (c.to.pts && c.from.pts && c.to.pts.length === c.from.pts.length) n.pts = c.to.pts.map((v, i) => mix(c.from.pts[i], v));
+        c.now = n; apply(c); }
+      if (p < 1) raf = requestAnimationFrame(frame); else for (const id in cur) if (cur[id].dead) { cur[id].el.remove(); delete cur[id]; } };
+    raf = requestAnimationFrame(frame);
+  };
+  const tx = (id, x, y, t, f, o = {}) => ({ id, k: 't', x, y, t, f, ...o });
+  const rc = (id, x, y, w, h, f, o = {}) => ({ id, k: 'r', x, y, w, h, f, ...o });
+  const ln = (id, pts, s, o = {}) => ({ id, k: 'p', pts, s, ...o });
+  const ci = (id, x, y, r, f, o = {}) => ({ id, k: 'c', x, y, r, f, ...o });
+  const title = t => tx('title', 320, 24, t, C.ink, { fs: 15, fw: 600 });
+
+  /* ---- children: each dot is 10; blue = mould, filled = had an attack ---- */
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const shuf = () => { const a = [...Array(100).keys()]; for (let i = 99; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const PERM = [shuf(), shuf()], X0 = [28, 423], GY = 92, SP = 21;
+  const kids = (z, m, am, ad, name, mix, dim = () => 1) => [...Array(100)].map((_, i) => { const mo = i < m, at = mo ? i < am : i - m < ad, k = mix ? PERM[z][i] : i, col = mo ? C.ex : C.cf;
+    return ci('d' + z + '_' + i, X0[z] + (k % 10) * SP, GY + Math.floor(k / 10) * SP, 7, at ? col : C.bg, { s: col, op: dim(mo) }); }).concat([tx('p' + z, X0[z] + 94.5, 66, name, C.ink, { fw: 700, fs: 15 })]);
+  const node = (id, x, y, w, l1, l2, c, o = {}) => { const h = l2 ? 48 : 36; return [rc(id + 'b', x - w / 2, y - h / 2, w, h, o.fill || (o.dash ? C.bg : `color-mix(in srgb, ${c} 10%, var(--bg))`), { s: c, rx: 9, sw: 2, d: o.dash }), tx(id + 't', x, y + (l2 ? -3 : 5), l1, C.ink, { fw: 600, nh: 1 }), ...(l2 ? [tx(id + 'u', x, y + 15, l2, C.mute, { fs: 12.5, nh: 1 })] : [])]; };
+  const seg = (id, x, y, w, h, c, o) => rc(id, x, y, w, h, c, { rx: 3, ...o });
+  const wf = () => { const y = v => 356 - v * 5.4; return [
+    ln('b', [40, 356, 610, 356], C.mute, { sw: 1.2 }), seg('w0', 60, y(50), 105, 270, C.out), seg('w1', 200, y(50), 105, 108, C.ex), seg('w2', 340, y(30), 105, 54, C.cf), seg('w3', 480, y(20), 105, 108, C.out),
+    ln('c1', [165, y(50), 200, y(50)], C.mute, { sw: 1.2, d: '3 4' }), ln('c2', [305, y(30), 340, y(30)], C.mute, { sw: 1.2, d: '3 4' }), ln('c3', [445, y(20), 480, y(20)], C.mute, { sw: 1.2, d: '3 4' }),
+    tx('v0', 112, y(50) - 10, '50%', C.ink, { fs: 20, fw: 700 }), tx('v1', 252, y(50) - 10, '−20', C.ext, { fs: 20, fw: 700 }), tx('v2', 392, y(30) - 10, '−10', C.mute, { fs: 20, fw: 700 }), tx('v3', 532, y(20) - 10, '20%', C.ink, { fs: 20, fw: 700 }),
+    tx('l0', 112, 378, 'Low-income', C.ink, { fw: 600 }), tx('l1', 252, 378, 'Same mould', C.ink, { fw: 600 }), tx('l1b', 252, 396, 'prevalence', C.mute, { fs: 13 }), tx('l2', 392, 378, 'Same risks', C.ink, { fw: 600 }), tx('l2b', 392, 396, 'in each stratum', C.mute, { fs: 13 }), tx('l3', 532, 378, 'High-income', C.ink, { fw: 600 })]; };
+  const dag = (o = {}) => [
+    ...node('n', 96, 250, 164, 'Neighbourhood', 'low or high income', C.mute), ...node('m', 330, 250, 136, 'Mould', 'at home', C.ex), ...node('a', 552, 250, 150, 'Asthma attack', 'this year', C.out), ...node('t', 330, 106, 190, 'Near a busy road', 'traffic fumes', C.bad),
+    ln('nm', [180, 250, 257, 250], C.mute, { m: 'mute', sw: 3 }), ln('ma', [400, 250, 472, 250], C.nav, { m: 'nav', sw: 3 }), ln('nt', [118, 224, 230, 118], C.mute, { m: 'mute', sw: 3 }),
+    ln('tm', [330, 132, 330, 221], C.bad, { m: 'bad', d: '6 5' }), ln('ta', [427, 118, 534, 221], C.bad, { m: 'bad', d: '6 5' }), ln('na', [110, 276, 320, 410, 530, 278], C.mute, { m: 'mute', sw: 2, d: '3 6' }), tx('nat', 320, 366, 'everything else', C.mute, { fw: 600 })];
+  const TA = v => ({ y: '✓', n: '✕', '?': '?' })[v];
+
+  /* two bars side by side: the descriptive and the causal answer */
+  const two = (t, c0, b0, b1, h0, h1, extra, n0 = 'Crude', n1 = 'Adjusted') => { const y = v => 350 - v * 8.4, st = (id, x, a, c1, b, bl, h, h2) => [seg(id + 'a', x, y(30), 140, a * 8.4 - 3, c1), seg(id + 'b', x, y(b), 140, b * 8.4, C.cf), tx(id + 'at', x + 70, y(30 - a / 2) + 6, String(a), C.bg, { fs: 20, fw: 700, nh: 1 }), tx(id + 'bt', x + 70, y(b / 2) + 7, bl, C.bg, { fs: 18, fw: 700, nh: 1 }), tx(id + 'h', x + 70, 374, h, C.ink, { fw: 600 }), tx(id + 'i', x + 70, 393, h2, C.mute, { fs: 13 })];
+    return [title(t), ln('b', [70, 350, 570, 350], C.mute, { sw: 1.2 }), ...st('s0', 100, 20, c0, 10, b0, n0, h0), ...st('s1', 400, 10, C.ex, 20, b1, n1, h1), ...extra]; };
+  const S = {
+    1: () => { const y = v => 350 - v * 5; return [title('Children who had an asthma attack this year'),
+      ...[0, 10, 20, 30, 40, 50].flatMap(v => [ln('g' + v, [80, y(v), 560, y(v)], 'var(--grid)', { sw: 1, l: 'g' }), tx('tk' + v, 70, y(v) + 4, v + '%', C.mute, { a: 'end', fs: 12.5 })]),
+      seg('b0', 120, y(50), 120, 250, C.out), seg('b1', 310, y(20), 120, 100, C.out), tx('v0', 180, y(50) - 10, '50%', C.ink, { fs: 20, fw: 700 }), tx('v1', 370, y(20) - 10, '20%', C.ink, { fs: 20, fw: 700 }),
+      tx('l0', 180, 374, 'Low-income', C.ink, { fw: 600 }), tx('m0', 180, 393, 'neighbourhoods', C.mute, { fs: 13 }), tx('l1', 370, 374, 'High-income', C.ink, { fw: 600 }), tx('m1', 370, 393, 'neighbourhoods', C.mute, { fs: 13 }),
+      ln('rf', [240, y(50), 460, y(50)], C.nav, { sw: 1.4, d: '3 4' }), ln('br', [460, y(50), 460, y(20)], C.nav, { sw: 3 }), tx('bt', 470, y(35) - 4, 'Inequality:', C.nav, { a: 'start', fw: 700, fs: 16 }), tx('bt2', 470, y(35) + 18, '30 points', C.nav, { a: 'start', fw: 700, fs: 16 })]; },
+    2: () => [title('Blue: mould at home. Filled: had an attack.'), ...kids(0, 60, 42, 8, 'Low-income'), ...kids(1, 20, 12, 8, 'High-income'),
+      tx('u0', 122.5, 324, '60% mould', C.ext, { fs: 19, fw: 700 }), tx('u1', 517.5, 324, '20% mould', C.ext, { fs: 19, fw: 700 }), tx('q0', 122.5, 352, '50% had an attack', C.ink, { fw: 600, fs: 15 }), tx('q1', 517.5, 352, '20% had an attack', C.ink, { fw: 600, fs: 15 }), tx('md', 320, 180, 'each dot is', C.mute), tx('md2', 320, 199, '10 children', C.mute)],
+    3: () => { const y = v => 340 - v * 3.2, B = (id, x, v, c, w = 62) => [seg(id, x, y(v), w, v * 3.2, c), tx(id + 'v', x + w / 2, y(v) - 9, v + '%', C.ink, { fs: 17, fw: 700 })], lab = (id, x) => [tx(id + 'a', x, 359, 'low', C.mute, { fs: 13 })];
+      return [title('Two things differ between the groups'), tx('h1', 120, 62, '1  Composition', C.ink, { fw: 700, fs: 16 }), tx('h1b', 120, 82, 'prevalence of mould', C.mute, { fs: 13 }), tx('h2', 440, 62, '2  Stratum-specific risks', C.ink, { fw: 700, fs: 16 }), tx('h2b', 440, 82, 'risk of an attack', C.mute, { fs: 13 }),
+        ln('b', [40, 340, 200, 340], C.mute, { sw: 1.2 }), ln('b2', [260, 340, 620, 340], C.mute, { sw: 1.2 }), ...B('m0', 52, 60, C.ex), ...B('m1', 126, 20, C.ex), ...B('r0', 276, 70, C.out), ...B('r1', 350, 60, C.out), ...B('r2', 468, 20, C.out), ...B('r3', 542, 10, C.out),
+        ...[[83, 'low'], [157, 'high'], [307, 'low'], [381, 'high'], [499, 'low'], [573, 'high']].map(([x, t], i) => tx('g' + i, x, 360, t, C.ink, { fs: 13.5, fw: 600 })), tx('k1', 344, 388, 'with mould', C.ext, { fw: 700 }), tx('k2', 536, 388, 'without mould', C.mute, { fw: 700 }), tx('kk', 320, 418, 'low / high = neighbourhood income', C.mute, { fs: 13 })]; },
+    4: () => [title('Two components that add up to the total'), seg('w', 70, 90, 120, 270, C.nav), tx('wt', 130, 215, '30', C.bg, { fs: 30, fw: 700, nh: 1 }), tx('wt2', 130, 240, 'points', C.bg, { fs: 14, nh: 1, fw: 600 }), tx('wl', 130, 384, 'the inequality', C.ink, { fw: 600 }), tx('eq', 230, 236, '=', C.mute, { fs: 34 }),
+      seg('p1', 270, 90, 120, 150, C.ex, { op: .85 }), seg('p2', 270, 248, 120, 112, C.cf), tx('p1q', 330, 176, '?', C.bg, { fs: 34, fw: 700, nh: 1 }), tx('p2q', 330, 316, '?', C.bg, { fs: 34, fw: 700, nh: 1 }),
+      tx('p1t', 406, 154, 'Composition', C.ext, { a: 'start', fw: 700, fs: 16 }), tx('p1t2', 406, 176, 'more mould', C.mute, { a: 'start', fs: 14 }), tx('p2t', 406, 292, 'Rates', C.mute, { a: 'start', fw: 700, fs: 16 }), tx('p2t2', 406, 314, 'higher risk in each stratum', C.mute, { a: 'start', fs: 14 })],
+    5: () => [title('Overall risk: count the filled dots in 100 children'), ...kids(0, 60, 42, 8, 'Low-income'), ...kids(1, 20, 12, 8, 'High-income'),
+      ...[['60 × 70%', '= 42', '40 × 20%', '= 8', '50', 122.5], ['20 × 60%', '= 12', '80 × 10%', '= 8', '20', 517.5]].flatMap(([a, b, c, d, e, x], i) => [tx('ea' + i, x, 322, a + ' ' + b, C.ext, { fw: 700, fs: 15 }), tx('eb' + i, x, 346, c + ' ' + d, C.mute, { fw: 700, fs: 15 }), ln('el' + i, [x - 62, 356, x + 62, 356], C.mute, { sw: 1.2 }), tx('ec' + i, x, 384, e + ' in 100', C.ink, { fw: 700, fs: 20 })]),
+      tx('md', 320, 148, 'mould', C.ext, { fw: 700 }), tx('md2', 320, 176, '+', C.mute, { fs: 18 }), tx('md3', 320, 204, 'no mould', C.mute, { fw: 700 })],
+    6: () => [title('Low-income children: change only the composition'), ...kids(0, 60, 42, 8, 'Now'), ...kids(1, 20, 14, 16, 'With less mould'),
+      tx('u0', 122.5, 324, '60% mould', C.ext, { fs: 17, fw: 700 }), tx('u1', 517.5, 324, '20% mould', C.ext, { fs: 17, fw: 700 }), tx('ec0', 122.5, 360, '50 in 100', C.ink, { fs: 21, fw: 700 }), tx('ec1', 517.5, 360, '30 in 100', C.ink, { fs: 21, fw: 700 }), ln('sw', [250, 187, 388, 187], C.nav, { m: 'nav', sw: 3 }), tx('md', 320, 158, 'same risks,', C.mute, { fw: 600 }), tx('md2', 320, 175, 'less mould', C.mute, { fw: 600 }), tx('cn', 320, 402, 'Composition component: 20 points', C.nav, { fs: 17, fw: 700 })],
+    7: () => [title('From 50% to 20%, one component at a time'), ...wf()],
+    8: () => { const bx = (id, x, c, h, a, b1, b2, z1, z2) => [rc(id, x, 62, 270, 300, `color-mix(in srgb, ${c} 9%, var(--bg))`, { s: c, rx: 12, sw: 2 }), tx(id + 'h', x + 135, 102, h, c, { fs: 21, fw: 700, nh: 1 }), tx(id + 'a', x + 135, 146, a, C.ink, { fs: 15, fw: 600, nh: 1 }), tx(id + 'b', x + 135, 200, b1, C.ink, { nh: 1 }), tx(id + 'c', x + 135, 221, b2, C.ink, { nh: 1 }), tx(id + 'y', x + 135, 296, z1, C.ink, { fw: 700, fs: 15, nh: 1 }), tx(id + 'z', x + 135, 318, z2, C.mute, { nh: 1 })];
+      return [title('One number, two questions'), ...bx('q1', 36, C.mute, 'Descriptive', 'What accounts for it?', '20 of the 30 points:', 'the difference in mould', 'Arithmetic', 'no causal assumptions'), ...bx('q2', 334, C.nav, 'Causal', 'What if we intervened?', 'by how much would the', 'inequality shrink?', 'Causal effect', 'needs assumptions')]; },
+    9: () => [title('Causal diagram'), ...dag(), tx('fx', 330, 292, 'target factor', C.ext, { fw: 700 }), tx('cf', 440, 152, 'confounding', C.bad, { fw: 700, a: 'start' })].map(i => i.id === 'cf' ? { ...i, x: 500, y: 150 } : i),
+    10: () => { const y = v => 340 - v * 2.7, G = [[60, 20, 70, 'Crude', '+50', C.bad], [262, 15, 40, 'Away from', '+25', C.ok], [464, 65, 90, 'Near a', '+25', C.ok]], sub = ['all homes', 'busy roads', 'busy road'];
+      return [title('Risk of an attack, low-income children'), ln('b', [40, 340, 620, 340], C.mute, { sw: 1.2 }), ...G.flatMap(([x, a, b, t, d, c], i) => [seg('n' + i, x, y(a), 58, a * 2.7, C.cf), seg('m' + i, x + 66, y(b), 58, b * 2.7, C.ex), tx('nv' + i, x + 29, y(a) - 8, a + '%', C.ink, { fs: 16, fw: 700 }), tx('mv' + i, x + 95, y(b) - 8, b + '%', C.ink, { fs: 16, fw: 700 }), tx('t' + i, x + 62, 384, t, C.ink, { fw: 600 }), tx('s' + i, x + 62, 402, sub[i], C.ink, { fw: 600 }), tx('d' + i, x + 62, 58, d, c, { fs: 21, fw: 700 }), tx('na' + i, x + 29, 359, 'no mould', C.mute, { fs: 13 }), tx('ma' + i, x + 95, 359, 'mould', C.ext, { fs: 13, fw: 600 })])]; },
+    11: () => two('If low-income homes had the same prevalence of mould', C.bad, '10 left', '20 left', '40% × 50 = 20', '40% × 25 = 10', [tx('mid', 320, 160, 'half was due', C.bad, { fw: 700 }), tx('mid2', 320, 179, 'to traffic', C.bad, { fw: 700 }), tx('tp', 320, 78, 'inequality now: 30 points', C.mute, { fw: 600 })]),
+    12: () => { const R = [['1', 'Exchangeability', 'Are children with and without mould comparable?'], ['2', 'Positivity', 'Do both kinds of home exist in each stratum?'], ['3', 'Consistency', 'Is the intervention well defined?'], ['4', 'No interference', 'Could one repair affect other children?']];
+      return [title('Is the causal interpretation justified?'), ...R.flatMap(([n, a, b], i) => { const y = 92 + i * 82; return [ci('nc' + i, 66, y, 19, C.nav), tx('nn' + i, 66, y + 6, n, C.bg, { fw: 700, fs: 17, nh: 1 }), tx('na' + i, 104, y - 5, a, C.ink, { a: 'start', fw: 700, fs: 17 }), tx('nb' + i, 104, y + 18, b, C.mute, { a: 'start' }), ...(i < 3 ? [ln('nl' + i, [40, y + 41, 600, y + 41], C.line, { sw: 1 })] : [])]; })]; },
+    13: () => { const y = v => 330 - v * 8; return [title('Emergency visit or hospital stay, months 6 to 12'), ln('b', [90, 330, 550, 330], C.mute, { sw: 1.2 }), seg('b0', 140, y(28.1), 130, 224.8, C.cf), seg('b1', 370, y(10), 130, 80, C.ex), tx('v0', 205, y(28.1) - 10, '28%', C.ink, { fs: 21, fw: 700 }), tx('v1', 435, y(10) - 10, '10%', C.ink, { fs: 21, fw: 700 }), tx('l0', 205, 354, 'Control', C.ink, { fw: 600 }), tx('l1', 435, 354, 'Home repairs', C.ink, { fw: 600 }), tx('src', 320, 414, 'Real data: Kercsmar et al. (2006), 62 children', C.mute, { fs: 13 })]; },
+    14: () => two('One inequality of 30 points, two answers', C.ex, '10 other', '20 remain', 'accounted for by mould', 'removed by repairs', [], 'Descriptive', 'Causal'),
+    15: () => { const y = v => 340 - v * 7.4, B = [[20, 14, 'Low-income', 'risks'], [12, 22, 'High-income', 'risks'], [16, 18, 'Average', 'Kitagawa']];
+      return [title('Composition component, by reference group'), ln('b', [50, 340, 590, 340], C.mute, { sw: 1.2 }), ...B.flatMap(([a, b, t, u], i) => { const x = 75 + i * 180; return [seg('a' + i, x, y(34), 130, a * 7.4 - 3, C.ex), seg('r' + i, x, y(b), 130, b * 7.4, C.cf), tx('at' + i, x + 65, y(34 - a / 2) + 7, String(a), C.bg, { fs: 22, fw: 700, nh: 1 }), tx('rt' + i, x + 65, y(b / 2) + 7, String(b), C.bg, { fs: 22, fw: 700, nh: 1 }), tx('t' + i, x + 65, 364, t, C.ink, { fw: 700 }), tx('u' + i, x + 65, 383, u, C.mute, { fs: 13 })]; }), tx('kk', 210, 418, '■ composition', C.ext, { fw: 700 }), tx('kk2', 400, 418, '■ rates', C.mute, { fw: 700 }), tx('tp', 320, 62, 'the inequality is 34 points each time', C.mute, { fs: 13 })]; },
+    16: () => { const x = v => 90 + v * 500, y = v => 362 - v * 4; return [title('One regression line per group'),
+      ...[0, 20, 40, 60, 80].flatMap(v => [ln('gy' + v, [84, y(v), 600, y(v)], 'var(--grid)', { sw: 1, l: 'g' }), tx('ty' + v, 74, y(v) + 4, v + '%', C.mute, { a: 'end', fs: 12.5 })]), ln('axx', [84, 362, 600, 362], C.mute, { sw: 1.2 }), ...[0, .2, .6, 1].map(v => tx('tx' + v * 10, x(v), 382, Math.round(v * 100) + '%', C.mute, { fs: 12.5 })), tx('xl', 340, 410, 'Prevalence of mould', C.ink), tx('yl', PH ? 20 : 26, 200, 'Risk of an attack', C.ink, { rot: 1 }),
+      ln('lL', [x(0), y(20), x(1), y(70)], C.nav, { sw: 3 }), ln('lH', [x(0), y(10), x(1), y(60)], C.cf, { sw: 3 }), tx('lLt', x(.83), y(61.5) - 16, 'low-income', C.nav, { fw: 700, a: 'end' }), tx('lHt', x(.85), y(52.5) + 32, 'high-income', C.mute, { fw: 700 }),
+      ln('e1', [x(.6), y(50), x(.6), y(30)], C.ex, { sw: 5 }), ln('e0', [x(.6), y(30), x(.2), y(30)], C.ex, { sw: 1.6, d: '4 4' }), ln('e2', [x(.2), y(30), x(.2), y(20)], C.mute, { sw: 5 }), ci('p0', x(.6), y(50), 8, C.nav, { s: C.bg }), ci('p1', x(.2), y(30), 8, C.bg, { s: C.nav, sw: 3 }), ci('p2', x(.2), y(20), 8, C.cf, { s: C.bg }),
+      tx('e1t', x(.6) + 12, y(32) + 2, 'explained: 20', C.ext, { a: 'start', fw: 700 }), tx('e2t', x(.2) + 12, y(20) + 30, 'unexplained: 10', C.mute, { a: 'start', fw: 700 })]; },
+    17: () => { const y = v => 356 - v * 9, P = [['Mould', 'difference 40% × 25 points', C.ex], ['Traffic', 'difference 20% × 50 points', C.bad], ['Unexplained', 'not accounted for by either', C.cf]]; return [title('30 points = 10 + 10 + 10'), ln('b', [80, 356, 260, 356], C.mute, { sw: 1.2 }), ...P.flatMap(([a, b, c], i) => { const t = 30 - i * 10; return [seg('s' + i, 100, y(t), 140, 87, c), tx('sv' + i, 170, y(t - 5) + 7, '10', C.bg, { fs: 24, fw: 700, nh: 1 }), tx('sa' + i, 266, y(t - 5) - 3, a, i === 0 ? C.ext : i === 1 ? C.bad : C.mute, { a: 'start', fw: 700, fs: 17 }), tx('sb' + i, 266, y(t - 5) + 18, b, C.mute, { a: 'start', fs: 13 })]; }), tx('lz', 170, 380, 'the inequality', C.ink, { fw: 600 })]; },
+    18: () => { const X = [320, 440, 560], R = [['Age', 'yny'], ['Mould', 'nyn'], ['Traffic', 'nny']], H = [['Allowable?', ''], ['Intervene', 'on it?'], ['Adjust for it', 'in the model?']], M = { y: ['✓', C.ok], n: ['✕', C.cf] };
+      return [title('Three variables, three roles'), ...H.flatMap(([a, b], i) => [tx('ha' + i, X[i], b ? 74 : 83, a, C.ink, { fw: 600, fs: PH ? 12.5 : 14 }), ...(b ? [tx('hb' + i, X[i], 93, b, C.ink, { fw: 600, fs: PH ? 12.5 : 14 })] : [])]), ln('hl', [40, 112, 620, 112], C.mute, { sw: 1.2 }),
+        ...R.flatMap(([a, m], r) => { const y = 158 + r * 84; return [tx('ra' + r, 56, y - 2, a, C.ink, { a: 'start', fw: 700, fs: 17 }), tx('rb' + r, 56, y + 19, ['allowable covariate', 'target factor', 'confounder'][r], C.mute, { a: 'start', fs: 13 }), ...[...m].flatMap((c, i) => [ci('rc' + r + i, X[i], y, 15, M[c][1]), tx('rm' + r + i, X[i], y + 6, M[c][0], C.bg, { fw: 700, fs: 16, nh: 1 })]), ln('rl' + r, [40, y + 42, 620, y + 42], C.line, { sw: 1 })]; })]; },
+    19: () => { const x = v => 150 + (v - .5) * 158, R = [['Unadjusted', 2.26, 1.56, 3.26, C.bad], ['Hardship balanced', 1.47, 1.05, 2.05, C.ex], ['All measured factors', 1.18, .87, 1.6, C.nav]];
+      return [title('Asthma readmission: hazard ratio, African American vs white'), ln('one', [x(1), 60, x(1), 352], C.mute, { sw: 1.6, d: '4 5' }), ...R.flatMap(([t, v, lo, hi, c], i) => { const y = 108 + i * 92; return [tx('t' + i, 40, y - 24, t, C.ink, { a: 'start', fw: 700, fs: 15 }), ln('c' + i, [x(lo), y, x(hi), y], c, { sw: 3 }), ci('p' + i, x(v), y, 9, c, { s: C.bg }), tx('v' + i, x(hi) + 12, y + 6, String(v), C.ink, { a: 'start', fw: 700, fs: 18 })]; }),
+        tx('o', x(1), 372, '1 = no difference', C.mute, { fs: 13 }), tx('src', 320, 410, 'Real data: Beck et al. (2016), with 95% intervals', C.mute, { fs: 13 })]; },
+    20: () => { const R = [['✓', 'Inequality', '30 points (50% vs 20%)'], ['✓', 'Composition', 'mould: 60% vs 20%'], ['✓', 'Descriptive', '20 composition + 10 rates'], ['✓', 'Causal', '10 less, 20 remaining (95% CI 15 to 26)'], ['?', 'Exchangeability', 'justify: any confounders besides traffic?'], ['?', 'Positivity', 'justify: mould-free homes near busy roads?'], ['?', 'Consistency', 'justify: what exactly is the repair?'], ['?', 'No interference', 'justify: do repairs affect other homes?']];
+      return [title('Report card for our example'), ...R.flatMap(([m, a, b], i) => { const y = 66 + i * 45, ok = m === '✓'; return [ci('cc' + i, 48, y - 5, 13, ok ? C.ok : C.gold), tx('cm' + i, 48, y + 1, m, ok ? C.bg : '#1d2430', { fw: 700, fs: 15, nh: 1 }), tx('ca' + i, 76, PH ? y - 10 : y, a, C.ink, { a: 'start', fw: 700, fs: 14.5 }), tx('cb' + i, PH ? 76 : 226, PH ? y + 10 : y, b, PH ? C.mute : C.ink, { a: 'start', fs: PH ? 13 : 14 }), ln('cl' + i, [30, y + 18, 610, y + 18], C.line, { sw: 1 })]; }), tx('cz', 200, 428, '✓ from the data', C.ok, { fs: 13, fw: 700 }), tx('cz2', 430, 428, '? has to be justified', C.gt, { fs: 13, fw: 700 })]; },
+  };
+  render(S[1]());
+  const steps = [...document.querySelectorAll('.step')];
+  const nav = document.getElementById('stepnav'), prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count');
+  let curStep = -1;
+  const follow = () => { const b = document.getElementById('parts'), a = b.querySelector('[aria-current]'); if (a && b.scrollWidth > b.clientWidth) b.scrollTo({ left: a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
+  const update = i => {
+    if (i === curStep) return; curStep = i;
+    steps.forEach((x, k) => x.classList.toggle('on', k === i));
+    render(S[+steps[i].dataset.step]());
+    const core = 14; count.textContent = i < core ? `${i + 1} of ${core}` : `Extra ${i + 1 - core} of ${steps.length - core}`;
+    document.querySelectorAll('#parts a').forEach(a => a.dataset.part === steps[i].dataset.part ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')); follow();
+    document.getElementById('capSim').style.visibility = /^(mould-trial|real-study)$/.test(steps[i].id) ? 'hidden' : '';
+    prev.disabled = i === 0; next.disabled = i === steps.length - 1;
+  };
+  /* current step = the last card that has reached the reading area (below the chart on phones, mid-screen otherwise) */
+  let tick = 0; const spy = () => { tick = 0; const phone = matchMedia('(max-width:820px)').matches, top = document.getElementById('parts').offsetHeight + (phone ? document.querySelector('.figure').offsetHeight : 0), y = phone ? top + (innerHeight - top) * .4 : innerHeight / 2; let n = 0;
+    steps.forEach((st, i) => { if ((phone ? st.querySelector('.card') : st).getBoundingClientRect().top <= y) n = i; }); update(n); };
+  const ask = () => { if (!tick) tick = requestAnimationFrame(spy); };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); setTimeout(spy, 0);
+  const live = new Set();
+  const navIO = new IntersectionObserver(entries => { entries.forEach(en => en.isIntersecting ? live.add(en.target) : live.delete(en.target)); nav.classList.toggle('show', live.size > 0); }, { rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach(st => navIO.observe(st));
+  const go = i => { i = Math.max(0, Math.min(steps.length - 1, i)); land(steps[i]); };
+  /* put a card in the space that is really free: below the pinned bar, and below the chart on phones */
+  const bar = document.getElementById('parts'), fig = document.querySelector('.figure');
+  function land(st, now) {
+    const c = st.querySelector('.card'), r = c.getBoundingClientRect(), phone = matchMedia('(max-width:820px)').matches, top = bar.offsetHeight + (phone ? fig.offsetHeight : 0), room = innerHeight - top - 70;
+    scrollTo({ top: r.top + scrollY - top - Math.max(14, phone ? 14 : (room - r.height) / 2), behavior: now || reduce ? 'auto' : 'smooth' });
+  }
+  bar.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); land(document.querySelector(a.getAttribute('href'))); });
+  const jump = () => { const st = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (st && st.classList.contains('step')) land(st, true); };
+  addEventListener('hashchange', jump); if (location.hash) { addEventListener('load', () => setTimeout(jump, 60)); }
+  prev.addEventListener('click', () => go(curStep - 1));
+  next.addEventListener('click', () => go(curStep + 1));
+  document.addEventListener('keydown', e => {
+    if (!nav.classList.contains('show') || e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(curStep + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(curStep - 1); }
+  });
+
+}
+
+</script>
+<script>
+document.getElementById('totop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+</script>
+<script>
+/* quick checks */
+document.querySelectorAll('.chk').forEach(c => { const bs = [...c.querySelectorAll('button')], w = c.querySelector('.ckw'), a = +c.dataset.a; bs.forEach((b, i) => b.addEventListener('click', () => { const ok = i === a; bs.forEach(x => x.classList.remove('no')); if (ok) b.classList.add('yes'); else b.classList.add('no'); w.innerHTML = ok ? '<b class="y">Yes.</b> ' + w.dataset.w : '<b class="x">Not quite.</b> Try another.'; })); });
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["ineq", "Inequality", "A difference in health between population groups. Also called a disparity. Here, the difference in the risk of an asthma attack between children in low- and high-income neighbourhoods."], ["pp", "Percentage points", "The unit for the difference between two percentages. Going from 20% to 50% is an increase of 30 percentage points. We shorten this to “points”."], ["rd", "Risk difference", "The risk in one group minus the risk in another. If 50% of one group and 20% of the other have the outcome, the risk difference is 30 percentage points."], ["decomp", "Decomposition", "Splitting a difference between two groups into components that add up to the total difference."], ["comp", "Composition", "How a population is distributed across the categories of a factor. Here, the prevalence of mould. The composition component is the part of the inequality that comes from this distribution differing between the groups."], ["rates", "Stratum-specific risks", "The risk of the outcome within each category (stratum) of a factor. Here, the risk of an attack among children with mould, and among children without it."], ["ratec", "Rate component", "The part of the inequality that comes from differences in the outcome within the same stratum. The name comes from Kitagawa, who worked with rates. In our example they are risks."], ["strat", "Stratum (plural: strata)", "A category of a factor. Here there are two strata of mould: children with mould at home and children without it."], ["kitagawa", "Kitagawa decomposition", "Splits a difference between two overall rates (or risks) into a composition component and a rate component. Each difference is weighted by the average of the two groups. Published by Evelyn Kitagawa in 1955."], ["wavg", "Weighted average", "An average in which some values count for more. A group’s overall risk is the average of its stratum-specific risks, weighted by the proportion of the group in each stratum."], ["std", "Standardization", "Calculating what a group’s overall risk would be if it had a different composition but kept its own stratum-specific risks. Age-standardized mortality rates are the best-known example."], ["desc", "Descriptive decomposition", "Shows how much of an inequality is accounted for by the difference in a factor. It is arithmetic. It doesn’t say what would happen if the factor were changed."], ["cdec", "Causal decomposition", "Estimates how much an inequality would shrink if an intervention changed the distribution of a factor. It needs the factor’s causal effect, and assumptions."], ["target", "Target factor", "The factor we imagine intervening on. Here, mould at home."], ["reduct", "Inequality reduction", "How much the inequality would shrink under the intervention. Jackson & VanderWeele (2018) call it the disparity reduction."], ["remain", "Inequality remaining", "The inequality that would still exist after the intervention. Jackson & VanderWeele (2018) call it the residual disparity."], ["effect", "Causal effect", "How much the risk of the outcome would change if we changed the factor. It equals the crude risk difference only when there is no confounding or other bias."], ["confounding", "Confounding", "Bias from a common cause of the factor and the outcome. Here, living near a busy road leads to both mould and asthma attacks, so the crude risk difference for mould is too large."], ["crude", "Crude", "Before adjusting for anything else."], ["bias", "Bias", "The difference between what a study estimates and the truth that is not due to chance. A larger sample doesn’t remove it."], ["adjust", "Adjusting", "Removing confounding by comparing people with the same value of the confounder, for example by stratifying or with a regression model."], ["exch", "Exchangeability", "After adjusting, people with and without the factor are comparable: they would have had the same risk if they had had the same exposure. Also called no unmeasured confounding."], ["positivity", "Positivity", "In every stratum we adjust for, there are people with the factor and people without it. If every home near a busy road had mould, we couldn’t estimate the risk without it there. Also called overlap."], ["consist", "Consistency", "The intervention is well defined, and the exposure we observed corresponds to it. “Removing mould” has to mean the same thing in every home."], ["interf", "No interference", "One person’s exposure doesn’t affect another person’s outcome. When it does, this is also called spillover."], ["dag", "Causal diagram (DAG)", "A directed acyclic graph: arrows show which variables cause which. Used to identify confounders and decide what to adjust for."], ["regr", "Regression", "A model that estimates how an outcome changes with one variable while holding the others constant."], ["coef", "Coefficient", "In a regression, the change in the outcome for a one-unit increase in a variable. For mould (yes or no) in a linear model, it is the risk difference."], ["gcomp", "Regression standardization (g-computation)", "Fit a model for the outcome, use it to predict each person’s risk under the intervention, and average the predictions."], ["ob", "Oaxaca–Blinder decomposition", "A decomposition based on regression. The explained part is the difference in the mean of each factor times its coefficient. The unexplained part is the rest. Published by Ronald Oaxaca and Alan Blinder, separately, in 1973."], ["expl", "Explained part", "In Oaxaca–Blinder, the part of the inequality accounted for by differences in the factors in the model. It corresponds to the composition component. “Explained” is meant statistically, not causally."], ["unexpl", "Unexplained part", "In Oaxaca–Blinder, the part left over. It corresponds to the rate component. It can reflect unmeasured factors, associations that differ between groups, or bias. It doesn’t measure discrimination by itself."], ["refg", "Reference group", "The group whose stratum-specific risks (or coefficients) are used to weight the difference in composition. The answer changes with this choice when the risk difference for the factor differs between the groups."], ["inter", "Effect measure modification", "When the risk difference for a factor is not the same in both groups. For example, 50 points in one group and 30 in the other. Also called heterogeneity, or a statistical interaction."], ["within", "Between and within places", "A decomposition in which the strata are places, such as hospitals or regions. The between component reflects which places each group uses (composition). The within component reflects different outcomes in the same place."], ["three", "Three-component decomposition", "Reports the overlap between the composition and rate components separately, as an interaction component."], ["boot", "Bootstrap", "A way to get a confidence interval: resample the data many times, repeat the whole analysis each time, and see how much the estimate varies."], ["ci", "95% confidence interval (CI)", "The range of values reasonably compatible with the data. A wide interval means an imprecise estimate. It reflects random error, not bias."], ["sens", "Sensitivity analysis", "Repeating an analysis under different assumptions, such as an unmeasured confounder of a given strength, to see how much the conclusion changes."], ["allow", "Allowable covariate", "A characteristic, such as age, whose contribution to a difference we do not consider unfair. We compare people of the same age before measuring the inequality. This is a value judgement, so it should be stated."], ["mediation", "Mediation analysis", "Estimates how much of the effect of an exposure on an outcome operates through an intermediate variable (the mediator)."], ["pscore", "Weighting", "Giving some people more weight and others less, so that the groups have the same distribution of measured characteristics. It is another way to standardize."], ["hr", "Hazard ratio", "Compares how quickly an event occurs in two groups. A hazard ratio of 2 means it occurs at twice the rate; 1 means no difference."], ["itt", "Intention-to-treat", "Comparing people by the group they were randomized to, whether or not they received the intervention."], ["level", "Levelling down", "Reducing an inequality by making the better-off group worse off, instead of making the worse-off group better off."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+    say(g[1] + ': ' + g[2]);
+  });
+
+  /* Screen readers: announce a definition when it opens. Esc closes the one you're in. */
+  var live = document.createElement('div');
+  live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+  document.body.appendChild(live);
+  function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 60); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var a = document.activeElement, d = a && a.closest && a.closest('.tmdef'), b = d && d.previousTermBtn;
+    if (!d && a && a.classList && a.classList.contains('tm') && a.getAttribute('aria-expanded') === 'true') {
+      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+      d = host.querySelector(':scope > .tmdef[data-t="' + b.getAttribute('data-t') + '"]');
+    }
+    if (!d) return;
+    d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    e.preventDefault();
+  });
+})();
+</script>
+<style id="a11y-fixes">
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* contrast */
+.question .ql{color:#f1e6ff}
+.tmhint{opacity:1}
+.tc{color:light-dark(#697180,#8d98ab)}
+.copy{color:light-dark(#6d7481,#9aa6b8);opacity:1}
+.step .c0{color:light-dark(#6a45b0,var(--c0))}
+.step .cfw{color:light-dark(#666d7c,var(--cf))}
+.step .qc,.step .qcn,.dt td.qc,.dd td.qc{color:light-dark(#a7590f,#f0a55a)}
+.step .ex,.dt td.ex,.dd td.ex{color:light-dark(#6a45b0,#b49ced)}
+.seg2 button.bad[aria-pressed=true],.seg2 button.good[aria-pressed=true]{color:light-dark(#fff,#13101c)}
+/* a step you tab into is shown at full strength */
+.step:focus-within .card{opacity:1}
+/* keyboard-scrollable boxes */
+pre[tabindex]:focus-visible,dl[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<style>
+header{padding-bottom:4px!important}
+.parts{position:sticky;top:0;z-index:15;display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin:0;padding:8px 16px;background:var(--navy);box-shadow:0 8px 14px -12px rgba(0,0,0,.45)}
+.parts a{flex:none;white-space:nowrap;transition:background .2s,color .2s}.parts a:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+@media(max-width:820px){.parts{padding:6px 12px}.figure{padding-top:6px!important}}
+@media(max-width:700px){.parts{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.parts::-webkit-scrollbar{display:none}}
+@media(min-width:821px){.figure{top:50px;height:calc(100vh - 50px)}.figure svg{max-height:calc(100vh - 200px)}}@media(max-width:820px){.figure{top:46px}}
+@media(prefers-reduced-motion:reduce){.parts a{transition:none}}
+.parts a{display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;font-size:.88rem;font-weight:500;padding:4px 14px 4px 5px;min-height:34px;border-radius:999px;background:rgba(0,0,0,.18)}
+.parts a:hover{background:rgba(0,0,0,.32)}.parts a[aria-current]{background:#fff;color:var(--navy)}
+.parts .pn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);font-weight:700;font-size:.8rem}.parts a[aria-current] .pn{background:var(--navy);color:#fff}
+.step{scroll-margin-top:60px}
+.step .tk{border-left:4px solid var(--navy);padding:2px 0 2px 12px;font-weight:500}
+.chk{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:12px 0 10px;font-size:.95rem}.chk p{margin:0}
+.cko{display:grid;gap:6px;margin-top:8px}.cko button{font:inherit;text-align:left;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:7px 12px;min-height:40px;cursor:pointer}
+.cko button:hover{border-color:var(--navy)}.cko button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.cko .yes{border-color:var(--okc);background:color-mix(in srgb,var(--okc) 12%,var(--bg))}.cko .no{opacity:.6;text-decoration:line-through}
+.ckw:not(:empty){margin-top:8px!important}.ckw .y{color:var(--okc)}.ckw .x{color:var(--maroon)}
+@media(max-width:820px){.parts a{font-size:.8rem;padding:3px 11px 3px 4px}}
+.step .eq{text-align:center;font-weight:500}.step ol.asl b,.step ul.defs b{font-weight:600}</style>
+<style id="iv-theme">
+/* Decomposition analysis: purple pages; figures keep the Epi Lab colours */
+:root{--inst:#e8b500;--outc:light-dark(#0e7c72,#5fc4b8)}
+#chart,#dots,.legend,.fl{--blue:light-dark(#3a7dc9,#6fa8ec);--accent:light-dark(#083d7a,#cfe2fb);--navy:light-dark(#0b4f9c,#6fa8ec)}
+.ivtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 4px}.ivtop .ivt{margin:0;font-size:1.08rem;font-weight:700;line-height:1.3;color:#fff}.ivtop .home{position:static!important;float:none!important;margin:0!important;white-space:nowrap}@media(max-width:420px){.ivtop{gap:8px}.ivtop .ivt{font-size:.98rem}.ivtop .home{font-size:.8rem}}
+.intro h1.hubt{font-size:clamp(24px,3vw,34px);margin:6px 0 4px;color:#fff}.intro .sub{color:#eadfff;font-size:1rem;margin:0 auto}
+header a:focus-visible{outline-color:#fff}
+.tm{text-align:left}
+header .question{background:rgba(0,0,0,.18)}header .home{color:#fff}.question .ql{color:#f1e6ff}
+.defbox{border:1.5px solid var(--navy);border-radius:10px;background:var(--bg);padding:10px 14px;margin:0 0 12px}
+.defbox p{margin:0 0 4px!important}.defbox p:last-child{margin:0!important}
+.defbox .dbk{font-weight:700;color:var(--accent)}
+.defbox .dbe{font-size:.92em}
+@media(max-width:420px){.tabs{gap:2px}.tabs a{padding:6px 8px;font-size:.8rem}}@media(max-width:385px){.tabs{gap:0}.tabs a{padding:6px 5px;font-size:.78rem}}
+</style>
+<script>
+document.querySelectorAll('details.gloss>dl.gl').forEach(function (d) {
+  var c = document.createElement('p'); c.className = 'glmore'; c.setAttribute('aria-hidden', 'true'); d.after(c);
+  function up() { var more = d.scrollHeight - d.clientHeight, end = d.scrollTop >= more - 4; c.hidden = more < 8; c.classList.toggle('end', end); c.textContent = end ? 'End of list' : 'Scroll for more \u2193'; }
+  d.addEventListener('scroll', up, { passive: true }); d.parentNode.addEventListener('toggle', up); addEventListener('resize', up); up();
+});
+</script>
+</body>
+</html>

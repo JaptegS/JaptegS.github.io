@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://japteg.com/dec-code.html">
+<title>Decomposition analysis in R · Japteg Singh</title>
+<meta name="description" content="Decomposition analysis in R, step by step: Kitagawa, standardization, causal decomposition with regression standardization, bootstrap intervals, Oaxaca–Blinder and sensitivity analysis, with made-up data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=Fira+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the hands-on simulator: McGill blue band, Fira Sans, blue = exposed series, gold = policy, maroon = threats */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13101c);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#5b3a9e,#45297d);--blue:light-dark(#8a63d2,#b49ced);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#f5f1fc,#211a33);--line:light-dark(#ded8ea,#3d3353);--grid:light-dark(#efecf5,#221c31);--cf:light-dark(#6b7383,#a3adbd);--accent:light-dark(#4a2d85,#e4d9fa);--c0:light-dark(#8a63d2,#b49ced)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(5vw,16px) 34px}
+.top{display:flex;justify-content:space-between;gap:16px;font-size:.9rem;margin-bottom:26px}
+.top a{color:#fff;text-decoration:none;font-weight:500;opacity:.9}
+.top a:hover{opacity:1;text-decoration:underline}
+.site{margin:0 0 8px;font-size:.95rem;font-weight:700}
+.site a{color:#fff;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.25);margin:0 0 18px}
+.tabs a{color:#e4d9fa;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:.92rem;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+:root[data-theme=dark] .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}}
+.mode{display:flex;justify-content:center;margin:0 0 26px}
+.mode a{font-weight:500;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.6);padding:6px 18px;min-height:40px;display:inline-flex;align-items:center}
+.mode a:first-child{border-radius:999px 0 0 999px}
+.mode a:last-child{border-radius:0 999px 999px 0;border-left:0}
+.mode a[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+.mode a:not([aria-current]):hover{background:rgba(255,255,255,.12)}
+@media(max-width:600px){.tabs a{padding:6px 10px;font-size:.82rem}}
+.intro{max-width:780px;margin:0 auto;text-align:center}
+.intro .k{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.intro h1{font-weight:700;font-size:clamp(28px,4.6vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+.intro p{color:#e4d9fa;margin:0 auto;max-width:620px}
+.intro .hint{margin-top:22px;font-size:.85rem;color:#e4d9fa}
+
+.intro h1{margin-bottom:22px}
+.question{background:rgba(255,255,255,.1);border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:16px 22px;text-align:left;max-width:680px;margin:0 auto}
+.question .ql{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.intro .question p{color:#fff;font-size:clamp(19px,2.3vw,23px);line-height:1.35;font-weight:500;margin:0;max-width:none}
+.intro .how{margin-top:16px;font-size:.95rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+header{position:relative}
+.home{position:absolute;right:max(2vw,16px);top:12px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:500;text-decoration:none;z-index:2}
+.home:hover{color:#fff;text-decoration:underline}
+@media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
+
+/* ---------- shared header for Learn it and Try it ---------- */
+header{padding:6px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 8px}
+.intro{max-width:1200px;margin:0 auto;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.intro .mode{display:flex;justify-content:center;margin:0 0 10px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.intro .question{display:inline-flex;gap:14px;align-items:baseline;max-width:100%;margin:0 auto;padding:8px 18px;text-align:left;border-left-width:5px;border-radius:0 10px 10px 0}
+.intro .question .ql{display:inline;margin:0;white-space:nowrap;font-size:.7rem}
+.intro .question p{font-size:clamp(14px,1.25vw,16px);line-height:1.4;font-weight:500;max-width:none}
+.intro .how{margin:10px auto 0;font-size:.88rem}
+@media(max-width:760px){.intro .question{display:block}.intro .question .ql{display:block;margin:0 0 2px}}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.intro .mode{margin-top:6px}
+/* ---------- Code it ---------- */
+.mode a+a{border-left:0}
+.intro .question{margin-bottom:2px}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1180px;margin:0 auto;padding:34px max(3vw,16px) 80px}
+.toc{position:sticky;top:20px;align-self:start;font-size:.9rem}
+.toc-k{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.toc ol{list-style:none;margin:0 0 20px;padding:0;counter-reset:s}
+.toc li{counter-increment:s}
+.toc a{display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.3}
+.toc a::before{content:counter(s);font-weight:700;color:var(--mute);min-width:1.1em}
+.toc a:hover{background:var(--panel)}
+.toc a[aria-current]{background:var(--panel);color:var(--accent);font-weight:500;box-shadow:inset 3px 0 0 var(--accent)}
+.toc a[aria-current]::before{color:var(--accent)}
+.dl{display:flex;flex-direction:column;gap:8px}
+.dl.inline{display:none;flex-direction:row;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font:inherit;font-size:.88rem;font-weight:500;cursor:pointer;background:var(--bg);color:var(--accent);border:1px solid var(--line);padding:8px 16px;border-radius:999px;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn:focus-visible,.copy:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:820px}
+.lead p{margin:0 0 10px;font-size:1.02rem}
+.small{font-size:.88rem;color:var(--mute)}
+.step{padding:34px 0 10px;border-top:1px solid var(--line);margin-top:30px;scroll-margin-top:10px}
+.step h2{display:flex;align-items:center;gap:12px;font-size:1.4rem;line-height:1.2;margin:0 0 12px}
+.step h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--navy);color:#fff;font-size:1rem}
+.step h3{font-size:1.02rem;margin:26px 0 6px}
+.step p{margin:0 0 12px}
+code{font-family:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+p code,td code,th code{background:var(--panel);padding:1px 5px;border-radius:4px}
+.code{position:relative;margin:12px 0 0}
+.code pre{margin:0;background:light-dark(#f9f7fc,#100c19);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.86rem;line-height:1.55}
+.code pre code{font-size:inherit;background:none;padding:0}
+.code+.code{margin-top:10px}
+.copy{position:absolute;top:8px;right:8px;font:500 .74rem "Fira Sans",system-ui,sans-serif;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer;opacity:.85}
+.copy:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+.copy.ok{color:light-dark(#1f7a4a,#6fd3a0);border-color:currentColor}
+.tc{color:light-dark(#6b7383,#8d98ab);font-style:italic}
+.ts{color:light-dark(#1f7a4a,#7fd6a4)}
+.tn{color:light-dark(#9b2b5a,#f08bb4)}
+.tk{color:light-dark(#7a3fb0,#c79bf0);font-weight:500}
+.tf{color:light-dark(#5b3a9e,#c3aef2)}
+.to{color:light-dark(#9b6a00,#e8b500)}
+.out{margin:0 0 4px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:8px 16px 12px;background:var(--bg)}
+.code:has(+.out) pre{border-radius:10px 10px 0 0}
+.out .ol{display:block;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.out pre{margin:0;font:400 .84rem/1.5 "Fira Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;color:var(--ink)}
+.fig{margin:0 0 4px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:10px;background:#fff}
+.code:has(+.fig) pre{border-radius:10px 10px 0 0}
+.fig img{display:block;width:100%;height:auto}
+.note{background:var(--panel);border-left:5px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0 0!important;font-size:.95rem}
+.eq{font-family:"STIX Two Text","Cambria Math",serif;font-size:1.25rem;text-align:center;background:var(--panel);border-radius:10px;padding:10px;margin:0 0 4px!important}
+table.vars,table.read{border-collapse:collapse;width:100%;margin:4px 0 6px;font-size:.93rem}
+table.vars th,table.read th{text-align:left;white-space:nowrap;padding:7px 16px 7px 0;vertical-align:top;font-weight:500;width:1%}
+table.vars td,table.read td{padding:7px 0;border-bottom:1px solid var(--line)}
+table.vars th,table.read th{border-bottom:1px solid var(--line)}
+table.read{margin-top:14px}
+.end{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;text-align:center}
+.end .btn{margin-left:10px}
+@media(max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-top:22px}
+  .toc{display:none}
+  .dl.inline{display:flex}
+}
+@media(max-width:600px){.code pre{font-size:.8rem;padding:12px}.step h2{font-size:1.2rem}}
+
+details.more{margin:14px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.93rem}
+details.more summary{cursor:pointer;list-style:none;padding:10px 16px;font-weight:500;color:var(--accent);display:flex;gap:10px;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;border:1px solid currentColor;font-size:.9rem;line-height:1}
+details.more[open] summary::before{content:"−"}
+details.more summary:hover{background:var(--panel);border-radius:10px}
+details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+details.more>ul,details.more>p{margin:0 16px 10px}
+details.more>ul{padding-left:18px}
+details.more li{margin:0 0 6px}
+details.more[open]{background:var(--panel)}
+.toc li.opt a::before{content:"+"}
+.step.optional h2 .n{background:var(--line);color:var(--ink)}
+details.fx{margin-top:14px}
+details.fx .code{margin:0 14px 12px}
+details.fx>p{font-size:.88rem;color:var(--mute)}
+
+</style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
+<style>
+details.gloss>dl.gl{max-height:22rem;overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+details.gloss>.glmore{margin:0!important;padding:7px 0 9px;text-align:center;font-size:.85rem!important;font-weight:600;color:var(--accent);border-top:1px solid var(--line)}details.gloss>.glmore.end{color:var(--mute)}
+details.ex.gloss>.glmore{padding-bottom:0}
+</style>
+</head>
+<body>
+<header>
+<div class="ivtop"><p class="ivt">Decomposition analysis</p><a class="home" href="teaching.html">← Epi Lab · Japteg Singh</a></div>
+<nav class="tabs" aria-label="Decomposition analysis"><a href="dec-why.html">What and why</a><a href="dec-story.html" aria-current="page">Decomposition analysis</a><a href="dec-sheet.html">Cheat sheet</a></nav>
+<div class="intro">
+  <h1 class="vh">Decomposition analysis in R</h1>
+  <nav class="mode" aria-label="Decomposition analysis: learn, try or code"><a href="dec-story.html">Learn it</a><a href="dec-lab.html">Try it</a><a href="dec-code.html" aria-current="page">Code it</a></nav>
+  <div class="question"><span class="ql">The question</span><p>Why do children in low-income neighbourhoods have more asthma attacks?</p></div>
+</div>
+</header>
+<div class="wrap">
+<aside class="toc" aria-label="Steps">
+  <p class="toc-k">Steps</p>
+  <ol>
+    <li><a href="#s1">Create the data</a></li>
+    <li><a href="#s2">Estimate the inequality</a></li>
+    <li><a href="#s3">Kitagawa decomposition</a></li>
+    <li><a href="#s4">Standardization</a></li>
+    <li><a href="#s5">Check for confounding</a></li>
+    <li><a href="#s6">Causal decomposition</a></li>
+    <li><a href="#s7">Confidence intervals</a></li>
+    <li><a href="#s8">Oaxaca–Blinder decomposition</a></li>
+    <li><a href="#s9">Reference group</a></li>
+    <li><a href="#s10">Sensitivity analysis</a></li>
+  </ol>
+  <div class="dl"><button type="button" class="btn primary" data-dl="r">Download full script (.R)</button></div>
+</aside>
+
+<main>
+<section class="lead">
+  <p>This page repeats the analysis from <a href="dec-story.html">Learn it</a> in R. The script creates its own data, so there is nothing else to download. Run each step and compare your output with the output shown.</p>
+  <p class="small">Package: <code>ggplot2</code>, for the plot. Everything else is base R. The output shown is from R 4.3. Steps 1 to 6 are the core analysis. Steps 7 to 10 go further.</p>
+  <p class="small">Terms with a dotted underline open a short definition.</p>
+  <details class="more gloss"><summary>Key terms</summary><dl class="gl" data-gloss="target confounding rd ineq pp ci comp rates kitagawa ratec desc std crude exch strat cdec gcomp remain boot ob regr expl coef unexpl inter refg three adjust sens" tabindex="0"></dl></details>
+  <div class="dl inline"><button type="button" class="btn primary" data-dl="r">Download full script (.R)</button></div>
+</section>
+
+<section class="step" id="s1">
+  <h2><span class="n">1</span>Create the data</h2>
+  <p>First load the package. Then create 2,000 children with asthma, 1,000 in each group, as in <a href="dec-story.html">Learn it</a>. The counts are chosen so that the percentages are exact round numbers.</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># install.packages(&quot;ggplot2&quot;)   # once</span>
+<span class="tf">library</span>(ggplot2)    <span class="tc"># plots; everything else is base R</span></code></pre></div>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># 1,000 children with asthma in each kind of neighbourhood.</span>
+<span class="tc"># One row per combination of traffic and mould.</span>
+homes &lt;- <span class="tf">data.frame</span>(
+  group    = <span class="tf">rep</span>(<span class="tf">c</span>(&quot;Low-income&quot;, &quot;High-income&quot;), each = 4),
+  traffic  = <span class="tf">rep</span>(<span class="tf">c</span>(1, 1, 0, 0), 2),             <span class="tc"># 1 = home is near a busy road</span>
+  mould    = <span class="tf">rep</span>(<span class="tf">c</span>(1, 0, 1, 0), 2),             <span class="tc"># 1 = mould at home</span>
+  children = <span class="tf">c</span>(360, 40, 240, 360,   120, 80, 80, 720),
+  attacks  = <span class="tf">c</span>(324, 26,  96,  54,    96, 44, 24,  36)    <span class="tc"># had an attack this year</span>
+)
+
+<span class="tc"># Turn the counts into one row per child</span>
+kids &lt;- homes[<span class="tf">rep</span>(<span class="tf">seq_len</span>(<span class="tf">nrow</span>(homes)), homes$children), <span class="tf">c</span>(&quot;group&quot;, &quot;traffic&quot;, &quot;mould&quot;)]
+kids$attack &lt;- <span class="tf">unlist</span>(<span class="tf">Map</span>(<span class="tf">function</span>(a, n) <span class="tf">rep</span>(<span class="tf">c</span>(1, 0), <span class="tf">c</span>(a, n - a)), homes$attacks, homes$children))
+rownames(kids) &lt;- NULL
+kids$low &lt;- as.integer(kids$group == &quot;Low-income&quot;)
+
+<span class="tf">nrow</span>(kids)
+kids[<span class="tf">c</span>(1, 330, 500, 900, 1010, 1900), ]    <span class="tc"># six of the 2,000 children</span></code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">[1] 2000
+           group traffic mould attack low
+1     Low-income       1     1      1   1
+330   Low-income       1     1      0   1
+500   Low-income       0     1      0   1
+900   Low-income       0     0      0   1
+1010 High-income       1     1      1   0
+1900 High-income       0     0      0   0</pre></div>
+<table class="read"><tr><th><code>group</code>, <code>low</code></th><td>Low- or high-income neighbourhood (<code>low</code> is 1 or 0): the two groups we compare</td></tr><tr><th><code>mould</code></th><td>1 if there is mould at home: the <b><button type="button" class="tm" data-t="target" aria-expanded="false">target factor</button></b></td></tr><tr><th><code>traffic</code></th><td>1 if the home is near a busy road: the <b><button type="button" class="tm" data-t="confounding" aria-expanded="false">confounder</button></b></td></tr><tr><th><code>attack</code></th><td>1 if the child had an asthma attack during the year: the outcome</td></tr></table>
+  <p class="note">These are made-up data, so we know the true effects. In both groups, mould raises the risk of an attack by 25 points and traffic raises it by 50 points.</p>
+</section>
+
+<section class="step" id="s2">
+  <h2><span class="n">2</span>Estimate the inequality</h2>
+  <p>Calculate the risk of an attack in each group and the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="rd" aria-expanded="false">risk difference</button></b>.</span> This is the <b><button type="button" class="tm" data-t="ineq" aria-expanded="false">inequality</button></b> to decompose.</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code>overall &lt;- <span class="tf">tapply</span>(kids$attack, kids$group, mean)
+overall
+inequality &lt;- overall[&quot;Low-income&quot;] - overall[&quot;High-income&quot;]
+unname(inequality)
+
+<span class="tf">round</span>(<span class="tf">confint</span>(<span class="tf">lm</span>(attack ~ low, data = kids))[&quot;low&quot;, ], 3)    <span class="tc"># 95% CI for the inequality</span></code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">High-income  Low-income 
+        0.2         0.5 
+[1] 0.3
+ 2.5 % 97.5 % 
+  0.26   0.34 </pre></div>
+  <p class="note">The risk is 50% in low-income children and 20% in high-income children: an inequality of 30 <b><button type="button" class="tm" data-t="pp" aria-expanded="false">percentage points</button></b> (<b><button type="button" class="tm" data-t="ci" aria-expanded="false">95% CI</button></b> 26 to 34).</p>
+</section>
+
+<section class="step" id="s3">
+  <h2><span class="n">3</span>Kitagawa decomposition</h2>
+  <p>You need two things for each group: the <b><button type="button" class="tm" data-t="comp" aria-expanded="false">composition</button></b> (the prevalence of mould) and the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="rates" aria-expanded="false">stratum-specific risks</button></b>.</span></p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code>L &lt;- <span class="tf">subset</span>(kids, group == &quot;Low-income&quot;)
+H &lt;- <span class="tf">subset</span>(kids, group == &quot;High-income&quot;)
+
+<span class="tc"># Composition: prevalence of mould</span>
+pL &lt;- <span class="tf">mean</span>(L$mould); pH &lt;- <span class="tf">mean</span>(H$mould)
+<span class="tf">c</span>(low = pL, high = pH)
+
+<span class="tc"># Stratum-specific risks of an attack</span>
+rL &lt;- <span class="tf">tapply</span>(L$attack, L$mould, mean)    <span class="tc"># &quot;0&quot; = without mould, &quot;1&quot; = with mould</span>
+rH &lt;- <span class="tf">tapply</span>(H$attack, H$mould, mean)
+<span class="tf">rbind</span>(low = rL, high = rH)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0"> low high 
+ 0.6  0.2 
+       0   1
+low  0.2 0.7
+high 0.1 0.6</pre></div>
+  <p>The <b><button type="button" class="tm" data-t="kitagawa" aria-expanded="false">Kitagawa decomposition</button></b> weights each difference by the average of the two groups.</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># Kitagawa (1955): each difference is weighted by the average of the two groups</span>
+composition &lt;- (pL - pH) * <span class="tf">mean</span>(<span class="tf">c</span>(rL[&quot;1&quot;] - rL[&quot;0&quot;], rH[&quot;1&quot;] - rH[&quot;0&quot;]))
+
+pbar  &lt;- (pL + pH) / 2
+rates &lt;- pbar * (rL[&quot;1&quot;] - rH[&quot;1&quot;]) + (1 - pbar) * (rL[&quot;0&quot;] - rH[&quot;0&quot;])
+
+<span class="tf">round</span>(<span class="tf">c</span>(composition = unname(composition), rates = unname(rates),
+        total = unname(composition + rates)), 3)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">composition       rates       total 
+        0.2         0.1         0.3 </pre></div>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code>bars &lt;- <span class="tf">data.frame</span>(
+  part   = <span class="tf">factor</span>(<span class="tf">c</span>(&quot;Composition&quot;, &quot;Rates&quot;)),
+  points = 100 * <span class="tf">c</span>(composition, rates))
+
+<span class="tf">ggplot</span>(bars, aes(x = part, y = points)) +
+  geom_col(fill = <span class="tf">c</span>(&quot;#3a7dc9&quot;, &quot;grey65&quot;), width = 0.55) +
+  geom_text(aes(label = <span class="tf">round</span>(points)), vjust = -0.5, size = 5) +
+  scale_y_continuous(limits = <span class="tf">c</span>(0, 25)) +
+  labs(x = NULL, y = &quot;Component (percentage points)&quot;) + theme_minimal(base_size = 14)</code></pre></div><figure class="fig"><img alt="Bar chart: composition component 20 points, rate component 10 points" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAH+CAIAAABLClfiAAAACXBIWXMAABcRAAAXEQHKJvM/AAAgAElEQVR4nOzde1yU1d7//8/MAHI+CCgYiimYSp7yiGQqmGVqHrK+allbRe2wrX1r5S1ailvx9lY73dVOdwetPGRqHtNtutNMBaVSEZPkqIKgAoIgx5n5/XF9v/PjlkPANTAwvJ5/9BjXtWbWh8feI2/Xda21NEajUQAAAABL0Fq6AAAAALRchFEAAABYDGEUAAAAFkMYBQAAgMUQRgEAAGAxhFEAAABYDGEUAAAAFkMYBQAAgMUQRgEAAGAxhFEAAABYDGEUAAAAFkMYBQAAgMUQRgEAAGAxNpYuAMD/UlZWVl5eLiJ2dnY6nc7S5QBoNoqKikREo9HY29tbuhagDgijQNNSWlqq/EaxsbEhjAKovbt37xqNRq1WSxhF88JtegAAAFgMYRQAAAAWQxgFAACAxRBGAQAAYDGEUQAAAFgMYRQAAAAWQxgFAACAxRBGAQAAYDGEUQAAAFgMYRQAAAAW0zyOAy0rK8vMzLx9+7afn5+Hh4elywEAAIB5NPUwWlhY+NVXXx08eNBgMCgt3t7eM2bMCAkJqdht2bJlv//+e+W3t23b9r333muMQgEAAFB3TTqMGgyGiIiIlJQUZ2fnfv36ubu7X758OT4+ftWqVc8999wzzzxj6pmSklJYWFj5E4qKihqxXgAAANRNkw6j+/fvT0lJadOmzapVqzw9PZXGo0ePvvPOO1u2bBk4cKC/v7+IlJSU5OTkuLu7f/DBB/d8glbLQ7EAAABNV5MOoydPnhSRyZMnm5KoiAwbNuzUqVOnTp369ddflTCamZlpNBrbt2/v7u5usVoBAABQd0164vDKlSsi0rNnz3vaAwMDTVdFJCMjQ0Tuu+++xq0OAAAAajXdmVG9Xv/000+LiLe39z2Xbty4ISKmZfXXr18Xkfvuuy8uLi4uLu727dvt27d/4IEHunTp0rglAwAAoG6abhjV6XTjx4+v3J6enn706FERGTRokNKizIzu3r371q1bFXuGhobOmjXLycmpliMaDIYqV0EBjam8vFx5cffuXR56BlB7RqNR+e+dO3csXQtaulatWtnZ2dWyc9MNo1WKi4t75513iouLQ0NDTROfyszonTt3nn766aCgIBsbm4sXL+7YsePf//53WVnZG2+8UcsPNxqNJSUlDVU6UEdlZWWWLgFA88PvMjQFNjZ1SJjNJozevHlz48aNP/30k4g88sgjc+fONV3y9vZ+6KGHJk+e3LVrV6WlZ8+e/fr1e/31148fP/7444/36NHDMkUDAACgRhplVl+l1NTUI0eOHD9+PD09PTMz8/r161qt1tfX18fHp3379o888khYWFi9FxgZjcbdu3d//fXXpaWlXl5e06dPHzJkSG3euHr16uPHj0+dOnXy5Mm1HEuv19evSMBcioqKiouLRcTFxaVO/7IE0MLdvn3baDRqtVo3NzdL14KWTqvVajSaWnZW9asuNTX1o48++u6775KSkipfvXnz5vnz50Xks88+E5GuXbtOmjTp5Zdf9vX1rf0QeXl5K1asuHTpkpOT09SpU8eMGVP7RxA6d+58/Phx06L72tDpdLXvDDQE07dXq9Xyf0gA9cBfHWhe6hlGjx8//u677+7evdt0SmenTp369u3btm1bT09PT09Po9GYnZ1969atzMzMX375JS0t7dKlS8uXL1+1atXTTz89b968vn37/ukod+/eXbJkSXJy8kMPPfTqq6+2bt26TkUqiz9cXFzq8QMCAACgEdQ5jN64ceM//uM/Nm/eLCKtW7eePHny448/PmjQoMobMFV0/fr16Ojo77///ttvv928efOWLVtmz579X//1XzVvU79ly5bk5OSQkJA33nijumXF586de+uttzp27Fj5+KXk5GQR6dixY51+QAAAADSaum0cs2XLlm7dum3evHnMmDHffffd9evXP/roo7Fjx9acREXE19d3woQJ//znPzMzM7du3RoWFrZu3bpu3brt27evureUlJQcPnxYo9HMmTOnhg1uevTo4e7unpqa+vPPP1dsT0pKOn78uL29fb9+/er0MwIAAKDR1G0B05AhQxwcHFasWNG/f3+VAx8/fnzhwoXe3t7fffddlR0SEhLeeOMNGxubzp07V9lh6NChY8aMEZHDhw9/8MEHtra2o0eP7t27t16vv3Tp0u7du0tLS2fMmFHlZqVAk1VYWFhUVCQibm5utra2li4HQLORnZ2tLGCq61NtgGXV7Tb9559/rhzFqd6QIUN+/vnny5cvV9chMzNTRMrLyxMSEqrs0L17d+XFiBEjcnJytm3btmvXrl27dimN9vb2L7744qhRo8xSLQAAABqCebZ2agjZ2dnKbvbV8fLy8vHxMf0xNzf39OnTWVlZOp2uY8eO3bt3N50XCjQjzIwCqB9mRtFMNd0wCrRMhFEA9UMYRTNltpOvs7Kyrl27ZvpjWVlZVFTUww8/3Lt37zlz5pw5c8ZcAwEAAMBqmCGMnjlzplu3bj4+Pps2bTI1TpkyZdGiRSdOnDh37tz69esfeeSRHTt2qB8LAAAA1kRtGI2LiwsJCbl06VLFxkOHDinR08/Pb/To0W5ubsXFxTNnzszPz1c5HAAAAKyJ2jC6ePHisrIyGxub+fPnP/nkk0rjV199JSLe3t7nzp3bt29fbGysu7t7Xl7eJ598orZeAAAAWBFVYdRgMBw8eFBEVq5cuWbNmm7duimNylb2zz77rPIMdUBAwLPPPisi9+xLDwAAgBZOVRi9du1aaWmpiDzzzDOmxvPnz9++fVtEHnvsMVNjnz59RCQ1NVXNcAAAALAyqsJoXl6e8qLiLhLK9KdOpwsJCTE1Ojs7i8iNGzfUDAcAAAAroyqMduzYUXlx5coVU+OBAwdEZODAgS4uLqZG5Tildu3aqRkOAAAAVkZVGHVxcVHy5fr165WWxMTEH374QUQmTJhg6mY0Grdt2yYiHTp0UDMcAAAArIza1fSvvPKKiLz//vvPPffcqlWrHnvsMWVx/VNPPSUier3+6NGjEyZMOHnypIg88cQT6isGAACA1VB7HGhBQcGAAQN+//33io3z589fs2aNiMTHxz/44INKY4cOHS5fvmxnZ6dmOMDqcRwogPrhOFA0U2pnRp2dnaOjo59//nkvLy8RcXJyev3111esWHFPt+Dg4GPHjpFEAQAAUJHamdGKbt265enpqdFoTC03b97cs2fPQw891LNnT51OZ66BACvGzCiA+mFmFM2UOcMoAPUIowDqhzCKZkrtbfrRo0f7+vqeO3eu5m5r16719fVdtmyZyuEAAABgTdSG0ZycnMzMzPLy8pq7GY3GzMzMy5cvqxwOAAAA1sSmHu9Zv3696eZ+VlaWiOzYsSM2Nra6/sXFxevWrRMRg8FQryIBAABgneoTRl955ZV7pkJXrlxZmzcOHDiwHsMBAADAWtUnjNaDg4PDk08+OWvWrMYZDgAAAM1CfcJocXGx6XVISEhMTEx0dHS/fv1qeItWq6245RMAAAAg9QujFXcMVSKmjY0N24gCAACgrtTept+/f39ZWZmnp6dZqgEAAECLojaMsrMuAAAA6s0MC5hKS0s3bNhw+vRpZZunGkydOnXKlCnqRwQAAIB1UBtGb926NWrUqBo2Ga2o5kVOAAAAaGnUhtHIyEglidrb2z/44INeXl41dA4ICFA5HAAAAKyJxnSWUj0YDAYnJ6fi4uK+ffvu2rXLz8/PjJUBLVNhYWFRUZGIuLm52draWrocAM1Gdna20WjUarUs50Dzoups+itXrih7jq5fv54kCgAAgLpSFUbv3LkjIg4ODn369DFTPQAAAGhBVD0z6ufnp9FoSkpKCgoKXFxczFWTpRiNxrt371q6CrR0ZWVlyovi4uLS0lLLFgOgGVGeuzMajYWFhZauBS2dnZ1d7Z80UxVGPTw8RowY8cMPPxw5cmT8+PFqPqopMBqN/O6HxZke4y4vL7dsJQCaI36XoSnQ6XS1D6OqFjCJSFxcXHBwsLOz85kzZ9q3b6/mowAIC5gA1BcLmNBMqXpmVER69Oixb98+EQkKClq6dOm5c+cKCgrMURgAAACsn9qZ0fDw8Pj4+Js3byYlJZkaW7VqpdFoKndevHjxokWL1AwHWD1mRgHUDzOjaKbUbnofHx8fHR19T2NJSUmVnXkGDgAAABWpDaNz586dNGlSLTsPHjxY5XAAAACwJmpv0wMwL27TA6gfbtOjmVK7gAkAAACot7rdpi8uLj527JiI2NnZDR8+vGFKAlqEkpKSpKSku3fvduvWzcnJ6U/7X79+PS0tzc7OrmPHjkx7AACsRt1mRrOysh5//PHHH3986tSpSsvQoUMdam3FihUN8CMAzcymTZu6dOni6OgYFBTUv39/FxeXzp07f/DBB3q9vsr+Bw4cGDBgQLt27YKDg/v27evt7T1y5Mjz5883ctkAADQEtbfpS0tLi2uN1fRo4QoKCsLCwp577rnLly8bDAal0Wg0Jicnv/baa3379s3IyLjnLe+9997o0aPPnDljajEYDD/88MOAAQMOHjzYeKUDANAw6raAKSsra/LkySLSunXrHTt2iMjmzZuvX79ey7cPHjw4ODi4HlUC1mHGjBlffPGFiAQEBKxevbpv3762tra//PJLZGSkEjcfffTRnTt3FhcXi4ibm1t0dPSwYcMMBkObNm3Wrl0bGhpaWlr6zTffvP3226WlpW5ubhcvXmzXrp2FfyoATQMLmNBMsZoeaCRpaWmdO3fW6/X+/v4XLlxwdnY2XTIYDOPGjVMOM/v000/HjRsnIm5ubmFhYcePH2/VqlVsbOyDDz5o6r958+Znn31WRF577bX33nuv0X8UAE0RYRTNFKvpgUayf/9+5anQpUuXVkyiIqLVatetW6ecW/bzzz8rjX/88cfx48dFZObMmRWTqIhMnTq1f//+IrJx40aefgEANGtmDqMFBQVxcXG7d+/ev39/QkJCaWmpeT8faL5Mz30+9thjla+2a9euc+fOIvLbb78pLQcOHFBeTJkypXJ/ZRHh7du3T5061RDVAgDQOMwTRsvLy9evX3///fe7uLj07Nlz/PjxY8aM6dq1q6OjY3Bw8I8//miWUYBmTXm62sPDw9fXt8oOWq3W9F/5f6nUzs5OmQS9R0hIiPLil19+aYhqAQBoHGYIo7Gxsd26dZszZ05qauo9l/R6fXR0dGho6JNPPlndgfVAC7Fnz57i4uLMzMwqryYnJyclJYnIAw88oLT88ccfItKhQ4dWrVpV7h8YGKi8uHz5coOUCwBAo1B7Nn1GRsbjjz+enZ0tIvfff394eHiXLl38/f3LyspSUlJiY2M//fTTgoKCvXv3LliwgJUWaMns7Oyqu6TX61999VXlidLp06crjcpManXTqO7u7g4ODkVFRenp6Q1QLAAAjUTtzGhkZKSSRFetWnX58uWIiIhJkyb1799/8ODBzz777Lvvvpuamjpq1CgRef/9948cOWKGkgHrkpOTM2nSpP3794vI+PHjTffflRPq71nqVJGjo6OI3L17t1HKBACgQagKo3q9fvv27SIye/bsN998U6fTVe7j6em5devWgIAAEVF2WASgMBgMn3/+eVBQ0K5du0QkJCRk8+bNpqvKbqO2trbVvV2ZaiWMAgCaNVVh9MqVKzk5OSLy/PPP19DN1dV14sSJwkoLoIJjx4717dt35syZmZmZWq12/vz5hw8fdnBwMHWwt7cXkbKysuo+QXkOW+kGAEAzpSqM5ubmKi+6d+9ec8+goCARUZIr0MLl5uZOmzZt2LBhZ8+eFZGHH3745MmTa9asuSdWKnfhCwsLq/scZU60hvv4AAA0farCqJubm/IiISGh5p5KBw8PDzXDAVbgwoULvXr1+vrrr0UkKCho7969x48fHzhwYOWeyjmflU+rV+Tm5ir38X18fBqyXgAAGpaqMNqhQwdXV1cR2bp1aw3diouL9+zZIyI9evRQMxzQ3KWmpj722GNXr161s7P7+9//fvbs2TFjxlTXuUuXLiJy5cqVKg+PUPaBEpFu3bo1ULUAADQCVWHU1tZ2woQJIvL++++vX7++yj5FRUUzZsy4cOGCiDz99NNqhgOaNb1eP2rUqIyMDFdX13/961+LFy+2salpb7V+/fqJSGlpaZUPW5sOXlK6AQDQTGmMRqOa96empvbs2fPOnTsi0rt37zlz5jzwwAMdOnQoLi5OS0uLjY396KOPbty4ISLBwcEnTpxQTt8GWqDvvvtOWcm3ZcuWyZMnV9etsLBQ2dQpNzdXmRx97bXXKu/RO2TIkJ9//tnLyysrK8t0aBOAliw7O9toNGq12tatW1u6FqAO1IZRETl27NjkyZOrO1dGMWjQoD179nh7e6scC2i+Hn300cOHD/v7+1c+q6wiUxh1c3MbM2bMoUOHHB0d4+LiOnXqZOrz/fffjx49WkQWLlwYFRXVwIUDaB4Io2imzBBGRaSwsPDdd99dvXp1fn7+PZe6dOmyYsWKSZMmqR8FaNbc3Nzy8/OdnZ07duxYQ7c+ffq88847Sv/z588HBweXlZV17Nhx3bp1w4YNKykp2bZt22uvvVZYWOjr6xsfH8+6QAAKwiiaKfOEUYVer09LS0tOTk5OTra3tw8ICOjcuXPbtm3N9flA83Xr1q1a3hkYMmTIzp07RcTNzc3W1vaLL76YNWuWclKoRvP/f2Hd3d0PHTrUv3//hqsZQPNCGEUzpfZs+op0Ol2nTp0q3kwEoMjJyRk2bFhteiqb8ppMnz69a9eukZGRhw8fViKpo6PjxIkTo6Ki2rdv3xClAgDQmMw5M3ry5MmzZ88qM6MajSYwMDAgICAkJIStZ4Daq/jMaMWzQO/evZuenm5nZ9euXbsazggF0GIxM4pmyjwzoz/++OOSJUuOHz9e+ZJWq50yZUpkZGTnzp3NMhbQMjk6OgYGBlq6CgAAzMwMM6OLFi2quJ7XwcGhY8eOZWVlaWlppmO1HRwcTp061atXr/oNUVZWlpmZefv2bT8/vxqWayj7SZWWlvr6+np5edVvLMCyqpsZBYCaMTOKZkptGN2zZ8+4ceNExMHBITw8/G9/+5vpmVG9Xh8bG7t8+fJ9+/aJSEBAQGxsrOkE0VoqLCz86quvDh48aDAYlBZvb+8ZM2aEhIRU7KbX6zdv3rxnz56SkhKlpU+fPnPnziWSotkhjAKoH8Iomind0qVL1bz/ueeey8jIaNWq1ZEjR2bPnl1x2lKr1fr5+U2dOlWr1R49ejQnJ8fW1nb48OG1/3CDwfDmm2+eOXPGyclp8ODBvXv31ul0qampJ06c0Ol0Fdd5fPLJJ3v27NFqtb179+7WrVtubm5qaurp06dDQ0Pt7OzU/IBAIysrKysvLxcRe3t7nU5n6XIANBvKv2M1Go2Dg4OlawHqQNXMqGm3mqioqIULF1bXzWg0hoSEnDp1qn///qdPn6795+/du/ef//xnmzZtVq1a5enpqTQePXr0nXfe0el07733nr+/v4hcvnx5/vz5Op0uMjKyZ8+eIlJYWPjGG29cu3Zt0qRJzz//fL1/QKDxMTMKoH6YGUUzpeoUwfT0dOXFo48+WkM3jUajdLh69WqdPv/kyZMiMnnyZFMSFZFhw4YFBwfr9fpff/1VaTlw4ICIjBw5UkmiIuLk5PTSSy+JyL/+9S8zbhcAAAAA81IVRp2dnZUXf/poprL1vaOjY50+/8qVKyJiipgmyppi5aqInD17VkQGDhxYsU9QUJCLi8udO3cSExPrNCgAAAAajaow2qFDB+Uh0RMnTtTcMyYmRqqKlTXQ6/VPP/30jBkzKp9bc+PGDRFRhjYYDNnZ2SLSvXv3in20Wm2XLl2k7tOxAAAAaDSq9hm1tbUNDw9fvXr10qVLR44cWd1ph2fOnNm2bZuIzJo1q/YfrtPpxo8fX7k9PT396NGjIjJo0CARycvLMxqNNjY29vb29/R0dXWV/5dca8NgMOTn59e+QqAhmDaOKCgo0Gg0li0GQDOiPJZmMBhu375t6VrQ0tnb21cOZtVRu+n9smXL/v3vf//yyy/Dhw+PiooaO3ZsxV+f5eXlmzZtWrBgQXFxcXh4+BNPPKFyuLi4uHfeeae4uDg0NFSZ+MzNzRURFxeXyp2VxuLi4lp+uNFoVFYxA02BcvgnANQVv8tgcXVasaM2jJ46dWru3LkRERHx8fHjxo3z9/cPCgry9/c3GAypqannz5+/fv26iLi6unp4eFRece/p6fn666/XZqCbN29u3Ljxp59+EpFHHnlk7ty5SruysWiVO+AojaZ5JljcuA+SLV0CrM3uVztZugQAgCpqw2hERER0dLTpj2lpaWlpaZW75efnr169unJ7QEDAn4ZRo9G4e/fur7/+urS01MvLa/r06UOGDDFdbdWqlYgUFhZWfmNBQYH8v0dLa0On01Vcto8GQBiFmfGdBUxycnKUrZ1q/4sPaArUhlFvb28/P796v93Hx6fmDnl5eStWrLh06ZKTk9PUqVPHjBlzzyb2ypFORUVFer3+nvnRuoZREeERPaB54TsLVMb3As2L2jC6Z88es9RRpbt37y5ZsiQ5Ofmhhx569dVXq9zF19PT08HBoaioKD09vUOHDhUvKdugsvcvAABAk6Vqa6eGtmXLluTk5JCQkLfffruGTKmcCxobG1ux8ebNm1euXNHpdAEBAQ1eKAAAAOql6YbRkpKSw4cPazSaOXPmaLU11Tl06FAROXTo0N27d02Nu3btEpEBAwbUdad9AAAANBq1t+kbTmpqamFhoY2NzYoVK6rsMHTo0DFjxojIkCFDdu/enZiYuGLFiokTJ7q4uPz888979+61s7N79tlnG7dqAAAA1EHTDaOZmZkiUl5enpCQUGUH05FLWq02IiJi+fLlcXFxcXFxSqOTk9O8efPueYoUAAAATYqmTruSNqbs7Gxlj9LqeHl5VVyMr9frY2NjExISysrK2rVrFxISopzAhKYj5O3Tli4B1ubEsgGWLgFoKrKzs5WtnVi5i+al6c6Menp61mkHQZ1ON3DgwIEDBzZcSQAAADCvpruACQAAAFaPMAoAAACLIYwCAADAYsz5zGhhYWFMTExqampeXl6vXr1CQ0PLy8u1Wm3Nu4QCAACgxTJPTExJSXnqqafc3d3DwsJmzpw5b968vXv3ikhaWpq/v/+iRYvy8/PNMhAAAACsiRnC6LFjx4KCgnbu3FleXl756rVr16Kioh5++OFr166pHwsAAADWRG0YTUlJGTduXFFRkUajmT179t69excvXmy62rZt2xdeeEGn08XFxU2YMEHlWAAAALAyasPomjVr8vLybGxsDh06tG7dujFjxlTciN7Z2XnDhg3btm3T6XSxsbE7d+5UORwAAACsiaowajQav/zySxFZsGDBiBEjqus2ceLE8ePHi8j27dvVDAcAAAAroyqMZmRkFBQUiMikSZNq7qlE1epOmQcAAEDLpCqM3rhxQ3nh7+9fc09nZ2cRSU9PVzMcAAAArIyqMOrt7a28uHjxYs09lQ51OmseAAAAVk9VGPXz81PmRD/88MMauhUWFn7zzTciMmDAADXDAQAAwMqoXU0fHh4uIlu3bo2MjKxyn9H8/PyZM2cmJydrtVqlMwAAAKBQexzo/Pnzt23bFhcXt3Tp0u3bt0+cOFF5MDQ9PX3z5s3x8fGfffZZVlaWiERERISEhJihZAAAAFgLjdFoVPkRmZmZ06dPP3jwYLVjaDTTpk377LPPbGzUZl80ayFvn7Z0CbA2J5bx8A/wf2VnZxuNRq1W27p1a0vXAtSBGY4D9fHxOXDgwOHDhwcPHmxvb1/xkqOj48iRI2NjYzdu3EgSBQAAwD3MFhDDwsLCwsIMBsPVq1cTExNtbGwCAgLatWun0WjMNQQAAACsjJlnK7Varb+//59uOwoAAACIWW7TAwAAAPWjdmZ0zpw5f7rjvYjY2dk5Ojq2bt36gQce6NevX2hoKI+QAgAAQG0iPH/+fHR0dF3f5eXlFRkZ+fLLL6scHQAAAM2abunSpWreb2Nj06dPnwsXLty9e1dEdDqdn5/fgw8+6Ovrq9frCwsLlW6PPvro5MmTO3bs6Orqeu3atcLCwu+//76oqOjRRx9V/zOgufj8x3RLlwBrM3P4fZYuAWgqioqKRESj0Tg4OFi6FqAO1D4z+txzz8XExNy6datjx44ffvhhXl7elStXTpw4ERMTc/369YyMjEWLFrm4uPz0008PP/zwl19+efz48fj4+Mcff1xEVq9efe7cOXP8FAAAAGiW1IbR5cuXHzhwoEOHDidOnHjllVecnJwqXvXx8Vm+fPl3331nMBimTJmSlpYmIl27dt2xY0dgYKDRaNy0aZPKAgAAANB8qQqjZWVlH374oYisXr26Xbt21XULCwt79tln8/Ly1q5dq7Q4Ojr+9a9/FZHY2Fg1BQAAAKBZUxVG09LSsrOzReRPD50PDg4WkSNHjphagoKCRER5OwAAAFomVWFUWbQkIqaFStW5c+eOiOTk5Jha7OzsRMTW1lZNAQAAAGjWVIXRDh06aLVaETl8+HDNPZU5UT8/P1NLfHy8iNx///1qCgAAAECzpmqfUXd39+HDhx85cuTNN98cNGjQQw89VGW3Dz744MCBAyLy5JNPKi0FBQXKw6YPPvigmgLMy2AwmOZ6ATQLBQUFli4BaCqMRqPyX74XsDg7OzvlHnhtaJT/79ZbbGzsoEGD9Hq9vb39X/7yl1mzZgUGBrq4uIjIrVu3fv311/fee09Jor169Tp58qSjo+PWrVujoqLi4uIcHBxSUlLatm2rpgAzMhgM+fn5lq7Cmo1+5w9LlwBrs39eF0uXADQV5eXlygvOOITF2dvb29vb17Kz2jAqIps3b54+fXppaampxd3dvaSkRNl9V9GmTZvo6Gjlpvzw4cOPHj2q0WjefS6ReQgAACAASURBVPfd1157TeXoaEZC3j5t6RJgbU4sG2DpEoCmIjs722g0arXa1q1bW7oWoA7U7jMqIlOnTv3jjz9mzpxp+qfY7du3TUnU0dFx4cKFCQkJpsdDNRpNv379vv32W5IoAABAC2eGmVGTq1ev/vrrr0lJSYmJiRqNpkuXLoGBgf379/f29q7Y7e7du46OjuYaFM0IM6MwO2ZGARNmRtFMmfOxkvbt27dv377KS3fv3s3NzXVzc3N2diaJAgAAQGGG2/S18dVXX/n5+S1atKhxhgMAAECzYJ6ZUYPB8Pvvv2dmZlZ5NT8//x//+IeIpKenm2U4AAAAWAczhNEtW7bMmTNHOWOpZv369VM/HAAAAKyG2jB66NChqVOn/mk3jUbz1FNPsXweAAAAFal9ZnTNmjUi4urq+sUXX8THx+/YscPR0VGj0Zw4ceLSpUvHjx+PiIiwsbHx8PBYuXKlg4ODOWoGAACAlVAVRvV6vXLo/MqVK//yl79079594sSJzzzzjNFoTExMfOCBBx5++OEVK1bs2rUrJydn0qRJBoPBTGUDAADAGqgKo9evX1fy5ejRo02NAwYMEJHffvvN1DJ69OgxY8acO3fum2++UTMcAAAArIyqMHrz5k3lRcVt7QMDA0Xkjz/+1ynkkyZNEpFt27apGQ4AAABWRlUYbdOmjfIiJyfH1NipUycROX/+fMWeAQEBInLhwgU1wwEAAMDKqAqjvr6+ynn0P/zwg6mxY8eO9vb2165dq7irqHJUvenAegAAAEBUhlGtVvvYY4+JyMKFC48dO2Zq7NWrl4isW7fO1PPQoUMi0rlzZzXDAQAAwMqo3Wd0wYIF+/fvz8rKGjZs2Lhx43bt2iUikyZNiomJiYqKMhgM/fr1O3PmzLvvvisiISEhZigZAAAA1kJjNBpVfsS2bdtmzJhRWFg4YsQI5X59UVFRUFBQSkpKxW4eHh5JSUkeHh4qh0PzFfL2aUuXAGtzYtkAS5cANBXZ2dlGo1Gr1bZu3drStQB1oHbTexF55plnLl++/M0330yePFlpcXBw+Pe//x0cHGzq07t37xMnTpBEAQAAUJEZZkZrkJiYmJGRERgY6Ovr23CjoLlgZhRmx8woYMLMKJoptc+M1iwgIEDZ1AkAAACoTO1t+tGjR/v6+p47d67mbmvXrvX19V22bJnK4QAAAGBN1IbRnJyczMzM8vLymrsZjcbMzMzLly+rHA4AAADWpD636devX2960jQrK0tEduzYERsbW13/4uJiZc9R5SB7AAAAQFGfMPrKK6/cMxW6cuXK2rxx4MCB9RgOAAAA1qphFzCZODg4PPnkk7NmzWqc4QAAANAs1CeMFhcXm16HhITExMRER0f369evhrdotVqNRlOPsQAAAGDF6hNGdTqd6bUSMW1sbCo2AgAAALWh9jb9/v37y8rKPD09zVINAAAAWhS1YZRjHgAAAFBvZljAVFpaumHDhtOnTyvbPNVg6tSpU6ZMUT8iAAAArIPaMHrr1q1Ro0bVsMloRTUvcgIAAEBLozaMRkZGKknU3t7+wQcf9PLyqqGzynPqT5w4kZWVNXHixMqXsrKy7t69W7ndxsamffv2agYFAABAw1EVRg0Gw6effioiffv23bVrl5+fn5mqqoLRaPz8889btWpVZRhdvXr1H3/8Ubnd19dXOfwJAAAATZCqMHrlyhVlz9H169c3aBIVke++++7mzZvVjXL9+nWNRnPffffd0+7t7d2gVQEAAEANVWH0zp07IuLg4NCnTx8z1XOvX3/9NSkp6cyZM5cuXaqhjDt37vj4+Hz88ccNVAYAAAAagqow6ufnp9FoSkpKCgoKXFxczFVTRR9//PGNGzdq7nP9+nURqTwtCgAAgCZOVRj18PAYMWLEDz/8cOTIkfHjx5urpooiIiLKy8tF5OrVq++//36VfTIyMkSkoZ8TAAAAgNmpXU2/du3a4ODgF198sW/fvg2xbr1Tp07KC61WW10fZWbUw8Njy5Yt58+fv337dvv27bt27TpmzBg7OzuzlwQAAABzURtGe/TosW/fvsmTJwcFBc2bN2/ChAmdO3d2dnY2S3G1pITRjRs3Go1GrVar0WjS09Ojo6N/+OGHiIiI2kdkg8GQl5fXkJUCMLPc3FxLlwA0FUajUUQMBgPfC1icg4ODvb19LTurDaPh4eHx8fHOzs5ZWVmRkZGRkZEi0qpVK41GU7nz4sWLFy1apHLEypTb9O3atZszZ07Xrl1tbGwSEhI++eSTtLS0d955Z+3atTXMqlZkNBr1er3ZywPQcPjOApXxvYDFKf80qiW1YTQ+Pj46OvqexpKSkio7K09/ml1oaGhwcHBYWJi7u7vSEhQUtHz58jlz5iQlJZ04cWLIkCG1+RyNRlNlhgbQZPGdBUxMv/75XqB5URtG586dO2nSpFp2Hjx4sMrhqvTEE09UbnRzcxs6dOiBAweSkpJqGUa1Wq2np6e5q0NFSZYuANaG7yxgkp2drTyu1rp1a0vXAtSB2jA6depUs9TREJT19ZmZmZYuBAAAAFVTG0YtLjc3Nz093c3NrfJCJeW0+rZt21qiLgAAAPw5c4bRwsLCmJiY1NTUvLy8Xr16hYaGlpeXa7XaWq4fqp/8/PyIiAgPD4/PP/9cp9NVvHThwgUR8ff3b7jRAQAAoIZ5YmJKSspTTz3l7u4eFhY2c+bMefPm7d27V0TS0tL8/f0XLVqUn59vloEq8/f39/f3z83N/fLLLyu2Hzhw4Ny5c23atGmgB1UBAACgnhlmRo8dOzZq1KiioqIqr167di0qKmrv3r3ff/99Ax2SNHfu3IiIiO+++y4uLq5Xr156vf7SpUuXLl3S6XQvv/xy7be5AgAAQCNTOzOakpIybty4oqIijUYze/bsvXv3Ll682HS1bdu2L7zwgk6ni4uLmzBhgsqxqtOlS5e33nqrU6dOiYmJO3bs2LVr16VLlwICAt55552HHnqogQYFAACAempnRtesWZOXl2djY3PgwIERI0aISFpamumqs7Pzhg0bnnzyyWeeeSY2Nnbnzp0TJ06s30ABAQF79uyp7mqvXr3efffd69evZ2VlabXa+++/39XVtX4DAQAAoNGomhk1Go3Kk5oLFixQkmiVJk6cOH78eBHZvn27muFqptFo2rVr16dPn169epFEAQAAmgVVYTQjI6OgoEBE/nTfeyWqJiQkqBkOAAAAVkZVGL1x44by4k+3T3J2dhaR9PR0NcMBAADAyqgKo97e3sqLixcv1txT6cDBfQAAAKhIVRj18/NT5kQ//PDDGroVFhZ+8803IjJgwAA1wwEAAMDKqN3aKTw8XES2bt0aGRlZXl5euUN+fv7MmTOTk5O1Wq3SGQAAAFCo3dpp/vz527Zti4uLW7p06fbt2ydOnKg8GJqenr558+b4+PjPPvssKytLRCIiIkJCQsxQMgAAAKyFxmg0qvyIzMzM6dOnHzx4sNoxNJpp06Z99tlnNjZmOPAJzVfI26ctXQKszYllPPwD/F/Z2dlGo1Gr1bZu3drStQB1YIaz6X18fA4cOHD48OHBgwffc/amo6PjyJEjY2NjN27cSBIFAADAPcwWEMPCwsLCwgwGw9WrVxMTE21sbAICAtq1a6fRaMw1BAAAAKyMmWcrtVqtv7//n247CgAAAIhZbtObFBQU5ObmVmz56aefrl27ZsYhAAAAYE3ME0a//vrr/v37u7u7Hzp0qGL7kiVL2rdv36NHj5iYGLMMBAAAAGtihjA6ffr0adOmxcbG6vX6KjtcuHDh4Ycf3rhxo/qxAAAAYE3UhtFvvvlmw4YNItKpU6e1a9cOHz684tWvv/76H//4h4+PT3l5+WuvvWY6yx4AAAAQ9WE0MjJSRPr163f27Nl58+a1adOm4tX77rvvxRdf/O2331q3bp2Xl/fOO++oHA4AAADWRFUYLSoqunTpkoisXLnSxcWlum4+Pj4vvfSSiJw9e1bNcAAAALAyqsJoUlKScoDTQw89VHPPrl27isjvv/+uZjgAAABYGVVh1NbWVnmhnD5fA+XAep1Op2Y4AAAAWBlVYdTf39/BwUFE7tnRqbLDhw+LSEBAgJrhAAAAYGVUhVF7e/uxY8eKyMKFC0+ePFldtzVr1ihhdNKkSWqGAwAAgJVRu5p+xYoVDg4ORUVFQ4cOfe65544ePZqRkWEwGPR6/ZUrV/bt2xcWFvbGG2+ISGhoaHh4uDlqBgAAgJXQKCuQ1Dh06NAzzzyTl5dnarGxsRGR8vJyU0v79u1jYmJ8fX1VjoVmLeTt05YuAdbmxLIBli4BaCqys7ONRqNWq23durWlawHqwAwnMI0cOTI5Ofn111+3t7dXWsrLy01J1NXVdfny5ZcuXSKJAgAA4B5mmBk1yc7Ojo+PT0xMTExM1Gg0AQEBAQEBPXv2dHNzM9cQaNaYGYXZMTMKmDAzimbKxoyf5enp+cgjjzzyyCNm/EwAAABYMVW36RMSEgIDAwMDA7ds2WKuggAAANByqAqjGo1GuSn/66+/mqsgAAAAtByqwmhAQECXLl1EJDo62kz1AAAAoAVRFUa1Wu0XX3zh5OT0888/b9q0yVw1AQAAoIVQu4Bp8ODBP/7449SpU2fMmHH8+PFZs2Z17NjR09PTLMU1MoPBcOfOHUtXAaAOKu5wDLRwyvY4RqOR7wUszt7evlWrVrXsrDaMzpkz5+LFi87OzqWlpevWrVu3bp2I2NjYKPve32Px4sWLFi1SOWKD0mrNsPEqgEbDdxaojO8FLE6j0dS+s9owev78+coPjFbc9P6edpXDNSitVuvi4mLpKgDUAd9ZwKS0tNRoNGo0Gr4XaF7UhtG5c+dOmjSplp0HDx6scjgAAABYE7VhdOrUqWapAwAAAC0Qj5UAAADAYsx5HGhhYWFMTExqampeXl6vXr1CQ0PLy8u1Wi1PUgMAAKBK5omJKSkpTz31lLu7e1hY2MyZM+fNm7d3714RSUtL8/f3X7RoUX5+vlkGAgAAgDUxQxg9duxYUFDQzp07q1wsf+3ataioqIcffvjatWvqxwIAAIA1URtGU1JSxo0bV1RUpNFoZs+evXfv3sWLF5uutm3b9oUXXtDpdHFxcRMmTFA5FgAAEJGysrK3335b2du7ZklJSZ999tny5cs//PDDn376SdkYH2hS1D4zumbNmry8PBsbmwMHDowYMUJE0tLSTFednZ03bNjw5JNPPvPMM7GxsTt37pw4caLKEQEAaOH+9a9//f3vfx80aNCcOXOq63Pz5s3w8PA9e/ZUbOzcufOGDRsefvjhhq8RqC1VM6NGo/HLL78UkQULFihJtEoTJ04cP368iGzfvl3NcAAAQEQ++uijmjvcvn17yJAhShJ1cHDo3r27l5eXiCQlJYWGhh47dqwxqgRqR1UYzcjIKCgoEJE/3fdeiaoJCQlqhgMAoIUrLCx84403Dh48WHO31157Tfmd+9JLL2VmZsbHx2dlZW3YsKFVq1ZlZWWTJ08uKipqlHqBP6fqNv2NGzeUF/7+/jX3dHZ2FpH09HQ1wwEA0DJduHBh//7958+f//7772/fvl1z56SkpE2bNonIyJEjP/74Y6VRq9W+8MILeXl5r732WmZm5j//+c9XX321wesGakHVzKi3t7fy4uLFizX3VDp4enqqGQ4AgJZp9+7d//mf/7l58+Y/TaIism3bNr1eLyJvvfXWPZdefPFF5X79N9980xB1AvWgambUz8/P398/LS3tww8/DAkJqa5bYWGh8n/6AQMGqBkOAICWafDgwf/5n/9p+uOnn35669at6jr/61//EhEvL6/KC5Xs7OxGjx69cePG6Ojo27dvu7u7N1DBQO2pXU0fHh7+1ltvbd26tWvXrosWLbKxufcD8/PzZ8+enZycrNVqw8PDVQ4HAEALNHz48OHDh5v+uG/fvhrCaFxcnFQ/ATRgwICNGzcaDIbff/89ODjY7KUCdaV2n9H58+f36NFDRJYuXdqnT58lS5b89ttvIpKenr558+ZFixZ16dJFmRaNiIioYfYUAACol5OTk5OTIyL3339/lR1M7X/88UfjlQVUT+3MqIODw6FDh6ZPn37w4MELFy5cuHBBaf/222+//fZb5bVGo5k2bdqSJUtUjgUAAGpmeqi0TZs2VXZo27at8iI7O7uRagJqZIbjQH18fA4cOHD48OHBgwfb29tXvOTo6Dhy5MjY2NiNGzdWvoMPAADMq7CwUHnh6OhYZQcHB4d7egKWZbaAGBYWFhYWZjAYrl69mpiYaGNjExAQ0K5dO41GY64hAABAzZR19CKi0+mq7KDV/t95qJKSkkaqCaiRmWcrtVqtv7//n247CgAAGoJp4rO6rFlcXKy8cHJyaqSagBqZM4yePHny7NmzycnJycnJGo0mMDAwICAgJCSkW7duZhwFAABUxxQx8/Pzq+xgalfOowEszjxh9Mcff1yyZMnx48crX9JqtVOmTImMjOzcubNZxgIAANXx8fGxtbUtKyu7du1alR1MpyFyGxNNhBkWMC1atCg0NNSURB0cHLp16xYQEGBraysiBoNh06ZNPXr0OHfunPqxAABADZQ1GyISHx9fZYfff/9dedG1a9fGKwuontowumfPnqioKBFxcHCYO3duUlLS3bt3L168ePny5aKioujo6DFjxohIUVHRpEmT8vLyzFAyAACo3pAhQ0Tk/PnzVZ4d+tNPP4mIj49PYGBgY1cGVEVtGP373/8uIq1atTp8+PAHH3zQqVMn0yWdTjdw4MC9e/dGRkaKSGJi4tq1a1UOBwAAajZ27FgRKS8v//rrr++5lJqaqoTRcePGsd0NmghVYfTWrVuxsbEismTJksGDB1fX7a233lIOHDt48KCa4QAAwJ964oknlKXDkZGRV69eNbWXl5e/9NJLBoNBp9P97W9/s1yBwP+iKoyaHoJ+9NFHa+im0WiUDhW/EgAAoCFotdr/+Z//0el0t27dGjRo0P/8z/8cPXp08+bNQ4cOVWaF5s2bxwOjaDpUraY37Qrh5eVVc0/l8LHqToMAAABmFBYW9umnn7700ksZGRmvvvpqxUszZ878r//6L0sVBlSmKox26NDBw8MjNzf3xIkTHTt2rKFnTEyMiPTs2VPNcAAAQERefvnlGzdu+Pn51dDnL3/5S3Bw8D/+8Y8ff/wxKyvLzc2td+/e4eHhNd/MBBqfxmg0qnn/m2++uXr16oCAgJMnT3p7e1fZ58yZM4888khxcfH+/fufeOIJNcOhWQt5+7SlS4C1ObFsgKVLAJqK7Oxso9Go1Wpbt25t6VqAOlC7mn7ZsmV9+/ZNTEwcPnz4nj177om25eXlGzduHDt2bHFxcXh4OEkUAAAAFak9genUqVNz586NiIiIj48fN26cv79/UFCQv7+/wWBITU09f/789evXRcTV1dXDw2PhwoX3vN3T0/P111+v5VgnTpzIysqaOHFilVeNRuOFCxcSEhJKS0vbtWs3cOBA0/m8AAAAaJrU3qYPDg6Ojo6u99sDAgIuX75cm55GozE8PLxVq1Yff/xx5au3b99euXKl6VQJEXF1dX399dd79+5d79pgdtymh9lxmx4w4TY9mim1M6Pe3t41P0BdMx8fn1r2/O67727evFnlWEajUUmivr6+jz76qLu7+4kTJ3755ZeoqKh33333vvvuq3d5AAAAaFBqw+iePXvMUkd1fv3116SkpDNnzly6dKm6PidPnvz999/d3NyWL1+uLKIKCwuLioqKiYnZvHnzG2+80aAVAgAAoN7UhtGG9vHHH9+4caPmPkePHhWRUaNGmZbzazSaadOmxcTExMTElJSUtGrVqqHrBAAAQD009TAaERFRXl4uIlevXn3//fer7HPx4kURGTDgfz061qFDBx8fn8zMzISEBPY3BQAAaJrqtrXTnDlzdu3aZZaBDQbDpk2b5s+fX3O3Tp06denSpUuXLv7+/lV2KCsru3PnjohU3nVfeYvpzFIAAAA0NXWbGS0oKJgwYcLAgQOXLl06cuRIrbY+25SWl5fv3r176dKlFy5cuOeMsnq4ffu2iNjb29vY3PuzuLi4iEhOTk4tP0qv1+fm5qqsB0BjunXrlqVLAJoWg8HA9wIW5+TkVPsdNusWRr/++uuQkJCFCxeOGjXqvvvue/bZZ5977rkePXrU8u1nzpz56quvtm7devPmTS8vry+//HLatGl1KqAyJT46OztXvqSE0ZKSEpVDAAAs64cffrB0CbA2HIvadNQtjGo0mpdffnncuHFvvvnmtm3b/vu///u///u/fX19g4ODBw0a1KdPn7Zt23p6enp6eur1+uzs7Ozs7MzMzF9++SU6Ojo6Olr5t1qrVq1mzZoVFRXl5eWl/gcwGAym/95Dr9eLiE6nq/1PV3l6FUBTxncWQP3wt0eD0mg0te9cn/8l7rvvvk2bNq1aterjjz9ev3799evXd+7cuXPnzj99Y7t27V566aU5c+ZUd4p9Pdjb24tIQUFB5UtKY+33/tVqte7u7uYqDEAj4DsLoH7426PpqP8/C/z8/KKiot5+++2ffvrp8OHDR44c+e233yqf56TT6fr37z9ixIiwsLCQkBBbW1t1Bd9LmV4tLS0tLS21s7OreKmuYRQAAACNTO0ctb29/ciRI0eOHCkihYWFGRkZmZmZmZmZOp3Ox8fHx8fH19e3Qc+Id3Z29vDwyM3NvXz5clBQUMVLiYmJIuLp6dlwowMAAEANcz4w4eTkFBgYGBgYaMbPrI0+ffr8+9//jo2NrRhGk5OTc3JyHB0dG78eAAAA1FJ99mZqapR52QMHDly7dk1p0ev1X3zxhYiEhYXVfgETAAAAGpk1LCXr3r378OHDf/zxx7feemvo0KGurq6nTp1KSEho06bN//k//8fS1QEAAKBa1hBGReSvf/2ro6PjwYMHTYv6u3Xr9h//8R+urq6WLQwAAAA1aDZhNCAgYM+ePdVdtbW1nTNnzpQpU5KSksrKytq1a+fn59eY5QEAAKAemk0YrQ1XV9c+ffpYugoAAADUljUsYAIAAEAzRRgFAACAxRBGAQAAYDGEUQAAAFiM2jA6evRoX1/fc+fO1dxt7dq1vr6+y5YtUzkcAAAArInaMJqTk5OZmVleXl5zN6PRmJmZefnyZZXDAQAAwJrUZ2un9evXG41G5XVWVpaI7NixIzY2trr+xcXF69atExGDwVCvIgEAAGCd6hNGX3nllXumQleuXFmbNw4cOLAewwEAAMBaNdKm9w4ODk8++eSsWbMaZzgAAAA0C/UJo8XFxabXISEhMTEx0dHR/fr1q+EtWq1Wo9HUYywAAABYsfqEUZ1OZ3qtREwbG5uKjQAAAEBtqL1Nv3///rKyMk9PT7NUAwAAgBZFbRht3bq1WeoAAABAC2SGBUylpaUbNmw4ffq0ss1TDaZOnTplyhT1IwIAAMA6qA2jt27dGjVqVA2bjFZU8yInAAAAtDRqw2hkZKSSRO3t7R988EEvL68aOgcEBKgcDgAAANZEVRg1GAyffvqpiPTt23fXrl1+fn5mqgoAAAAtgqqz6a9cuaLsObp+/XqSKAAAAOpKVRi9c+eOiDg4OPTp08dM9QAAAKAFURVG/fz8NBpNSUlJQUGBuQoCAABAy6EqjHp4eIwYMcJgMBw5csRcBQEAAKDlUBVGRWTt2rVOTk4vvvji1atXzVIQAAAAWg61YbRHjx779u0TkaCgoKVLl547d45b9gAAAKgltWE0PDx84cKFzs7Od+7ciYyM7N27t4uLi729vUNVVqxYYZaiAQAAYB3UbnofHx8fHR19T2NJSUmVncvLy1UOBwAAAGuiNozOnTt30qRJtew8ePBglcMBAADAmqgNo1OnTjVLHQAAAGiB1D4zCgAAANSb2pnRigoLC2NiYlJTU/Py8nr16hUaGlpeXq7VarVaIi8AAACqYJ4wmpKS8vrrr+/Zs8e0ROlvf/tbaGhoWlrasGHDnn/++QULFri6upplrIZjMBjy8vIsXQWAOsjNzbV0CQCaJf72aFAODg729va17GyGMHrs2LFRo0YVFRVVefXatWtRUVF79+79/vvv/fz81A/XcDQajZ2dnaWrAFAHfGcB1A9/ezQonU5X+85qw2hKSsq4ceOKioo0Gs2sWbPGjh0bExOzfPly5Wrbtm1feOGFr7/+Oi4ubsKECWfOnFE5XIPSaDROTk6WrgJAHfCdBVA//O3RdKh9mnPNmjV5eXk2NjaHDh1at27dmDFjfHx8TFednZ03bNiwbds2nU4XGxu7c+dOlcMBAADAmqgKo0aj8csvvxSRBQsWjBgxorpuEydOHD9+vIhs375dzXAAAACwMqrCaEZGhnIS/Z/ue69E1YSEBDXDAQAAwMqoCqM3btxQXvj7+9fc09nZWUTS09PVDAcAAAAroyqMent7Ky8uXrxYc0+lg6enp5rhAAAAYGVUhVE/Pz9lTvTDDz+soVthYeE333wjIgMGDFAzHAAAAKyM2tX04eHhIrJ169bIyEjTjvcV5efnz5w5Mzk5WavVKp0BAAAAhdp9RufPn79t27a4uLilS5du37594sSJyoOh6enpmzdvjo+P/+yzz7KyskQkIiIiJCTEDCUDAADAWqgNow4ODocOHZo+ffrBgwcvXLhw4cIFpf3bb7/99ttvldcajWbatGlLlixRORYAAACsjNrb9CLi4+Nz4MCBw4cPDx48+J5zSB0dHUeOHBkbG7tx40YbGzMcPQoAAABrYraAGBYWFhYWZjAYrl69mpiYaGNjExAQ0K5dO41GY64hAAAAYGXMPFup1Wr9/f3/dNtRAAAAQMxymx4AAACoHzPMjJaWlm7YsOH06dPKqvkaTJ06dcqUKepHBAAAgHVQG0Zv3bo1atSo2NjY2nTu16+fyuEAAABgTdSG0cjISCWJ2tvbP/jgGJojbQAAIABJREFUg15eXjV0DggIUDkcAAAArImqMGowGD799FMR6du3765du/z8/MxUFQAAAFoEVQuYrly5UlxcLCLr168niQIAAKCuVIXRO3fuiIiDg0OfPn3MVA8AAABaEFVh1M/PT6PRlJSUFBQUmKsgAAAAtByqwqiHh8eIESMMBsORI0fMVRAAAABaDrWb3q9du9bJyenFF1+8evWqWQoCAABAy6E2jPbo0WPfvn0iEhQUtHTp0nPnznHLHgAAALWkNoyGh4cvXLjQ2dn5zp07kZGRvXv3dnFxsbe3d6jKihUrzFI0AAAArIPaTe/j4+Ojo6PvaSwpKamyc3l5ucrhAAAAYE3UhtG5c+dOmjSplp0HDx6scjgAAABYE7VhdOrUqWapAwAAAC2Q2mdGAQAAgHpTOzN6j4KCgpSUlOTkZBsbm4CAgPvvv9/Ozs68QwAAAMBqmCeMlpeXf/755ytXrkxNTa3YrtPp+vfvHxUVNXz4cLMMBAAAAGtihjAaGxs7ZcqUxMTEypf0en10dHRoaOjYsWO//fbbVq1aqR+uStHR0Tdv3qzc7ujoGBYW1kCDAgAAQCW1YTQjI+Pxxx/Pzs4Wkfvvvz88PLxLly7+/v5lZWUpKSmxsbGffvppQUHB3r17FyxY8N5775mj5ips2rQpLS2tcruvry9hFAAAoMlSG0YjIyOVJLpq1ar58+frdDrTpcGDBz/77LOLFy+eNm3agQMH3n///bFjxzZENDQajZmZmTY2No8++ug9l1xdXc0+HAAAAMxFVRjV6/Xbt28XkdmzZ7/55ptV9vH09Ny6dWvfvn0TExO/+OKLhgijOTk5JSUl/v7+L730ktk/HAAAAA1H1dZOV65cycnJEZHnn3++hm6urq4TJ04UkV9++UXNcNW5fv26iNx3330N8eEAAABoOKrCaG5urvKie/fuNfcMCgoSESW5ml1GRoaI+Pn5iUh5ebmpKgAAADRxqm7Tu7m5KS8SEhIGDRpUQ8+EhAQR8fDwUDNcdZQweufOnYiIiIsXLxoMBicnp65du86YMaN9+/Z1+ii9Xt8QFQJoIHxnAdQPf3s0KK1Wq9FoatlZVRjt0KGDq6trfn7+1q1bawijxcXFe/bsEZEePXqoGa46ym36AwcO2NraBgYG2tjYpKSk/PLLL+fPn3/zzTcHDhxYy8/R6/XMqgLNC99ZAPXD3x4NysnJycHBoZadVYVRW1vbCRMmbNy48f333+/evfvs2bMr9ykqKpo5c+aFCxdE5Omnn1YzXHWUmdGQkJBXX31V+cmLioo++eSTH3/88aOPPgoKCnJ2dm6IcQEAAKCSxmg0qnl/ampqz54979y5IyK9e/eeM2fOAw880KFDh+Li4rS0tNjY2I8++ujGjRsiEhwcfOLEidrP2dZeUlKSXq/v3LlzxY2lysvL//rXv2ZkZLz88suPP/54bT7HYDAoPwgayBNrEyxdAqzN9/MfsHQJaAzff/+9pUuAtXniiScsXYI1s7e3r/1RR2r3Ge3YsePevXsnT56cmZl59uzZ6jZXGjRo0O7duxsiiYpI586dKzfa2NgMGjRo586dVW6GXyWtVmt6ChZAs8B3FkD98LdH06FqNb1i6NChiYmJf//736vcYb5Lly7ffvvtqVOnvL291Y9VJ23atBGR27dvN/K4AAAAqCUznE0vIk5OTosXL164cGFaWlpycnJycrK9vX1AQEDnzp3btm1rliGqk5aWdvLkSV9f32HDht1z6datWyLSoUOHBi0AAAAA9WaeMKrQ6XSdOnXq1KmTGT/zT7m4uGzdurVVq1Z9+/Z1cXExtev1+piYGBEJCAhozHoAAABQe+YMoydPnjx79qwyM6rRaAIDAwMCAkJCQrp162bGUe7RunXrvn37xsbGrlq16o033lAeAbl79+4nn3xy9erVoKCgfv36NdzoAAAAUMM8YfTHH39csmTJ8ePHK1/SarVTpkyJjIyscpmRWbz66qvz5s07f/58eHi4v7+/wWC4evVqSUlJ27Zt//rXvzbQqikAAACoZ4YFTIsWLQoNDTUlUQcHh27dugUEBNja2oqIwWDYtGlTjx49zp07p36sKrm7u69du3bs2LFOTk6XL/9/7d15WFNX/j/wz01IWBKWCBhECRBZrAouuOBed6uitY9bZdS2A2WwtdU6I9ViwbpUrHa6PLYOWpzq2GJrOypaaJ92tO2otFIKKlgQMIBARAQjWwIJ+f1xn29+GVBMuIFoeL/+8An3npvzIW3CO/eec+71GzduSKXSRYsWffjhh7hhPQAAAMCjjOuZ0VOnTu3cuZOIHB0do6Ki1q1bZxgzqtPpsrKytm/ffvr06ebm5sWLF2dlZXXTSgoSiSQ6Ojo6Orq1tZWI2BwMAAAAAI84rmdGt23bRkT29vbff//9Bx98YDx7ic/njx07Ni0tbevWrURUVFS0d+9ejt09lEAgQBIFAAAAeFxwCqM1NTVZWVlElJCQMH78+Ac127Jly7hx44goIyODS3cAAAAAYGM4hdGKigr2wcyZMztpxjAM26C8vJxLdwAAAABgYziFUbFYzD7w8PDovCW79L2TkxOX7gAAAADAxnAKozKZTCKRENH58+c7b8muPx8aGsqlOwAAAACwMZzCqEAgiIqKIqLExMTbt28/qNmlS5e++OILIoqOjubSHQAAAADYGK6z6d96662wsLCioqKpU6eeOnVKr9cb79VqtZ9++mlERIRarY6Kipo7dy7H7gAAAADAlnBdZ/TixYtr167dvHlzXl7ewoULfX19hwwZwt4GSaFQXL58uaqqiohcXFwkEsmmTZvaHe7u7v7Xv/6VYw0AAAAA8JjiGkY3b96cmZlp+LG0tLS0tLRjs3v37r3zzjsdtwcEBCCMAgAAAPRaXMOop6fngAEDuny4l5cXxwIAAAAA4PFlgduBWqQOAAAAAOiFuE5gAgAAAADoMoRRAAAAALAarpfpiai+vv7w4cP5+fnV1dWdt1y6dOmSJUu49wgAAAAAtoFrGL127dqsWbNu3rxpSuOhQ4dy7A4AAAAAbAnXMPrSSy+xSdTBwSEoKKhPnz6dNPbz8+PYHQAAAADYEk5htLGx8ezZs0Q0ffr0o0ePSqVSC1UFAAAAAL0CpwlMJSUl7IOUlBQkUQAAAAAwF6cwam9vT0QikUgmk1moHgAAAADoRTiFUT8/P1dX18bGxvLycksVBAAAAAC9B6cwKhQKX3zxRSJKSEiwUD0AAAAA0ItwXfR+69at48ePP3To0KpVq0xc4AkAAAAAgMV1aSdHR8ekpKQpU6YcOXLkyJEjXl5eHh4eD2q8Zs2a2NhYjj0CAAAAgM3gGkZ/+umnmTNntrW1sT8qlUqlUvmgxg+9RRMAAAAA9Cpcw2hsbGxLSwsR+fr6jh07tvNF70eNGsWxOwAAAACwJZzCaHl5eX5+PhE999xzycnJAoHAQlUBAAAAQK/AaQJTTU0N+2DPnj1IogAAAABgLk5h1N3dnYhEIhH7AAAAAADALJzCqEwmCwgIaGxsLCgosFRBAAAAANB7cF1ndNu2bUT06quvGibUAwAAAACYiOts+uXLlysUis2bN0+YMGHr1q2jRo3qfEL9o0yn09XV1Vm7CgAwg2HkOgCAWfDp0a1EIpGjo6OJjbmG0aioqLy8PLFYnJmZOXv27M4bJyYmPso3DuXxeCKRyNpVAIAZ8J4FgK7Bp0e3MmteO9cwmpeXl5mZyfFJHhEMw5ie4gHgUYD3LAB0DT49Hh1cw+iGDRtu3bplYuMxY8Zw7A4AAAAAbAnXMLp48WKL1AEAAAAAvRDX2fQAAAAAAF3G9cxoOw0NDTdu3CgpKbGzswsICPD39xcKhZbtAgAAAABshmXCqFarTUlJefvttxUKhfF2Pp8/evTonTt3Tp061SIdAQAAAIAtscBl+qysrCeeeCImJqZdEiUinU6XmZk5bdq0BQsWaDQa7n0BAAAAgC3hema0srJyzpw5d+7cISJ/f/+oqKigoCBfX9/W1tYbN25kZWUdPHiwoaEhLS0tLi7uvffes0TNAAAAAGAjuIbRrVu3skk0KSlpw4YNfD7fsGv8+PGRkZHx8fErV65MT09///33IyIipk+fzrFHAAAAALAZnC7T63S648ePE9GLL764ceNG4yRq4O7unpqaGhAQQESHDh3i0h0AAAAA2BhOYbSsrKy2tpaIVq1a1UkzFxeXZ555hoh+++03Lt0BAAAAgI3hFEbr6urYB4MHD+685ZAhQ4iITa4AAAAAACxOYdTV1ZV9UFBQ0HlLtoFEIuHSHQAAAADYGE5hVCaTubi4EFFqamonzdRq9alTp4goJCSES3cAAAAAYGM4hVGBQLBo0SIiev/995OTk+/bprm5+YUXXrh69SoRLVmyhEt3AAAAAGBjuC7tlJiY+PXXX9fX18fExHz88ccxMTHBwcEymUytVpeWlmZlZe3bt6+6upqIxo0bhzAKAAAAAMa4hlE/P7+0tLTly5crlcqcnJzY2Nj7NgsPDz958iTDMBy7AwAAAABbYoHbgU6ZMqWoqGjbtm3s+NF2goKCvvzyy4sXL3p6enLvCwAAAABsCdczoyyRSBQfH79p06bS0tKSkpKSkhIHB4eAgICBAwdKpVKLdAEAAAAAtscyYZTF5/PlcrlcLrfgcwIAAACADbPAZfqOVCpVRUVFdzwzAAAAANiSrofRmpqalJSUdevWddyVlZU1YMAAT0/P559//ty5c12vDgAAAABsWlfCaENDw+rVq728vP785z//8MMPD2pWU1Pzz3/+c+rUqXPnzmVXdwIAAAAAMGZ2GM3Pzx89evThw4d1Ot2D2gwYMGDKlClCoZD9MT09fcyYMZWVlV0vEwAAAABskXlhVKvVLlmy5I8//iCioUOH7t+//+zZsx2bBQcHnzt3rq6u7l//+peXlxcRlZaWRkZGWqRiAAAAALAZ5oXR5OTk/Px8IoqMjPz1119jYmI8PDwe1NjJySkyMvLatWuTJk0ionPnznVyTR8AAAAAeiHzwujevXuJyM/PLyUlxdHR0ZRD3NzcPvnkEwcHByI6evRoF0oEAAAAAFtlRhhVq9UKhYKINmzYYBgPaorAwMCIiAgiOn/+vJnlAQAAAIAtMyOMFhcXt7W1EVFoaKi53QwaNIiIsPgoAAAAABgzI4xWVVWxD2QymbndsIc0NjaycRYAAAAAgMwKo3379mUf1NfXm9tNbW0tEUkkEh6vW+75BAAAAACPIzPuTe/j48MwjF6v/+2330JCQszqJjMzk4gGDBhgXnXmqKurS09PLyws1Gg0/fv3nzFjBjs2AAAAAAAeWWacp5RIJOHh4UR04MABvV5v+oGVlZUZGRlENGPGDHPrM1FhYeHLL7+cmpqanZ2dl5f33XffxcXFHT9+vJu6AwAAAACLMO+i+cqVK4nowoUL77//vomHtLW1rVmzprm5mYiWLFlibn2mUKvVO3furK+vHzNmzDvvvHPgwIFVq1YR0eHDh3NycrqjRwAAAACwCPPCaHR09LBhw4jotddee+utt9iI2Ynq6urIyMiTJ08S0aJFi8aNG9flQjvx3Xff1dbW+vv7b9y4MTg4WCqVLl68eOnSpUR07Nix7ugRAAAAACzCvDBqZ2d35MgRd3d3vV6fkJDg6+u7Y8eOmpqaji2VSuXmzZvlcnlqaioRyWSyDz/80DIld3DhwgUimjlzpvHqp3PnzmUYJj8/X6VSdVO/AAAAAMCRGROYWCEhIefOnZs/f35paent27fj4+Pj4+P79Onj5+fn5+fH5/NLSkqKi4vv3r1rOGTgwIEZGRn9+/e3aOX/X0lJCRGNGjXKeKNEIpHL5cXFxYWFhaNHj+6mrgEAAACAC7PDKBENHTo0Ly8vISFh//79jY2NRFRbW1tbW5udnd2upYODw1/+8pft27eLRCILFHs/arVarVYzDGNYecrAy8uruLi4srLSxKfS6/VardbSBQJAN2ptbbV2CQDwWMKnR7fi8Xh8Pt/Exl0Jo0QkEon27NmTkJCQmpr6ww8//Prrr+Xl5WyS4/F4Uql0zJgxU6dOXblyZZ8+fbrWhYnq6uqIyMnJqeMKps7OzmTOqqhtbW24pg/weMF7FgC6Bp8e3UokEjk6OprYuIthlOXs7BwdHR0dHc3+WF9fr9VqXV1de3Jle/Z/pvueeXVyciIitVrdY8VA506+Ird2CQDwWJo5c6a1SwCA7sIpjLbDnonsYWzw1Wg0HXexG9lIagqGYRwcHCxYG0AXaLVa9iKDUCjEHcsAwHTsyReGYezt7a1dC/R2pl+jJ8uGUatgTwI3NDR03MVulEgkJj4Vj8cTi8UWrA2gCxobG9kw6ujoKBAIrF0OADw2NBqNXq9nGAZ/y+Dx8tifd5FKpQzD6HS6jnmUvYLv7u5ujboAAAAA4OEe+zAqFAq9vb2J6OrVq8bbtVptQUEBEUmlUutUBgAAAAAP89iHUSJilxHNzMw03nj58uXm5mZPT09fX18r1QUAAAAAD2ELYXTevHl8Pv/s2bO//PILu+Xu3bsfffQRET399NNWLQ0AAAAAOsPo9Xpr12ABaWlpBw4cYBgmMDDQ2dk5Ly9PrVYPGzYsMTHRrPlcAFbX2NjY3NxMRK6urpjABACmu3Pnjl6v5/F43b3CN4BlPfaz6VkRERHu7u5ffPFFYWEhEbm5uS1YsGDZsmVIogAAAACPMhs5M2rQ2tra2tpq+tqiAI8anBkFgK7BmVF4TNnImVEDgUCAv98AAAAAjwtbmMAEAAAAAI8phFEAAAAAsBqEUQAAAACwGoRRAAAAALAahFEAAAAAsBqEUQAAAACwGoRRAAAAALAahFEAAAAAsBqEUQAAAACwGlu7AxPA487e3p7P5xMR+y8AgInEYrFer2cYxtqFAJjH1u5NDwAAAACPEVymBwAAAACrQRgFAAAAAKtBGAUAAAAAq0EYBQAAAACrQRgFAAAAAKtBGAUAAAAAq0EYBQAAAACrQRgFAAAAAKtBGAUAAAAAq0EYBQAAAACrQRgFAAAAAKuxs3YBAN0uJyfnp59+UigUd+/elUgk3t7eo0ePnjRpEsMw1i4NAHqv8vLy//73vx238/n8vn37ent7BwUF9XxVAD2P0ev11q4BoLvcvXv3vffey87O7rgrKCjo9ddf9/Dw6PmqetKaNWtu3rw5b968mJgYItLpdE1NTXZ2do6OjvdtAAA95sKFC7t27eqkQXBw8EsvveTn52fW02o0mpaWFnt7e6FQyKk+gJ6CM6NgsxoaGuLj48vKylxcXJ5//vlRo0aJxeKampqcnJzU1NTCwsKkpKRdu3bx+XxrV9pzrl69umXLlgkTJsTFxVm7FgAgInJzc1uxYoXxlqampoqKih9//LGgoGDHjh0ffPCB4dujKY4fP37s2LGYmJh58+ZZuliAboEwCjbryy+/LCsr8/b2TkhI6NevH7tRKpXOnj17xIgR69evLygoSEtLe/rpp61bZ7davHhxY2NjJ2dWHtoAALqVWCyeM2dOx+0LFy5cv379rVu3zp0799RTT/V8YQA9BhOYwDapVKpvvvmGiNavX29IogZ9+/ZdsmQJEd13wBYR6fV6nU5nSkctLS0dx7rodDpTDtdoNA9tY2IlarX6vtunTZsWEREREhLyoAM7aWD6i9DW1tbS0mJKSwAwkUwmGz58OBEpFIqOe1taWkx8e7bT1tam1Wo7b6PX6035dAKwFJwZBdt04sQJjUYTEhISHBx83wYTJ07MzMxkGKapqcnJycmw/cyZMz/++KNCoWhtbfXx8Rk+fHhkZKS9vb2hwenTp7OystasWXP9+vXPPvusvLzcyclp0KBBq1ev9vf3/89//pORkVFSUqLT6eRyeVRU1BNPPGE4dvv27R4eHtHR0cePH09PT6+trXV1dQ0KClq5cmXHc5MPrYSIrl69euzYsaKiosbGRkdHx4CAgGeffXbo0KGGBqdOncrOzl6+fPmgQYN2796tVCqJKC8vLzExcfDgwUuXLjVuYHrX7FFr1qy5d+/eoUOH8vLy9Hq9h4fHU089tWjRol418gGg+7i6utL/ftVUKBRffvnl5cuXVSoVwzBubm7h4eGLFy/29PQkourq6o8++qiyspKIvvnmm0uXLs2dO3fMmDFEpNfrT58+/fPPP9+4caO1tVUqlc6cOTMiIsL4fd3W1nb27Nm0tLSbN2+2tLS4urqOGDFixYoVXl5ePf2bQy+DMAq2qaCggIiefPLJBzXw8PBoN3VAp9Pt3Lnz0qVLROTt7e3o6KhQKBQKxW+//ZaQkNC3b1+2WXl5eXZ29okTJ06fPh0UFBQeHp6Xl5ednV1cXDx16tQTJ07I5fKwsLD8/Pzr169v27bt448/Zv+iEFFOTo63t/fu3bsvXrzo6Ojo7+9fXl5+6dKly5cvb9iwITw83KxKzp8/n5SUREReXl7+/v5KpfLKlSt5eXk7duwYMmQI26asrCw7O5u9xnfr1q3a2loiUqvVVVVV7Alj4wamd80elZOTk5yc7OLiMnbs2Dt37hQWFh4+fLihoeG5557j8t8OAFhlZWVEZPimWlZWtnHjRrVa7eLiMmTIkNbWVoVCkZ6e/vvvv7/77rtisVir1VZVVTU0NBCRSqXSarVNTU1EpNFokpKSsrKy+Hy+j4+PXq8vLy8/fPhwZmZmYmKiWCxmn//AgQNnzpxhGMbf35997587dy43N/fDDz90cXGxzksAvQPCKNimqqoqIjLrC/2333576dIliUTyxhtvsCuqqFSqt99+Oz8//8iRIxs2bDBufObMmY0bN06cOJGI6urqXn75ZZVKdeLEidjYWDbYNTQ0vPrqq7dv387NzZ08ebLhwNLSUoVCsWzZsmeffZbH47W0tOzbt+/s2bP79u0bMWIEe5bCxEqSk5OJaN26ddOmTSMivV5/6NChEydOpKambtu2reMvuHfv3tzc3C1btoSFhT1oApNZL8KBAwdmzZoVFRXF4/GIKCMj46OPPkpPT1+9ejWWzQLgoq2t7dSpU4WFhe7u7jNmzGA3Hj16VK1Wz549OyYmxs7Ojoju3bsXHx/Pfl2cMmWKt7f3P/7xj6NHjx47duzZZ581TGA6ceJEVlbWwIED4+Li2E/FioqKpKSkwsLCTz/99KWXXmK3nDlzRiQS7dixQy6XE5FarU5MTMzPz8/IyFi6dKl1XgjoHTBmFGxQS0sLewpQKpWaeIhOpzt27BgRvfzyy4a1/VxdXTdt2iQUCn/66afy8nLj9pMmTWKTKBFJJJKxY8cS0ciRIw2nGMVi8aRJk4iourra+EC9Xj927NjIyEg2wAmFwvXr18vlcpVKlZ6ebnoldXV1dXV1YrGYTaJExDDMwoULw8PD2Qt2XWDui9C3b19DEiWiOXPmODs7Nzc319XVda0AgF7o9u3bW/7X3/72t9WrV6ekpAQGBm7fvt3Z2ZltWVNT4+HhsXLlSjaJEpGLiwt7/efmzZsPev76+vqvv/5aKBS+/vrrhu/n/fv337Rpk0Ag+O677+rr64mouLiYiEJDQ9kkSkQODg5Lly4NDw/HElHQ3RBGwQZpNBp2UpFAIDDxEKVSWVdX5+npOWrUKOPtrq6u48eP1+v1169fN95uPC6T/m9oV7tpQOzGtra2dn3Nnz+/3ZaIiAgiunbtmumViEQihmEaGhq+//57Qxt3d/fNmze/8sorJv7W7Zj7IkyePNmQRFkSiYSIsHoxgOk0Gk3u/yooKFCpVETk6+trGORDRHv37k1JSWl3xfzOnTudP//169ebm5tDQ0PbfTnv16/foEGD9Ho9O6iJjbxXr141fpuPHDly8+bNtr3kCDwKcJkebJCzs7OTk1NTU9OtW7fYePRQ7Mweb2/vjteX+/fvb2hgIBKJjH9kj7rvxo46zlXy9fU1dGFiJUKhMCIi4tSpUx988EFqauqIESOGDh06fPhw4z9d5jL3Reg4CgJX5wHMJZVKt2zZYrxFq9XevHnz888///7772traxMTE4331tbWFhUVVVZWVlVVFRUVtfuK2BE7ZkmpVL777rvtdt2+fZt9QiIKDQ0NDAy8fv36hg0bBg4cOGzYsKFDh4aGhuK0KPQAhFGwTd7e3kVFRUql0niSeDsHDx6sqqqaMWPGuHHj2PMQ9x2kz2601KVnhmE69uLm5kb/9yfB9EqioqLkcnlaWlpxcfG333777bff8ni84cOHR0VFDRgwoAu1mfsiODg4dKEXADAmEAhkMlm7jXK5PCgoKDY2Njs7u7a2tk+fPkRUVla2f//+q1evsm3s7Oz8/PxCQ0MvX77cyfOzp06VSmVNTU3HvQ4ODq2trUTE5/N37tz51Vdf/fDDD8XFxcXFxV9//bWDg8OTTz65atUqwyQngO6AMAq2SSaTFRUVZWZmPmhCvUaj+eabb7Ra7TPPPENE7DhLNg62w250d3e3SGF6vV6lUrHp04D9I8F2YVYl06ZNmzZt2u3bty9fvnzlypWsrKzs7OzXX3993759XThF2mMvAgA8lJeXl5eXV0VFhVKp7NOnT319/RtvvKFSqUaOHDl9+vSAgACpVMrj8c6cOdN5GGVvejx//vwXXnih8x7t7e1XrFixYsWKkpKSvLy83Nzc33//PSMjo6KiYseOHZb83QD+F8aMgm1asGABwzAXL14sKSm5b4NffvlFq9UKhUJ2pg47mqq8vJw9SWCMHdfv7e1tqdo6lsReaGPXWjKxkrq6umvXrrELCnp6ek6fPn3dunUHDx709PS8d+9eTk5OFwrryRcBAB6KHcfJLtV04cIFlUo1bNiwxMTESZMm9evXjx2xze7tBPu2ve/K+eXl5UVFRewdK27evHnt2jX28ohcLo+IiIiPj9+7dy/DMFeuXLnvd1QAS0EYBdskl8snTpyo1+v//ve/txudQ5r1AAAEyUlEQVTpSEQNDQ0pKSlE9OSTT7KTnDw9PWUy2b1794znAxERu2aKUCg0rNzJ3VdffWU8xUej0fz73/8morCwMNMrKSgoiIuL2717t3EbBwcHwyz4TjxoglFPvggAYCJ20Xs2dPr4+Bjv0mq1Fy9e7PzwoKAgZ2fn3NzcoqIi4+3V1dWvvPLK1q1b2btUpKenx8XFHT9+3LiNn58fO0QHsxKhWyGMgs1atWqVq6traWnp+vXrT548WVhYqFarlUrl2bNn165dW1tb6+npabhuxTDMqlWriCg5Ofn06dMqlUqtVv/6669vvvmmXq9fsGCBBa9QX7lyZffu3RUVFa2trX/88UdcXFxNTc2AAQPYRZpMrCQwMJDP55eUlHz22WfsutZNTU3p6emZmZl8Pn/w4MH37ZqdYKRQKKqrq9n1XNrt7bEXAQAeir05HDuMh534mJmZyV4PIaLS0tJt27axV1qKi4vb3ZI3Pz//7t27arXayclp+fLler1++/btFy5caG5u1ul0+fn5W7du1el08+bNY8Mo+6GRnp5+/vx59n6hNTU1+/fvV6lU/fv3x3sfuhXGjILNkkqlb7/99p49e0pKSj755JN2ewcOHLh27VrjG4GOGTPmT3/60+eff56cnJycnMwwDHsyYPLkyRZc8FkgEMyZMyctLe38+fOGLvr16xcXF2dYJsmUStzd3Z977rlPPvkkNTU1NTXVzs6O/fvB4/HWrl37oKVGfXx8hEJhZWVlVFTUhAkTOi593zMvAgCYgl2w4uTJk9OnTx85cuSwYcNyc3NjY2Pd3Nw0Gk1TU5Ovr++bb765e/furKysZcuWsddY2IVCf/75559//jkmJmbevHlz585VKpVpaWm7du1iGIZhGHbJualTpy5btozta8KECeHh4ZmZmex93fh8vk6nIyKxWPyge2QAWAq/3ZoRALbExcVl1qxZMpmM/fy1s7OTyWShoaELFiyIjY1lJ6gaGzJkSFhYmEgksre3d3NzGz169JIlS5YtW2ZYYpqIGIbx9vYOCQlpN0PIy8srJCSk3XN6eHiEhIQY7qL5xRdfMAyTlJQUEBDg5OTE4/ECAwOnTZvWMT6aUsmgQYNGjx6t1+tFIpGDg0NAQMDYsWNfe+21dsud9u/fPyQkhL3W5ujoGBoaKhAIfH19w8LC2HMtxg1M7LrjUYYXJzAwMCQkxPQVXgF6M1dX15CQkAeNrnF3d5dIJAEBAX379nVzc5s8ebKrqyv7aTZ48OA5c+asWbPGx8dn2LBhAoFg8ODBI0aMICIfH59+/fqJxeLg4OCwsDAPDw8ejxcWFjZ48GCxWCwQCPr06cMuu7Fw4ULj5dgmTpzo5+fHMIxIJHJxcQkODp4xY8Zrr73W5ftoAJiIwUAQgB6zePFiImo3KgsAAKA3w5hRAAAAALAahFEAAAAAsBqEUQAAAACwGsymB+g5c+bMsXYJAAAAjxZMYAIAAAAAq8FlegAAAACwGoRRAAAAALAahFEAAAAAsBqEUQAAAACwGoRRAAAAALAahFEAAAAAsBqEUQAAAACwGoRRAAAAALAahFEAAAAAsBqEUQAAAACwGoRRAAAAALAahFEAAAAAsBqEUQAAAACwGoRRAAAAALCa/wcFRJqbLZj+UQAAAABJRU5ErkJggg=="></figure>
+  <p class="note">The composition component is 20 points and the <b><button type="button" class="tm" data-t="ratec" aria-expanded="false">rate component</button></b> is 10. They add up to 30. This is a <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="desc" aria-expanded="false">descriptive decomposition</button></b>:</span> it doesn't tell us what would happen if we reduced mould.</p>
+</section>
+
+<section class="step" id="s4">
+  <h2><span class="n">4</span>Standardization</h2>
+  <p><b><button type="button" class="tm" data-t="std" aria-expanded="false">Standardization</button></b> gives the same answer here. Give low-income children the prevalence of mould seen in high-income children, and keep their own stratum-specific risks.</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># Low-income children: prevalence of mould from the high-income group, their own risks</span>
+standardized &lt;- pH * rL[&quot;1&quot;] + (1 - pH) * rL[&quot;0&quot;]
+
+<span class="tf">round</span>(<span class="tf">c</span>(low_now = <span class="tf">mean</span>(L$attack), low_standardized = unname(standardized), high = <span class="tf">mean</span>(H$attack)), 3)
+
+<span class="tf">round</span>(<span class="tf">c</span>(falls_by = <span class="tf">mean</span>(L$attack) - unname(standardized),
+        remains  = unname(standardized) - <span class="tf">mean</span>(H$attack)), 3)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">         low_now low_standardized             high 
+             0.5              0.3              0.2 
+falls_by  remains 
+     0.2      0.1 </pre></div>
+  <p class="note">The risk falls from 50% to 30%, so the composition component is 20 points and 10 remain. This equals the Kitagawa result because the <b><button type="button" class="tm" data-t="crude" aria-expanded="false">crude</button></b> risk difference for mould is 50 points in both groups. Step 9 shows what happens when it isn't.</p>
+</section>
+
+<section class="step" id="s5">
+  <h2><span class="n">5</span>Check for confounding</h2>
+  <p>A causal interpretation requires <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="exch" aria-expanded="false">exchangeability</button></b>:</span> children with and without mould must be comparable. Check whether they differ in traffic, and compare risks within <b><button type="button" class="tm" data-t="strat" aria-expanded="false">strata</button></b> of traffic.</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># Proportion of homes near a busy road, by group and mould</span>
+<span class="tf">round</span>(<span class="tf">tapply</span>(kids$traffic, list(kids$group, mould = kids$mould), mean), 2)
+
+<span class="tc"># Risk of an attack by mould, within strata of traffic (low-income children)</span>
+<span class="tf">round</span>(<span class="tf">tapply</span>(L$attack, list(traffic = L$traffic, mould = L$mould), mean), 2)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">             mould
+                0   1
+  High-income 0.1 0.6
+  Low-income  0.1 0.6
+       mould
+traffic    0   1
+      0 0.15 0.4
+      1 0.65 0.9</pre></div>
+  <p class="note">They do differ. In both groups, 60% of homes with mould are near a busy road, against 10% of homes without. Within strata of traffic, the risk difference for mould is 25 points (40% against 15%, and 90% against 65%), not 50.</p>
+</section>
+
+<section class="step" id="s6">
+  <h2><span class="n">6</span>Causal decomposition</h2>
+  <p>A <b><button type="button" class="tm" data-t="cdec" aria-expanded="false">causal decomposition</button></b> asks: how much would the inequality shrink if low-income homes had the same prevalence of mould as high-income homes? Use <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="gcomp" aria-expanded="false">regression standardization</button></b>:</span> fit a model that includes traffic, predict each child's risk with and without mould, and average the predictions.</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># Risk if low-income homes had the prevalence of mould of high-income homes,</span>
+<span class="tc"># adjusted for traffic (regression standardization, or g-computation)</span>
+decompose &lt;- <span class="tf">function</span>(d) {
+  L  &lt;- d[d$low == 1, ]
+  H  &lt;- d[d$low == 0, ]
+  pH &lt;- <span class="tf">mean</span>(H$mould)                                       <span class="tc"># target prevalence of mould</span>
+  fit &lt;- <span class="tf">lm</span>(attack ~ mould * traffic, data = L)              <span class="tc"># outcome model</span>
+  y1 &lt;- <span class="tf">mean</span>(<span class="tf">predict</span>(fit, <span class="tf">transform</span>(L, mould = 1)))          <span class="tc"># risk if every home had mould</span>
+  y0 &lt;- <span class="tf">mean</span>(<span class="tf">predict</span>(fit, <span class="tf">transform</span>(L, mould = 0)))          <span class="tc"># risk if no home had mould</span>
+  after &lt;- pH * y1 + (1 - pH) * y0                           <span class="tc"># risk if 20% had mould</span>
+  <span class="tf">c</span>(inequality = <span class="tf">mean</span>(L$attack) - <span class="tf">mean</span>(H$attack),
+    remains    = after - <span class="tf">mean</span>(H$attack),
+    falls_by   = <span class="tf">mean</span>(L$attack) - after)
+}
+<span class="tf">round</span>(decompose(kids), 3)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">inequality    remains   falls_by 
+       0.3        0.2        0.1 </pre></div>
+  <p class="note">The inequality falls by 10 points, not 20, and 20 points <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="remain" aria-expanded="false">remain</button></b>.</span> <a href="https://doi.org/10.1097/EDE.0000000000000901" target="_blank" rel="noopener">Jackson &amp; VanderWeele (2018)</a> call these the disparity reduction and the residual disparity. This is their Proposition 4: change the target factor and leave the confounder, traffic, as it is. The model is fitted in low-income children only, because theirs are the homes that would be repaired.</p>
+</section>
+
+<section class="step" id="s7">
+  <h2><span class="n">7</span>Confidence intervals</h2>
+  <p>The estimate combines several quantities, so the simplest way to get an interval is the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="boot" aria-expanded="false">bootstrap</button></b>:</span> resample the children, repeat the whole analysis, and see how much the estimate varies.</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tf">set.seed</span>(1)
+one &lt;- <span class="tf">function</span>() decompose(<span class="tf">rbind</span>(L[<span class="tf">sample</span>(<span class="tf">nrow</span>(L), replace = TRUE), ],
+                                  H[<span class="tf">sample</span>(<span class="tf">nrow</span>(H), replace = TRUE), ]))
+b &lt;- <span class="tf">replicate</span>(1000, one())
+<span class="tf">round</span>(t(<span class="tf">apply</span>(b, 1, quantile, probs = <span class="tf">c</span>(0.025, 0.975))), 3)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">            2.5% 97.5%
+inequality 0.254 0.338
+remains    0.146 0.256
+falls_by   0.056 0.148</pre></div>
+  <p class="note">The inequality would fall by 10 points (95% CI 6 to 15), with 20 points remaining (95% CI 15 to 26). The intervals reflect random error only, not unmeasured confounding.</p>
+</section>
+
+<section class="step" id="s8">
+  <h2><span class="n">8</span>Oaxaca–Blinder decomposition</h2>
+  <p>The <b><button type="button" class="tm" data-t="ob" aria-expanded="false">Oaxaca–Blinder decomposition</button></b> uses <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="regr" aria-expanded="false">regression</button></b>.</span> The <b><button type="button" class="tm" data-t="expl" aria-expanded="false">explained part</button></b> is the difference in the mean of the factor times its <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="coef" aria-expanded="false">coefficient</button></b>.</span></p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># Mould only: difference in means x coefficient</span>
+fL &lt;- <span class="tf">lm</span>(attack ~ mould, data = L)
+explained &lt;- (<span class="tf">mean</span>(L$mould) - <span class="tf">mean</span>(H$mould)) * <span class="tf">coef</span>(fL)[&quot;mould&quot;]
+<span class="tf">round</span>(<span class="tf">c</span>(explained = unname(explained), unexplained = unname(inequality - explained)), 3)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">  explained unexplained 
+        0.2         0.1 </pre></div>
+  <p>With regression, you can add a second factor:</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># Add traffic as a second factor</span>
+fL2 &lt;- <span class="tf">lm</span>(attack ~ mould + traffic, data = L)
+x   &lt;- <span class="tf">c</span>(&quot;mould&quot;, &quot;traffic&quot;)
+by_factor &lt;- (<span class="tf">colMeans</span>(L[x]) - <span class="tf">colMeans</span>(H[x])) * <span class="tf">coef</span>(fL2)[x]
+<span class="tf">round</span>(<span class="tf">c</span>(by_factor, unexplained = unname(inequality) - sum(by_factor)), 3)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">      mould     traffic unexplained 
+        0.1         0.1         0.1 </pre></div>
+  <p class="note">Mould accounts for 10 points and traffic for 10, and 10 points are <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="unexpl" aria-expanded="false">unexplained</button></b>.</span> In the first model, the 20 points for mould included the 10 for traffic. Don't read the 10 points for traffic as the effect of moving homes away from busy roads: living near one also affects mould, and this coefficient holds mould constant.</p>
+  <p>How does this relate to Kitagawa? The results are identical when the outcome is binary, all factors are categorical, the model is linear, and the average of the two groups' coefficients is used (<a href="https://doi.org/10.1371/journal.pone.0321874" target="_blank" rel="noopener">Oaxaca &amp; Sierminska, 2025</a>).</p>
+</section>
+
+<section class="step" id="s9">
+  <h2><span class="n">9</span>Reference group</h2>
+  <p>Suppose the risk difference for mould is 50 points in low-income homes but only 30 in high-income homes. This is <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="inter" aria-expanded="false">effect measure modification</button></b>.</span> The components now depend on the <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="refg" aria-expanded="false">reference group</button></b>.</span></p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># Suppose the risk difference for mould is 50 points in low-income homes, 30 in high-income</span>
+rL &lt;- <span class="tf">c</span>(&quot;0&quot; = 0.20, &quot;1&quot; = 0.70)
+rH &lt;- <span class="tf">c</span>(&quot;0&quot; = 0.10, &quot;1&quot; = 0.40)
+low  &lt;- pL * rL[&quot;1&quot;] + (1 - pL) * rL[&quot;0&quot;]
+high &lt;- pH * rH[&quot;1&quot;] + (1 - pH) * rH[&quot;0&quot;]
+
+part &lt;- <span class="tf">c</span>(low_income_risks  = unname((pL - pH) * (rL[&quot;1&quot;] - rL[&quot;0&quot;])),
+          high_income_risks = unname((pL - pH) * (rH[&quot;1&quot;] - rH[&quot;0&quot;])))
+part &lt;- <span class="tf">c</span>(part, average = <span class="tf">mean</span>(part))
+<span class="tf">round</span>(<span class="tf">rbind</span>(composition = part, rates = unname(low - high) - part, total = unname(low - high)), 2)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">            low_income_risks high_income_risks average
+composition             0.20              0.12    0.16
+rates                   0.14              0.22    0.18
+total                   0.34              0.34    0.34</pre></div>
+  <p class="note">The composition component is 20, 12 or 16 points of the same 34-point inequality. For a causal question about repairing low-income homes, use the low-income risks. Always state which you used.</p>
+  <p>Some software, such as the <code>oaxaca</code> package in R, reports a <span class="nw"><b><button type="button" class="tm" style="white-space:normal" data-t="three" aria-expanded="false">three-component decomposition</button></b>:</span></p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># Three components</span>
+three &lt;- <span class="tf">c</span>(composition = unname((pL - pH) * (rH[&quot;1&quot;] - rH[&quot;0&quot;])),                        <span class="tc"># composition</span>
+           rates       = unname(pH * (rL[&quot;1&quot;] - rH[&quot;1&quot;]) + (1 - pH) * (rL[&quot;0&quot;] - rH[&quot;0&quot;])),  <span class="tc"># rates</span>
+           interaction = unname((pL - pH) * ((rL[&quot;1&quot;] - rL[&quot;0&quot;]) - (rH[&quot;1&quot;] - rH[&quot;0&quot;]))))    <span class="tc"># interaction</span>
+<span class="tf">round</span>(<span class="tf">c</span>(three, total = sum(three)), 2)</code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">composition       rates interaction       total 
+       0.12        0.14        0.08        0.34 </pre></div>
+  <p class="note">The interaction component is 8 points. Add it to composition and you get 20. Add it to rates and composition is 12. Split it equally and composition is 16, as in Kitagawa.</p>
+</section>
+
+<section class="step" id="s10">
+  <h2><span class="n">10</span>Sensitivity analysis</h2>
+  <p>We <b><button type="button" class="tm" data-t="adjust" aria-expanded="false">adjusted</button></b> for traffic. What if another confounder, such as smoking at home, was not measured? A <b><button type="button" class="tm" data-t="sens" aria-expanded="false">sensitivity analysis</button></b> shows how strong it would have to be to change the conclusion.</p>
+  <div class="code"><button type="button" class="copy" aria-label="Copy code">Copy</button><pre tabindex="0"><code><span class="tc"># An unmeasured confounder adds `adds` points to the risk of an attack, and is</span>
+<span class="tc"># `more` points more common in homes with mould. The effect of mould shrinks by adds x more.</span>
+effect &lt;- 0.25                      <span class="tc"># effect of mould after adjusting for traffic</span>
+adds &lt;- <span class="tf">c</span>(0.10, 0.20, 0.40)
+more &lt;- <span class="tf">c</span>(0.10, 0.25, 0.50)
+falls_by &lt;- <span class="tf">outer</span>(adds, more, <span class="tf">function</span>(a, m) (pL - pH) * (effect - a * m))
+dimnames(falls_by) &lt;- list(adds = adds, more = more)
+<span class="tf">round</span>(100 * falls_by, 1)            <span class="tc"># points the inequality falls by (10 with no confounding)</span></code></pre></div><div class="out"><span class="ol">Output</span><pre tabindex="0">     more
+adds  0.1 0.25 0.5
+  0.1 9.6    9   8
+  0.2 9.2    8   6
+  0.4 8.4    6   2</pre></div>
+  <p class="note">If the unmeasured confounder raises the risk by 20 points and is 25 points more common in homes with mould, the inequality falls by 8 points instead of 10. If it raises the risk by 40 points and is 50 points more common, the inequality falls by only 2. Use what is known about asthma to judge whether a confounder that strong is plausible.</p>
+</section>
+
+<section class="end">
+  <p><a class="btn primary" href="dec-sheet.html">Next: the cheat sheet →</a></p>
+</section>
+</main>
+</div>
+<script type="text/plain" id="f-r"># Decomposition analysis in R
+# Example: asthma attacks, mould at home and neighbourhood income (made-up data).
+# Methods: Kitagawa (1955); Oaxaca (1973); Blinder (1973); Jackson &amp; VanderWeele (2018).
+# Japteg Singh · japteg.com/dec-code.html
+# Needs no data file: step 1 creates the data. Run from top to bottom (a few seconds).
+
+# ---- Step 1 · Create the data ---------------------------------------------------
+# install.packages("ggplot2")   # once
+library(ggplot2)    # plots; everything else is base R
+
+# 1,000 children with asthma in each kind of neighbourhood.
+# One row per combination of traffic and mould.
+homes &lt;- data.frame(
+  group    = rep(c("Low-income", "High-income"), each = 4),
+  traffic  = rep(c(1, 1, 0, 0), 2),             # 1 = home is near a busy road
+  mould    = rep(c(1, 0, 1, 0), 2),             # 1 = mould at home
+  children = c(360, 40, 240, 360,   120, 80, 80, 720),
+  attacks  = c(324, 26,  96,  54,    96, 44, 24,  36)    # had an attack this year
+)
+
+# Turn the counts into one row per child
+kids &lt;- homes[rep(seq_len(nrow(homes)), homes$children), c("group", "traffic", "mould")]
+kids$attack &lt;- unlist(Map(function(a, n) rep(c(1, 0), c(a, n - a)), homes$attacks, homes$children))
+rownames(kids) &lt;- NULL
+kids$low &lt;- as.integer(kids$group == "Low-income")
+
+nrow(kids)
+kids[c(1, 330, 500, 900, 1010, 1900), ]    # six of the 2,000 children
+
+# ---- Step 2 · Estimate the inequality -------------------------------------------
+overall &lt;- tapply(kids$attack, kids$group, mean)
+overall
+inequality &lt;- overall["Low-income"] - overall["High-income"]
+unname(inequality)
+
+round(confint(lm(attack ~ low, data = kids))["low", ], 3)    # 95% CI for the inequality
+
+# ---- Step 3 · Kitagawa decomposition --------------------------------------------
+L &lt;- subset(kids, group == "Low-income")
+H &lt;- subset(kids, group == "High-income")
+
+# Composition: prevalence of mould
+pL &lt;- mean(L$mould); pH &lt;- mean(H$mould)
+c(low = pL, high = pH)
+
+# Stratum-specific risks of an attack
+rL &lt;- tapply(L$attack, L$mould, mean)    # "0" = without mould, "1" = with mould
+rH &lt;- tapply(H$attack, H$mould, mean)
+rbind(low = rL, high = rH)
+
+# Kitagawa (1955): each difference is weighted by the average of the two groups
+composition &lt;- (pL - pH) * mean(c(rL["1"] - rL["0"], rH["1"] - rH["0"]))
+
+pbar  &lt;- (pL + pH) / 2
+rates &lt;- pbar * (rL["1"] - rH["1"]) + (1 - pbar) * (rL["0"] - rH["0"])
+
+round(c(composition = unname(composition), rates = unname(rates),
+        total = unname(composition + rates)), 3)
+
+bars &lt;- data.frame(
+  part   = factor(c("Composition", "Rates")),
+  points = 100 * c(composition, rates))
+
+ggplot(bars, aes(x = part, y = points)) +
+  geom_col(fill = c("#3a7dc9", "grey65"), width = 0.55) +
+  geom_text(aes(label = round(points)), vjust = -0.5, size = 5) +
+  scale_y_continuous(limits = c(0, 25)) +
+  labs(x = NULL, y = "Component (percentage points)") + theme_minimal(base_size = 14)
+
+# ---- Step 4 · Standardization ---------------------------------------------------
+# Low-income children: prevalence of mould from the high-income group, their own risks
+standardized &lt;- pH * rL["1"] + (1 - pH) * rL["0"]
+
+round(c(low_now = mean(L$attack), low_standardized = unname(standardized), high = mean(H$attack)), 3)
+
+round(c(falls_by = mean(L$attack) - unname(standardized),
+        remains  = unname(standardized) - mean(H$attack)), 3)
+
+# ---- Step 5 · Check for confounding ---------------------------------------------
+# Proportion of homes near a busy road, by group and mould
+round(tapply(kids$traffic, list(kids$group, mould = kids$mould), mean), 2)
+
+# Risk of an attack by mould, within strata of traffic (low-income children)
+round(tapply(L$attack, list(traffic = L$traffic, mould = L$mould), mean), 2)
+
+# ---- Step 6 · Causal decomposition ----------------------------------------------
+# Risk if low-income homes had the prevalence of mould of high-income homes,
+# adjusted for traffic (regression standardization, or g-computation)
+decompose &lt;- function(d) {
+  L  &lt;- d[d$low == 1, ]
+  H  &lt;- d[d$low == 0, ]
+  pH &lt;- mean(H$mould)                                       # target prevalence of mould
+  fit &lt;- lm(attack ~ mould * traffic, data = L)              # outcome model
+  y1 &lt;- mean(predict(fit, transform(L, mould = 1)))          # risk if every home had mould
+  y0 &lt;- mean(predict(fit, transform(L, mould = 0)))          # risk if no home had mould
+  after &lt;- pH * y1 + (1 - pH) * y0                           # risk if 20% had mould
+  c(inequality = mean(L$attack) - mean(H$attack),
+    remains    = after - mean(H$attack),
+    falls_by   = mean(L$attack) - after)
+}
+round(decompose(kids), 3)
+
+# ---- Step 7 · Confidence intervals ----------------------------------------------
+set.seed(1)
+one &lt;- function() decompose(rbind(L[sample(nrow(L), replace = TRUE), ],
+                                  H[sample(nrow(H), replace = TRUE), ]))
+b &lt;- replicate(1000, one())
+round(t(apply(b, 1, quantile, probs = c(0.025, 0.975))), 3)
+
+# ---- Step 8 · Oaxaca-Blinder decomposition --------------------------------------
+# Mould only: difference in means x coefficient
+fL &lt;- lm(attack ~ mould, data = L)
+explained &lt;- (mean(L$mould) - mean(H$mould)) * coef(fL)["mould"]
+round(c(explained = unname(explained), unexplained = unname(inequality - explained)), 3)
+
+# Add traffic as a second factor
+fL2 &lt;- lm(attack ~ mould + traffic, data = L)
+x   &lt;- c("mould", "traffic")
+by_factor &lt;- (colMeans(L[x]) - colMeans(H[x])) * coef(fL2)[x]
+round(c(by_factor, unexplained = unname(inequality) - sum(by_factor)), 3)
+
+# ---- Step 9 · Reference group ---------------------------------------------------
+# Suppose the risk difference for mould is 50 points in low-income homes, 30 in high-income
+rL &lt;- c("0" = 0.20, "1" = 0.70)
+rH &lt;- c("0" = 0.10, "1" = 0.40)
+low  &lt;- pL * rL["1"] + (1 - pL) * rL["0"]
+high &lt;- pH * rH["1"] + (1 - pH) * rH["0"]
+
+part &lt;- c(low_income_risks  = unname((pL - pH) * (rL["1"] - rL["0"])),
+          high_income_risks = unname((pL - pH) * (rH["1"] - rH["0"])))
+part &lt;- c(part, average = mean(part))
+round(rbind(composition = part, rates = unname(low - high) - part, total = unname(low - high)), 2)
+
+# Three components
+three &lt;- c(composition = unname((pL - pH) * (rH["1"] - rH["0"])),                        # composition
+           rates       = unname(pH * (rL["1"] - rH["1"]) + (1 - pH) * (rL["0"] - rH["0"])),  # rates
+           interaction = unname((pL - pH) * ((rL["1"] - rL["0"]) - (rH["1"] - rH["0"]))))    # interaction
+round(c(three, total = sum(three)), 2)
+
+# ---- Step 10 · Sensitivity analysis ----------------------------------------------
+# An unmeasured confounder adds `adds` points to the risk of an attack, and is
+# `more` points more common in homes with mould. The effect of mould shrinks by adds x more.
+effect &lt;- 0.25                      # effect of mould after adjusting for traffic
+adds &lt;- c(0.10, 0.20, 0.40)
+more &lt;- c(0.10, 0.25, 0.50)
+falls_by &lt;- outer(adds, more, function(a, m) (pL - pH) * (effect - a * m))
+dimnames(falls_by) &lt;- list(adds = adds, more = more)
+round(100 * falls_by, 1)            # points the inequality falls by (10 with no confounding)
+</script>
+<script>
+(function(){
+  function grab(id){var t=document.createElement('textarea');t.innerHTML=document.getElementById(id).innerHTML;return t.value;}
+  var files={r:['dec_code.R','text/plain']};
+  document.querySelectorAll('[data-dl]').forEach(function(b){b.addEventListener('click',function(){
+    var k=b.getAttribute('data-dl'),blob=new Blob([grab('f-'+k)],{type:files[k][1]}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=files[k][0];document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);});});
+  function copyText(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+    return new Promise(function(res){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();res();});}
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+    copyText(b.nextElementSibling.textContent).then(function(){b.textContent='Copied';b.classList.add('ok');
+      setTimeout(function(){b.textContent='Copy';b.classList.remove('ok');},1500);});});});
+  var links=[].slice.call(document.querySelectorAll('.toc a')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){var y=window.innerHeight*0.3,cur=0;secs.forEach(function(s,i){if(s.getBoundingClientRect().top<y)cur=i;});
+    links.forEach(function(a,i){if(i===cur)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});}
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["ineq", "Inequality", "A difference in health between population groups. Also called a disparity. Here, the difference in the risk of an asthma attack between children in low- and high-income neighbourhoods."], ["pp", "Percentage points", "The unit for the difference between two percentages. Going from 20% to 50% is an increase of 30 percentage points. We shorten this to “points”."], ["rd", "Risk difference", "The risk in one group minus the risk in another. If 50% of one group and 20% of the other have the outcome, the risk difference is 30 percentage points."], ["decomp", "Decomposition", "Splitting a difference between two groups into components that add up to the total difference."], ["comp", "Composition", "How a population is distributed across the categories of a factor. Here, the prevalence of mould. The composition component is the part of the inequality that comes from this distribution differing between the groups."], ["rates", "Stratum-specific risks", "The risk of the outcome within each category (stratum) of a factor. Here, the risk of an attack among children with mould, and among children without it."], ["ratec", "Rate component", "The part of the inequality that comes from differences in the outcome within the same stratum. The name comes from Kitagawa, who worked with rates. In our example they are risks."], ["strat", "Stratum (plural: strata)", "A category of a factor. Here there are two strata of mould: children with mould at home and children without it."], ["kitagawa", "Kitagawa decomposition", "Splits a difference between two overall rates (or risks) into a composition component and a rate component. Each difference is weighted by the average of the two groups. Published by Evelyn Kitagawa in 1955."], ["wavg", "Weighted average", "An average in which some values count for more. A group’s overall risk is the average of its stratum-specific risks, weighted by the proportion of the group in each stratum."], ["std", "Standardization", "Calculating what a group’s overall risk would be if it had a different composition but kept its own stratum-specific risks. Age-standardized mortality rates are the best-known example."], ["desc", "Descriptive decomposition", "Shows how much of an inequality is accounted for by the difference in a factor. It is arithmetic. It doesn’t say what would happen if the factor were changed."], ["cdec", "Causal decomposition", "Estimates how much an inequality would shrink if an intervention changed the distribution of a factor. It needs the factor’s causal effect, and assumptions."], ["target", "Target factor", "The factor we imagine intervening on. Here, mould at home."], ["reduct", "Inequality reduction", "How much the inequality would shrink under the intervention. Jackson & VanderWeele (2018) call it the disparity reduction."], ["remain", "Inequality remaining", "The inequality that would still exist after the intervention. Jackson & VanderWeele (2018) call it the residual disparity."], ["effect", "Causal effect", "How much the risk of the outcome would change if we changed the factor. It equals the crude risk difference only when there is no confounding or other bias."], ["confounding", "Confounding", "Bias from a common cause of the factor and the outcome. Here, living near a busy road leads to both mould and asthma attacks, so the crude risk difference for mould is too large."], ["crude", "Crude", "Before adjusting for anything else."], ["bias", "Bias", "The difference between what a study estimates and the truth that is not due to chance. A larger sample doesn’t remove it."], ["adjust", "Adjusting", "Removing confounding by comparing people with the same value of the confounder, for example by stratifying or with a regression model."], ["exch", "Exchangeability", "After adjusting, people with and without the factor are comparable: they would have had the same risk if they had had the same exposure. Also called no unmeasured confounding."], ["positivity", "Positivity", "In every stratum we adjust for, there are people with the factor and people without it. If every home near a busy road had mould, we couldn’t estimate the risk without it there. Also called overlap."], ["consist", "Consistency", "The intervention is well defined, and the exposure we observed corresponds to it. “Removing mould” has to mean the same thing in every home."], ["interf", "No interference", "One person’s exposure doesn’t affect another person’s outcome. When it does, this is also called spillover."], ["dag", "Causal diagram (DAG)", "A directed acyclic graph: arrows show which variables cause which. Used to identify confounders and decide what to adjust for."], ["regr", "Regression", "A model that estimates how an outcome changes with one variable while holding the others constant."], ["coef", "Coefficient", "In a regression, the change in the outcome for a one-unit increase in a variable. For mould (yes or no) in a linear model, it is the risk difference."], ["gcomp", "Regression standardization (g-computation)", "Fit a model for the outcome, use it to predict each person’s risk under the intervention, and average the predictions."], ["ob", "Oaxaca–Blinder decomposition", "A decomposition based on regression. The explained part is the difference in the mean of each factor times its coefficient. The unexplained part is the rest. Published by Ronald Oaxaca and Alan Blinder, separately, in 1973."], ["expl", "Explained part", "In Oaxaca–Blinder, the part of the inequality accounted for by differences in the factors in the model. It corresponds to the composition component. “Explained” is meant statistically, not causally."], ["unexpl", "Unexplained part", "In Oaxaca–Blinder, the part left over. It corresponds to the rate component. It can reflect unmeasured factors, associations that differ between groups, or bias. It doesn’t measure discrimination by itself."], ["refg", "Reference group", "The group whose stratum-specific risks (or coefficients) are used to weight the difference in composition. The answer changes with this choice when the risk difference for the factor differs between the groups."], ["inter", "Effect measure modification", "When the risk difference for a factor is not the same in both groups. For example, 50 points in one group and 30 in the other. Also called heterogeneity, or a statistical interaction."], ["within", "Between and within places", "A decomposition in which the strata are places, such as hospitals or regions. The between component reflects which places each group uses (composition). The within component reflects different outcomes in the same place."], ["three", "Three-component decomposition", "Reports the overlap between the composition and rate components separately, as an interaction component."], ["boot", "Bootstrap", "A way to get a confidence interval: resample the data many times, repeat the whole analysis each time, and see how much the estimate varies."], ["ci", "95% confidence interval (CI)", "The range of values reasonably compatible with the data. A wide interval means an imprecise estimate. It reflects random error, not bias."], ["sens", "Sensitivity analysis", "Repeating an analysis under different assumptions, such as an unmeasured confounder of a given strength, to see how much the conclusion changes."], ["allow", "Allowable covariate", "A characteristic, such as age, whose contribution to a difference we do not consider unfair. We compare people of the same age before measuring the inequality. This is a value judgement, so it should be stated."], ["mediation", "Mediation analysis", "Estimates how much of the effect of an exposure on an outcome operates through an intermediate variable (the mediator)."], ["pscore", "Weighting", "Giving some people more weight and others less, so that the groups have the same distribution of measured characteristics. It is another way to standardize."], ["hr", "Hazard ratio", "Compares how quickly an event occurs in two groups. A hazard ratio of 2 means it occurs at twice the rate; 1 means no difference."], ["itt", "Intention-to-treat", "Comparing people by the group they were randomized to, whether or not they received the intervention."], ["level", "Levelling down", "Reducing an inequality by making the better-off group worse off, instead of making the worse-off group better off."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+    say(g[1] + ': ' + g[2]);
+  });
+
+  /* Screen readers: announce a definition when it opens. Esc closes the one you're in. */
+  var live = document.createElement('div');
+  live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+  document.body.appendChild(live);
+  function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 60); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var a = document.activeElement, d = a && a.closest && a.closest('.tmdef'), b = d && d.previousTermBtn;
+    if (!d && a && a.classList && a.classList.contains('tm') && a.getAttribute('aria-expanded') === 'true') {
+      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+      d = host.querySelector(':scope > .tmdef[data-t="' + b.getAttribute('data-t') + '"]');
+    }
+    if (!d) return;
+    d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    e.preventDefault();
+  });
+})();
+</script>
+<style id="a11y-fixes">
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* contrast */
+.question .ql{color:#f1e6ff}
+.tmhint{opacity:1}
+.tc{color:light-dark(#697180,#8d98ab)}
+.copy{color:light-dark(#6d7481,#9aa6b8);opacity:1}
+.step .c0{color:light-dark(#6a45b0,var(--c0))}
+.step .cfw{color:light-dark(#666d7c,var(--cf))}
+.step .qc,.step .qcn,.dt td.qc,.dd td.qc{color:light-dark(#a7590f,#f0a55a)}
+.step .ex,.dt td.ex,.dd td.ex{color:light-dark(#6a45b0,#b49ced)}
+.seg2 button.bad[aria-pressed=true],.seg2 button.good[aria-pressed=true]{color:light-dark(#fff,#13101c)}
+/* a step you tab into is shown at full strength */
+.step:focus-within .card{opacity:1}
+/* keyboard-scrollable boxes */
+pre[tabindex]:focus-visible,dl[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<style id="iv-theme">
+/* Decomposition analysis: purple pages; figures keep the Epi Lab colours */
+:root{--inst:#e8b500;--outc:light-dark(#0e7c72,#5fc4b8)}
+#chart,#dots,.legend,.fl{--blue:light-dark(#3a7dc9,#6fa8ec);--accent:light-dark(#083d7a,#cfe2fb);--navy:light-dark(#0b4f9c,#6fa8ec)}
+.ivtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 4px}.ivtop .ivt{margin:0;font-size:1.08rem;font-weight:700;line-height:1.3;color:#fff}.ivtop .home{position:static!important;float:none!important;margin:0!important;white-space:nowrap}@media(max-width:420px){.ivtop{gap:8px}.ivtop .ivt{font-size:.98rem}.ivtop .home{font-size:.8rem}}
+.intro h1.hubt{font-size:clamp(24px,3vw,34px);margin:6px 0 4px;color:#fff}.intro .sub{color:#eadfff;font-size:1rem;margin:0 auto}
+header a:focus-visible{outline-color:#fff}
+.tm{text-align:left}
+header .question{background:rgba(0,0,0,.18)}header .home{color:#fff}.question .ql{color:#f1e6ff}
+.defbox{border:1.5px solid var(--navy);border-radius:10px;background:var(--bg);padding:10px 14px;margin:0 0 12px}
+.defbox p{margin:0 0 4px!important}.defbox p:last-child{margin:0!important}
+.defbox .dbk{font-weight:700;color:var(--accent)}
+.defbox .dbe{font-size:.92em}
+@media(max-width:420px){.tabs{gap:2px}.tabs a{padding:6px 8px;font-size:.8rem}}@media(max-width:385px){.tabs{gap:0}.tabs a{padding:6px 5px;font-size:.78rem}}
+</style>
+<script>
+document.querySelectorAll('details.gloss>dl.gl').forEach(function (d) {
+  var c = document.createElement('p'); c.className = 'glmore'; c.setAttribute('aria-hidden', 'true'); d.after(c);
+  function up() { var more = d.scrollHeight - d.clientHeight, end = d.scrollTop >= more - 4; c.hidden = more < 8; c.classList.toggle('end', end); c.textContent = end ? 'End of list' : 'Scroll for more \u2193'; }
+  d.addEventListener('scroll', up, { passive: true }); d.parentNode.addEventListener('toggle', up); addEventListener('resize', up); up();
+});
+</script>
+</body>
+</html>

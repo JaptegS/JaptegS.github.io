@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://japteg.com/dec-lab.html">
+<title>Decomposition analysis · Try it · Japteg Singh</title>
+<meta name="description" content="Interactive decomposition analysis: flip a switch to violate one assumption at a time and see how much bias it causes, using a simple made-up asthma example.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the ITS story and the simulator: McGill blue band, Fira Sans.
+   blue = exposed series, grey dashed = estimated counterfactual, gold = policy,
+   orange = comparison group, maroon = bias */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13101c);--ink:light-dark(#1d2430,#e7edf6);--mute:light-dark(#5f6878,#9aa6b8);--navy:light-dark(#5b3a9e,#45297d);--blue:light-dark(#8a63d2,#b49ced);--maroon:light-dark(#9b2b5a,#de6f9b);--gold:#e8b500;--panel:light-dark(#f5f1fc,#211a33);--line:light-dark(#ded8ea,#3d3353);--grid:light-dark(#efecf5,#221c31);--cf:light-dark(#6b7383,#a3adbd);--accent:light-dark(#4a2d85,#e4d9fa);--c0:light-dark(#8a63d2,#b49ced);--cmp:light-dark(#c76a12,#f0a55a);--okc:light-dark(#1f5f3f,#7fd1a5);--okbg:light-dark(#e3f2ea,#14301f);--badbg:light-dark(#f7e4ec,#3a1626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+header{background:var(--navy);color:#fff;padding:14px max(5vw,16px) 28px}
+.site{margin:0 0 8px;font-size:.95rem;font-weight:700}
+.site a{color:#fff;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.25);margin:0 0 18px}
+.tabs a{color:#e4d9fa;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:.92rem;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+.mode{display:flex;justify-content:center;margin:0 0 20px}
+.mode a{font-weight:500;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.6);padding:6px 18px;min-height:40px;display:inline-flex;align-items:center}
+.mode a:first-child{border-radius:999px 0 0 999px}
+.mode a:last-child{border-radius:0 999px 999px 0;border-left:0}
+.mode a[aria-current=page]{background:#fff;color:var(--navy);border-color:#fff}
+.mode a:not([aria-current]):hover{background:rgba(255,255,255,.12)}
+.intro{max-width:780px;margin:0 auto;text-align:center}
+.intro h1{font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+.intro p{color:#e4d9fa;margin:0 auto;max-width:640px}
+.intro h1{margin-bottom:18px}
+.question{background:rgba(255,255,255,.1);border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:14px 20px;text-align:left;max-width:680px;margin:0 auto}
+.question .ql{display:block;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.intro .question p{color:#fff;font-size:clamp(18px,2.2vw,21px);line-height:1.35;font-weight:500;margin:0;max-width:none}
+.intro .how{margin-top:14px;font-size:.95rem}
+@media(max-width:600px){.tabs a{padding:6px 10px;font-size:.82rem}}
+header{position:relative}
+.home{position:absolute;right:max(2vw,16px);top:12px;color:rgba(255,255,255,.85);font-size:.82rem;font-weight:500;text-decoration:none;z-index:2}
+.home:hover{color:#fff;text-decoration:underline}
+@media(max-width:900px){.home{position:static;display:inline-block;margin:0 0 6px}}
+</style>
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px;max-width:1280px;margin:0 auto;padding:28px max(4vw,16px) 60px;align-items:start}
+.controls{display:grid;gap:18px}
+.sec{scroll-margin-top:60px}
+.sec{border:1px solid var(--line);border-radius:14px;padding:18px 20px;scroll-margin-top:16px}
+.sec h2{margin:0 0 4px;font-size:1.15rem;line-height:1.25;color:var(--accent);display:flex;gap:10px;align-items:baseline}
+.sec h2 .L{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:.9rem}
+.sec>p{margin:6px 0 10px}
+.sec .sub{color:var(--mute);font-size:.92rem}
+.small{font-size:.85rem;color:var(--mute)}
+.math,.mi{font-family:"STIX Two Text","Cambria Math","Times New Roman",serif}
+.mi{font-style:italic}
+.eq{font-family:"STIX Two Text","Cambria Math",serif;font-size:1.15rem;text-align:center;background:var(--panel);border-radius:10px;padding:8px 10px;margin:10px 0 6px}
+.eq sub{font-size:.68em}
+.c0{color:var(--c0);font-weight:600}.c2{color:var(--accent);font-weight:600}
+</style>
+<style>
+.caveat{border-left:3px solid var(--maroon);padding:2px 0 2px 10px;margin:10px 0 0}
+.mini{margin:14px 0 6px;font-size:.88rem;font-weight:500;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1 1 0;font:inherit;font-size:.9rem;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;min-height:44px;cursor:pointer;line-height:1.2}
+.seg button:last-child{border-right:0}
+.seg button small{display:block;color:var(--mute);font-size:.78rem}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg button[aria-pressed=true] small{color:#e4d9fa}
+</style>
+<style>
+.sw{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font:inherit;font-size:.88rem;font-weight:500;padding:6px 14px 6px 8px;min-height:40px;border-radius:999px;border:1px solid var(--maroon);background:var(--bg);color:var(--maroon);cursor:pointer}
+.sw::before{content:"";width:30px;height:18px;border-radius:999px;background:var(--line);box-shadow:inset 0 0 0 2px var(--line);transition:background .2s}
+.sw[aria-pressed=true]{background:var(--badbg)}
+.sw[aria-pressed=true]::before{background:var(--maroon);box-shadow:inset 0 0 0 2px var(--maroon),inset 12px 0 0 2px var(--bg)}
+.sw:not([aria-pressed=true])::before{box-shadow:inset 0 0 0 2px var(--line),inset -12px 0 0 2px var(--bg)}
+.sw.fix{border-color:var(--okc);color:var(--okc)}
+.sw.fix[aria-pressed=true]{background:var(--okbg)}
+.sw.fix[aria-pressed=true]::before{background:var(--okc);box-shadow:inset 0 0 0 2px var(--okc),inset 12px 0 0 2px var(--bg)}
+.ns{display:block;margin-top:4px;font-size:.84rem;color:var(--mute)}
+.tryfirst{margin:10px 0 0;font-size:.88rem;background:var(--panel);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:8px 12px}
+.noise{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.noise p{margin:0 0 4px}
+.sw.rnd{border-color:var(--navy);color:var(--navy)}
+.sw.rnd[aria-pressed=true]{background:var(--panel)}
+.sw.rnd[aria-pressed=true]::before{background:var(--navy);box-shadow:inset 0 0 0 2px var(--navy),inset 12px 0 0 2px var(--bg)}
+.linkbtn{font:inherit;font-size:.88rem;font-weight:500;background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:36px}
+</style>
+<style>
+/* one screen: compact header, chart and step panel fill the rest; no page scrolling on desktop */
+header{padding:8px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 10px}
+.intro .mode{margin:0 0 10px}
+.intro{display:block;max-width:760px;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);margin:0 0 8px}
+.question{padding:8px 16px;margin:0 auto;max-width:700px}
+.intro .question p{font-size:clamp(14px,1.4vw,16px)}
+.steps{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;min-height:0;overflow:hidden}
+.stepbody{flex:1;overflow-y:auto;padding:0}
+.listhead{margin:0;padding:12px 18px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--mute)}
+.item{border-bottom:1px solid var(--line)}
+.ihead{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:12px 18px;cursor:pointer}
+.ihead:hover{background:var(--panel)}
+.ihead b{font-weight:500;display:block;line-height:1.3}
+.ihead small{display:block;color:var(--mute);font-size:.82rem}
+.ihead .num{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);font-size:.8rem;font-weight:700;margin-top:1px}
+.item.open .ihead{background:var(--panel)}
+.item.open .ihead .num{background:var(--navy);color:#fff}
+.item.open.broken .ihead .num{background:var(--maroon)}
+.ibody{display:none;padding:4px 18px 16px 54px}
+.item.open .ibody{display:block}
+.ibody .viol{font-size:.92rem;margin:10px 0 0;border-left:3px solid var(--maroon);padding:2px 0 2px 10px}
+.ibody .cf{margin-top:12px}
+.seg.hv button[data-bad][aria-pressed=true]{background:var(--maroon)}
+.ibody p{margin:8px 0 0}
+.step .lbl,.ibody .lbl{margin:12px 0 6px;font-size:.88rem;font-weight:500;color:var(--mute)}
+.step .cf,.ibody .cf{font-size:.9rem;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+@media(min-width:901px) and (min-height:620px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none}
+  .lab{flex:1;min-height:0;height:auto;padding:14px max(2vw,16px);gap:14px 20px;align-items:stretch;grid-template-rows:auto minmax(0,1fr)}
+  .steps{height:100%}
+  .lab .figwrap{position:static;max-height:none;height:100%;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+  .lab .figwrap .score{flex:none;max-height:34%;overflow-y:auto}
+  .lab .figwrap .fig{min-height:170px!important}
+  .lab .figwrap .fig{flex:1;height:auto;min-height:220px}
+  footer{display:none}
+}
+.figwrap{position:sticky;top:12px;display:grid;gap:10px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+.fig{position:relative;height:min(50vh,480px);min-height:300px;border:1px solid var(--line);border-radius:14px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.hdl{cursor:grab;outline:none}.hdl:focus-visible rect:nth-child(2),.hdl:focus-visible circle:nth-child(2){stroke:var(--ink);stroke-width:3}
+svg.dragging,svg.dragging .hdl{cursor:grabbing}
+.draghint{font-size:.8rem;color:var(--mute);margin:0}
+.wins{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;font-weight:500}
+.wins{display:grid;gap:6px}.wins .seg{width:100%}.wins .seg button{font-size:.88rem;min-height:44px;padding:5px 8px}.wins .seg button small{display:block;font-size:.75rem;opacity:.8;font-weight:400}
+.wintip{margin:0;font-size:.84rem;font-weight:400;color:var(--ink);line-height:1.4}
+.predrow{display:flex;gap:10px;align-items:center;justify-content:space-between}
+svg text{font-family:"Fira Sans",system-ui,sans-serif;font-size:12.5px}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.score{border-radius:14px;padding:8px 14px;background:var(--okbg);border-left:6px solid var(--okc);transition:background .2s,border-color .2s}
+.score.off{background:var(--badbg);border-left-color:var(--maroon)}
+.row3{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
+.big{font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.score.off .big{color:var(--maroon)}
+.lab2{font-size:.8rem;color:var(--mute)}
+.nums{font-size:.95rem;font-variant-numeric:tabular-nums;color:var(--mute)}
+.nums b{color:var(--ink);font-weight:500}
+.score ul{margin:8px 0 0;padding:0;list-style:none;font-size:.9rem;display:grid;gap:3px}
+.score li{padding-left:22px;position:relative}
+.score li::before{position:absolute;left:0;top:0;font-weight:700}
+.score li.bad::before{content:"✕";color:var(--maroon)}
+.score li.ok::before{content:"✓";color:var(--okc)}
+.score li.rnd::before{content:"~";color:var(--navy)}
+.cap{font-size:.78rem;color:var(--mute);margin:0}
+.var{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.varhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vbtn{font:inherit;font-size:.88rem;font-weight:500;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.vbtn[aria-pressed=true]{background:var(--bg);color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+#varSvg{display:block;width:100%;height:96px;margin-top:4px}
+.var .small{font-size:.8rem}
+@media(max-width:900px){
+  .lab{grid-template-columns:minmax(0,1fr);gap:18px}
+  .figwrap{grid-row:1;position:static;max-height:none;overflow:visible;padding:0}
+  .fig{height:32vh;min-height:220px}
+  .score{padding:6px 12px}.big{font-size:24px}.score ul{display:none}.draghint{display:none}.pick button{font-size:.78rem;padding:4px 9px;min-height:34px}.score .q{font-size:.85rem;margin:2px 0 6px}.score .fb{font-size:.78rem}.row3{flex-wrap:nowrap;gap:14px;align-items:center}.nums{font-size:.82rem;line-height:1.3}.lab2{font-size:.7rem}
+  .cap{display:none}
+}
+</style>
+<style>
+/* ---------- visual refresh ---------- */
+:root{--canvas:light-dark(#f5f3f9,#100d17);--card:light-dark(#ffffff,#1a1626);--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 20px rgba(16,24,40,.07)}
+body{background:var(--canvas)}
+.lab{padding:18px max(2vw,16px) 18px;gap:18px}
+.steps,.fig,.score,.var{background:var(--card);border:0;box-shadow:var(--shadow);border-radius:16px}
+.steps{overflow:hidden}
+.listhead{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.listhead h2{margin:0 0 4px;font-size:1.05rem;color:var(--ink);letter-spacing:.01em}
+.listhead p{margin:0;font-size:.86rem;color:var(--mute);line-height:1.45}
+.listhead p b{color:var(--ink);font-weight:500}
+.item{border-bottom:1px solid var(--line);position:relative}
+.item:last-child{border-bottom:0}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent;transition:background .2s}
+.item.open::before{background:var(--navy)}
+.item.open.broken::before{background:var(--maroon)}
+.ihead{padding:14px 20px 14px 18px;gap:14px;align-items:center}
+.ihead:hover{background:light-dark(#faf8fd,#1f1a2e)}
+.item.open .ihead{background:transparent;padding-bottom:8px}
+.ihead .num{width:28px;height:28px;font-size:.85rem;background:light-dark(#ece8f4,#2b2439);color:var(--mute);margin:0;transition:background .2s,color .2s}
+.ihead .it{display:block}
+.ihead .eyebrow{display:block;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
+.ihead b{font-weight:500;font-size:.98rem;line-height:1.35}
+.item.open .ihead b{font-weight:600}
+.ibody{padding:0 20px 18px 60px}
+.ibody .term{display:inline-block;margin:0 0 12px;font-size:.78rem;font-weight:500;color:var(--accent);background:light-dark(#f0eafb,#271f3a);border-radius:999px;padding:3px 10px}
+.ibody .seg{margin:0}
+.ibody .viol{margin:12px 0 0;font-size:.9rem;line-height:1.5;border:0;padding:10px 12px;border-radius:10px;background:light-dark(#fbf1f5,#2a1621)}
+.ibody .viol b{color:var(--maroon);font-weight:600}
+.ibody .viol.plain{background:light-dark(#f7f5fb,#1f1a2e)}
+.ibody .viol.plain b{color:var(--ink)}
+.ibody .lbl{margin:14px 0 6px}
+.cfx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cfx>div{font-size:.84rem;line-height:1.45;color:var(--ink);background:light-dark(#f7f5fb,#1f1a2e);border-radius:10px;padding:9px 11px}
+.cfx span{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.also{margin:0;padding:14px 20px 4px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line)}
+.score{padding:12px 18px;border-left:0;position:relative;overflow:hidden}
+.score::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--okc)}
+.score.off{background:var(--card)}
+.score.off::before{background:var(--maroon)}
+.score .big{font-size:34px}
+.score:not(.off) .big{color:var(--okc)}
+.wintip{font-size:.85rem;color:var(--mute);margin:0 4px}
+.draghint{margin:0 4px}
+.item:not(.open),.also{display:none}
+.item.open .ihead{cursor:default;pointer-events:none;padding-top:16px}
+.item .ihead .num{display:none}
+.ibody{padding-left:22px!important}
+.ihead{padding-left:22px!important}
+.atabs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.atl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.atsep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.atabs button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);background:var(--card);border:0;border-radius:999px;padding:6px 14px 6px 6px;box-shadow:var(--shadow);cursor:pointer;min-height:38px;transition:background .15s,color .15s}
+.atabs button:hover{background:light-dark(#f5f1fc,#271f3a)}
+.atabs .tn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:light-dark(#ece8f4,#2b2439);color:var(--mute);font-size:.8rem;font-weight:700}
+.atabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+.atabs button[aria-pressed=true] .tn{background:rgba(255,255,255,.2);color:#fff}
+.listhead{background:light-dark(#faf8fd,#1f1a2e)}
+.seg button[data-good][aria-pressed=true]{background:var(--okc);color:#fff}
+.seg.fixseg button:not([data-good])[aria-pressed=true]{background:light-dark(#ece8f4,#2b2439);color:var(--ink)}
+.seg.fixseg button:not([data-good])[aria-pressed=true] small{color:var(--mute)}
+.ibody .lbl.fixl{color:var(--okc);font-weight:600}
+.imps{display:grid;gap:6px}
+.imps button{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.imps button:hover{border-color:var(--navy)}
+.imps .sp svg{display:block;width:64px;height:24px}
+.imps .tx b{display:block;font-weight:500;font-size:.9rem;line-height:1.25}
+.imps .tx small{display:block;color:var(--mute);font-size:.78rem}
+.imps .eqm{font-family:"STIX Two Text",Georgia,serif;font-size:.95rem;white-space:nowrap}
+.imps button[data-bad][aria-pressed=true]{border-color:var(--maroon);background:light-dark(#fbf1f5,#2a1621);box-shadow:inset 3px 0 0 var(--maroon)}
+.imps button[data-good][aria-pressed=true]{border-color:var(--okc);background:light-dark(#eef7f1,#12261b);box-shadow:inset 3px 0 0 var(--okc)}
+.vlist{margin:12px 0 0;padding-left:20px;display:grid;gap:10px;font-size:.9rem;line-height:1.5}
+.vlist li::marker{color:var(--mute);font-weight:700}
+.vlist .linkbtn{margin-top:4px}
+.ibody .lbl.sub{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-weight:600}
+.nextlink{display:inline-block;margin-top:14px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+.nextlink:hover{background:light-dark(#f5f1fc,#271f3a)}
+header{padding:6px max(2vw,16px) 10px}
+.tabs{margin:0 0 6px}
+.intro h1{font-size:clamp(20px,2vw,26px);margin:0 0 6px}
+.intro .mode{margin:0 0 8px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.question{padding:6px 14px}
+.question .ql{font-size:.68rem}
+.intro .question p{font-size:clamp(13.5px,1.2vw,15px);line-height:1.4}
+@media(max-width:900px){.atabs{grid-row:1;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.atabs button{flex:none}.atl{display:none}.lab .figwrap{grid-row:2}.lab .steps{grid-row:3}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--mute);padding:2px 4px;flex:none}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:30px;height:12px;flex:none}
+.legend b{color:var(--ink);font-weight:600}
+.item.startitem .ibody{padding-top:18px!important}
+.ihd{margin:0 0 6px!important;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.alist{display:grid;gap:8px;margin-top:14px}
+.alist button{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.alist button:hover{border-color:var(--navy);background:light-dark(#f8f5fd,#271f3a)}
+.alist .tn{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:light-dark(#ece8f4,#2b2439);color:var(--mute);font-size:.8rem;font-weight:700}
+.alist b{display:block;font-weight:600;font-size:.92rem}
+.alist span span,.alist button>span:last-child{font-size:.86rem;color:var(--mute);line-height:1.4}
+.alist button>span:last-child b{color:var(--ink)}
+.item:not(.open) .ihead b{display:none}
+.item:not(.open) .ihead .eyebrow{font-size:.96rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);margin:0}
+.item:not(.open) .ihead{padding-top:11px;padding-bottom:11px}
+@media(max-width:900px){.cfx{grid-template-columns:1fr}.ibody{padding-left:20px}}
+
+/* ---------- shared header for Learn it and Try it ---------- */
+header{padding:6px max(2vw,16px) 14px}
+.site{display:none}
+.tabs{margin:0 0 8px}
+.intro{max-width:1200px;margin:0 auto;text-align:center}
+.intro h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.intro .mode{display:flex;justify-content:center;margin:0 0 10px}
+.intro .mode a{padding:3px 16px;font-size:.88rem;min-height:34px}
+.intro .question{display:inline-flex;gap:14px;align-items:baseline;max-width:100%;margin:0 auto;padding:8px 18px;text-align:left;border-left-width:5px;border-radius:0 10px 10px 0}
+.intro .question .ql{display:inline;margin:0;white-space:nowrap;font-size:.7rem}
+.intro .question p{font-size:clamp(14px,1.25vw,16px);line-height:1.4;font-weight:500;max-width:none}
+.intro .how{margin:10px auto 0;font-size:.88rem}
+@media(max-width:760px){.intro .question{display:block}.intro .question .ql{display:block;margin:0 0 2px}}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.intro .mode{margin-top:6px}
+
+/* ---------- redesigned Try it ---------- */
+.lab3{max-width:1240px;margin:0 auto;padding:16px max(2vw,16px) 22px;display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr) auto}
+.card3{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 18px 12px;display:flex;flex-direction:column;min-height:0}
+.c3head h2{margin:0;font-size:1.08rem;font-weight:600;color:var(--ink);line-height:1.3}
+.c3head p{margin:2px 0 4px;font-size:.9rem;color:var(--mute);line-height:1.45}
+.card3 .fig{border:0;border-radius:0;height:min(56vh,520px);min-height:260px;box-shadow:none;background:none}
+.cbar{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.crow.sub2{border-top:1px dashed var(--line);padding-top:8px}
+.crow.sub2 .cl:first-child{color:var(--ink);font-weight:600}
+.cl{font-size:.82rem;color:var(--mute);font-weight:500}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg2 button{font:inherit;font-size:.86rem;color:var(--ink);background:none;border:0;padding:5px 12px;min-height:38px;cursor:pointer;line-height:1.2;display:inline-flex;flex-direction:column;justify-content:center;align-items:center}
+.seg2 button+button{border-left:1px solid var(--line)}
+.seg2 button small{font-size:.72rem;color:var(--mute)}
+.seg2 button:hover{background:light-dark(#f8f5fd,#271f3a)}
+.seg2 button.bad[aria-pressed=true]{background:var(--maroon);color:#fff}
+.seg2 button.good[aria-pressed=true]{background:var(--okc);color:#fff}
+.seg2 button.neu[aria-pressed=true]{background:light-dark(#ece8f4,#2b2439)}
+.seg2 button[aria-pressed=true] small{color:inherit;opacity:.85}
+.seg2 .sp svg{display:block;width:54px;height:18px;margin-bottom:2px}
+.res{margin-left:auto;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--mute)}
+.res b{font-size:1rem}
+.res.bad b{color:var(--maroon)}.res.ok b{color:var(--okc)}
+.expl{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.ex{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;font-size:.88rem;line-height:1.5}
+.ex p{margin:4px 0 0}
+.exl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);cursor:pointer}
+.why .exl,.read .exl,.calc .exl{cursor:default}
+.calc .eqn{margin:6px 0 0;font-variant-numeric:tabular-nums;line-height:1.45}
+.calc .eqn span{font-weight:600;color:var(--ink)}
+.calc .eqn b{font-weight:700}.calc b.bad{color:var(--maroon)}.calc b.ok{color:var(--okc)}
+.calc .note{margin:6px 0 0;font-size:.78rem;color:var(--mute)}
+.cbars{display:block;width:100%;max-width:300px;height:auto;margin:8px 0 2px}
+.cbars .bl{font-size:12px;fill:var(--mute);font-weight:500}
+.cbars .bv{font-size:12px;font-weight:700;fill:var(--ink)}
+.calc .eqn{font-size:.82rem}
+.cfk{font-weight:600;color:var(--ink)}
+#chkBox p{margin:4px 0 0}
+.key{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+.key li{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;line-height:1.4}
+.key svg{width:30px;height:12px;margin-top:4px}
+.key b{font-weight:600;color:var(--ink)}
+.why b.bad{color:var(--maroon)}.why b.ok{color:var(--okc)}
+.atabs button[aria-pressed=true]{background:var(--navy);color:#fff}
+@media(min-width:901px) and (min-height:620px){
+  .lab3{flex:1;min-height:0;width:100%}
+  .card3 .fig{flex:1;height:auto;min-height:200px}
+}
+@media(max-width:900px){.expl{grid-template-columns:1fr}.res{margin-left:0;width:100%}.card3 .fig{height:300px}}
+
+/* chart less flat: explanation moves to a column on the right of the chart */
+@media(min-width:1101px){
+  .lab3{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+  .lab3 .atabs{grid-column:1/-1}
+  .lab3 .expl{grid-template-columns:1fr;align-content:start;overflow-y:auto}
+}
+.atabs button.extra{padding:6px 14px}
+.atabs button.extra[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#fff}
+
+/* explanation column on the left, chart on the right */
+.def h2{margin:6px 0 4px;font-size:1.02rem;font-weight:600;line-height:1.35;color:var(--ink)}
+.def p{margin:0;color:var(--mute)}
+.def .exl{color:var(--accent)}
+@media(min-width:1101px){
+  .lab3{grid-template-columns:330px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)}
+  .lab3 .expl{grid-column:1;grid-row:2}
+  .lab3 .card3{grid-column:2;grid-row:2}
+}
+@media(max-width:1100px){
+  .lab3{display:flex;flex-direction:column}
+  .lab3 .expl{display:contents}
+  .lab3 .def{order:1}.lab3 .card3{order:2}.lab3 #readBox,.lab3 .why{order:3}.lab3 #chkBox{order:4}#glossBox{order:5}
+}
+.mode a+a{border-left:0}
+</style>
+<style>
+.mode a+a{border-left:0}
+.atag{display:inline-block;margin:6px 0 0;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.sl{display:inline-flex;align-items:center;gap:8px;font-size:.84rem}
+.sl input{width:110px;accent-color:var(--navy)}
+.sl b{min-width:48px;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:900px){.sl{width:100%}.sl input{flex:1}}
+</style>
+<style>
+details.more{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.86rem}
+details.more summary{cursor:pointer;list-style:none;padding:7px 12px;font-weight:600;color:var(--accent);display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.86rem}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid currentColor;font-size:.85rem;line-height:1}
+details.more[open] summary::before{content:"\2212"}
+details.more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+details.more>p,details.more>ol{margin:0 12px 8px!important;line-height:1.45}
+details.more>ol{padding-left:18px}
+details.more li{margin:0 0 4px}
+details.more .ph{font-weight:600;color:var(--ink);margin-top:8px!important}
+</style>
+<style>.atabs .resetbtn{margin-left:auto;padding:6px 14px;color:var(--mute);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}.atabs .resetbtn:hover{color:var(--ink);background:var(--card)}.atabs .resetbtn span{font-size:1rem;line-height:1}</style>
+<style>/* wider Try it layout so the chart is landscape on large screens */
+.lab3{max-width:min(1680px,96vw)!important}
+@media(min-width:1101px){.lab3{grid-template-columns:350px minmax(0,1fr)!important}}
+</style>
+<style>.res .moe{color:var(--mute);font-weight:500;margin-left:6px}</style>
+<style id="gloss-css">
+.tm{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 75%,transparent);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:3px}
+.tm:hover,.tm[aria-expanded="true"]{text-decoration-style:solid;text-decoration-color:var(--gold,#e8b500)}
+.tm:focus-visible{outline:2px solid var(--gold,#e8b500);outline-offset:2px}
+.tmdef{display:block;margin:7px 0 3px;padding:7px 30px 8px 11px;position:relative;border-left:3px solid var(--gold,#e8b500);background:color-mix(in srgb,var(--gold,#e8b500) 10%,transparent);border-radius:0 7px 7px 0;font-size:.88em;line-height:1.45;font-weight:400;font-style:normal;color:var(--ink,inherit);text-align:left;letter-spacing:0;text-transform:none}
+.tmdef b{font-weight:700}
+.tmx{position:absolute;top:3px;right:4px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.6;font:600 16px/1 system-ui,sans-serif;cursor:pointer;border-radius:4px}
+.tmx:hover{opacity:1}
+.gloss dl,dl.gl{margin:8px 0 0;font-size:.9em;line-height:1.45}
+dl.gl dt{font-weight:700;margin-top:8px}
+dl.gl dt:first-child{margin-top:0}
+dl.gl dd{margin:1px 0 0}
+.tmhint{font-size:.86em;opacity:.8}
+details.more.gloss>dl.gl{margin:0 14px 12px;max-height:22rem;overflow-y:auto;padding-right:6px}
+.nw{white-space:nowrap}
+</style>
+<style>
+details.gloss>dl.gl{max-height:22rem;overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+details.gloss>.glmore{margin:0!important;padding:7px 0 9px;text-align:center;font-size:.85rem!important;font-weight:600;color:var(--accent);border-top:1px solid var(--line)}details.gloss>.glmore.end{color:var(--mute)}
+details.ex.gloss>.glmore{padding-bottom:0}
+</style>
+</head>
+<body>
+<header>
+<div class="ivtop"><p class="ivt">Decomposition analysis</p><a class="home" href="teaching.html">← Epi Lab · Japteg Singh</a></div>
+<nav class="tabs" aria-label="Decomposition analysis"><a href="dec-why.html">What and why</a><a href="dec-story.html" aria-current="page">Decomposition analysis</a><a href="dec-sheet.html">Cheat sheet</a></nav>
+<div class="intro">
+  <h1 class="vh">Decomposition analysis</h1>
+  <nav class="mode" aria-label="Decomposition analysis: learn, try or code"><a href="dec-story.html">Learn it</a><a href="dec-lab.html" aria-current="page">Try it</a><a href="dec-code.html">Code it</a></nav>
+  <div class="question"><span class="ql">The question</span><p>Why do children in low-income neighbourhoods have more asthma attacks?</p></div>
+</div>
+</header>
+
+<main class="lab3">
+<nav class="atabs" id="atabs" aria-label="Assumptions"></nav>
+<section class="expl" id="expl">
+  <div class="ex def"><span class="exl" id="defLbl">Start here</span><h2 id="aTitle" tabindex="-1"></h2><p id="aSub"></p><p class="atagp" hidden><span class="atag" id="aTag"></span></p></div>
+  <div class="ex swb" id="swBox"><p class="swq" id="swAsk"></p><button type="button" class="ivsw" id="sw" role="switch" aria-checked="false" aria-describedby="rowOff"><i aria-hidden="true"></i><span class="swt"><span id="swTxt"></span><small id="swDo"></small></span></button><div class="sww"><p id="rowOff" class="now"><b>Off</b><span id="swOff"></span></p><p id="rowOn" class="now" hidden><b>On</b><span id="swOn"></span></p></div><div class="cbar" id="cbar"></div><p class="swh" id="swHint"></p></div>
+  <div class="ex why" id="whyBox"><span class="exl">What you're seeing</span><p id="whyTxt"></p></div>
+  <details class="ex gloss" id="glossBox"><summary class="exl">Key terms</summary><dl class="gl" data-gloss="ineq comp ratec rates desc exch crude rd bias confounding dag target adjust sens positivity regr strat consist interf level refg inter kitagawa" tabindex="0"></dl></details>
+</section>
+<section class="card3">
+  <div class="fig"><svg id="chart" role="img" aria-label="Chart of the inequality"></svg></div>
+  <details id="ppl"><summary>The children behind these numbers</summary>
+  <div><p class="legend" id="legend"><span><i style="--c:var(--blue)"></i>Mould at home</span><span><i style="--c:var(--cf)"></i>No mould</span><span class="lgn">Filled = had an attack</span></p><svg id="dots" role="img" aria-label="100 children in each group"></svg></div></details>
+  <p id="live" class="vh" aria-live="polite"></p>
+</section>
+<details class="ex real" id="chkBox"><summary class="exl">In a real study: how to check and fix it</summary><div class="rg"><p><b class="cfk">How to check</b><span id="chkTxt"></span></p><p><b class="cfk">How to fix it</b><span id="fixTxt"></span></p></div></details>
+<p class="nxt"><a id="nxt" href="dec-code.html">Next: run it in R →</a></p>
+</main>
+
+<footer style="max-width:1280px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:.85rem"><a href="teaching.html">← Epi Lab</a> · <a href="dec-story.html">Learn it</a> · Made-up data · Japteg Singh</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+/* ---- Made-up example, in shares of children. Attacks: low-income 70% with mould, 20% without; high-income 60% and 10%.
+   Mould: low-income 60% of homes, high-income 20%. The fix brings low-income homes down to 20%. ---- */
+const DEF = { fix: .6, conf: 0, near: .1, adj: 0, none: 0, back: 0, spill: 0, hi: .5 };
+const S = { ...DEF };
+const term = (k, x) => `<span class="nw"><button type="button" class="tm" data-t="${k}" aria-expanded="false">${x}</button></span>`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const r = (v, k = 0) => { const q = 10 ** k; return Math.round((v + 1e-9) * q) / q; };
+const num = (v, k = 0) => { const x = r(v, k); return (x < 0 ? '\u2212' : '') + String(Math.abs(x)); };
+const pct = v => num(v * 100, 0) + '%';
+const pt = v => num(v) + (Math.abs(r(v)) === 1 ? ' point' : ' points');
+
+/* everything in points per 100 children */
+function compute() {
+  const K = { before: 30, says: 10, saysFall: 20 }, eff = 50;
+  if (tab === 0) { K.mix = (S.fix - .2) * eff; K.now = K.mix + 10; K.low = 20 + S.fix * eff; K.high = 20; K.fall = 30 - K.now; }
+  if (tab === 1) { S.conf = (S.near - .1) * .5; /* 10% of mould-free homes are near a busy road, where the risk is 50 points higher */ K.true = eff - S.conf * 100; K.fall = .4 * K.true; K.now = 30 - K.fall; if (S.adj) { K.saysFall = K.fall; K.says = K.now; } }
+  if (tab === 2) { const q = S.none; K.known = 40 * (1 - q) * .5; K.maxU = 40 * q * .7; K.loFall = K.known; K.hiFall = K.known + K.maxU; K.nowLo = 30 - K.hiFall; K.nowHi = 30 - K.loFall; K.fall = 20; K.now = 10; }
+  if (tab === 3) { K.fall = 20 * (1 - S.back); K.now = 30 - K.fall; K.pl = .2 + .4 * S.back; }
+  if (tab === 4) { K.high = 20 + eff * S.spill; K.low = 30; K.now = K.low - K.high; K.fall = 30 - K.now; K.ph = .2 + S.spill; }
+  if (tab === 5) { K.high = 10 + 20 * S.hi; K.total = 50 - K.high; K.a = 20; K.b = 40 * S.hi; K.c = (K.a + K.b) / 2; }
+  K.err = tab === 5 ? K.a - K.b : (K.now || 0) - K.says; return K;
+}
+
+/* ---------- tabs ---------- */
+const R = (k, label, min, max, step, fmt) => ({ k, label, min, max, step, fmt });
+/* sw: [question, label when off, label when on, what is true when off, what is true when on, what turning it on does] */
+const TABS = {
+  0: { name: 'The basics', title: 'Change the composition and see what is left', tag: '',
+    sub: () => `The risk of an asthma attack is 50% in low-income children and 20% in high-income children: an ${term('ineq', 'inequality')} of <b>30 points</b>. In both groups, the risk is 50 points higher with mould.`,
+    sw: ['How much of the inequality is accounted for by mould?', 'Current prevalence', 'Equal prevalence', '60% of low-income homes have mould, against 20% of high-income homes.', 'Low-income homes now have the same prevalence of mould as high-income homes: 20%.', 'equalize mould'], off: { fix: .6 }, on: { fix: .2 },
+    ctl: [R('fix', 'Low-income homes with mould', .2, .6, .05, pct)], ask: 'Try other values', hint: 'Move the slider to change the prevalence.',
+    why: K => K.mix > .4 ? `Of the ${num(K.now)} points, <b>${num(K.mix)}</b> are the ${term('comp', 'composition')} component: mould is more common in low-income homes. The other <b>10</b> are the ${term('ratec', 'rate component')}: low-income children have a higher risk even among children with the same exposure to mould.` : `The composition is now the same in both groups, so the composition component is 0. <b>10 points remain.</b> This is the ${term('ratec', 'rate component')}: low-income children still have a higher risk, both with mould and without it.`,
+    chk: () => `Check that the components add up to the total. Report the composition and the ${term('rates', 'stratum-specific risks')} for each group.`, fix: () => `This ${term('desc', 'descriptive decomposition')} needs no causal assumptions. They are needed once you claim that <i>reducing</i> mould would reduce the inequality. The next four tabs test that claim.` },
+  1: { name: 'Exchangeability', title: 'Children with and without mould are comparable', tag: () => term('exch', 'No unmeasured confounding'),
+    sub: () => `We plan to repair low-income homes until 20% have mould. The ${term('crude', 'crude')} ${term('rd', 'risk difference')} for mould is 50 points. Using it assumes that mould causes all 50.`,
+    sw: ['Will the inequality really fall to 10 points?', 'Assumption holds', 'Assumption violated', 'Homes with and without mould are equally often near a busy road: 1 in 10. Mould raises the risk by 50 points.', 'Homes with mould are more often near a busy road: 6 in 10, against 1 in 10. Traffic fumes also trigger attacks.', 'violate the assumption'], off: { near: .1, adj: 0 }, on: { near: .6, adj: 0 },
+    ctl: [R('near', 'Homes with mould near a busy road', .1, .9, .1, v => num(v * 10) + ' in 10')], seg: ['adj', 'Adjust for traffic', [['No', 0], ['Yes', 1]]], ask: 'How strong is the confounding?',
+    why: K => S.conf < .005 ? 'The crude risk difference equals the causal effect of mould, so the estimate is correct. <b class="ok">No bias.</b>' : S.adj ? `We now compare homes near busy roads with each other, and homes elsewhere with each other. The adjusted risk difference is ${num(K.true)} points, which is the true effect of mould. The estimate moves to ${num(K.now)}. <b class="ok">No bias,</b> because we measured the confounder.` : `The two groups aren\u2019t comparable. Mould raises the risk by ${num(K.true)} points, not 50. The repairs don\u2019t remove the traffic, so the inequality falls by ${num(K.fall)} points, not 20. <b class="bad">The estimate is too optimistic.</b> This ${term('bias', 'bias')} is ${term('confounding', 'confounding')}.`,
+    chk: () => `Draw a ${term('dag', 'causal diagram')}, <a href="dec-story.html#diagram">as in Learn it</a>. List the common causes of the ${term('target', 'target factor')} and the outcome, and check whether you measured them.`, fix: () => `${term('adjust', 'Adjust')} for the confounders you measured. For those you didn\u2019t, do a ${term('sens', 'sensitivity analysis')}.` },
+  2: { name: 'Positivity', title: 'In every stratum, some homes have mould and some don\u2019t', tag: () => term('positivity', 'Overlap'),
+    sub: () => 'To estimate the risk after a repair, we use similar children whose homes have no mould. So there have to be some. (From here on, the other assumptions hold, so mould raises the risk by 50 points.)',
+    sw: ['Can we still estimate how far the inequality will fall?', 'Assumption holds', 'Assumption violated', 'Every home to repair can be matched with a similar home without mould.', 'Half of the homes to repair are in old buildings where every apartment has mould. They have no match.', 'violate the assumption'], off: { none: 0 }, on: { none: .5 },
+    ctl: [R('none', 'Homes to repair with no match', 0, 1, .1, v => num(v * 10) + ' in 10')], ask: 'How severe is the violation?',
+    why: K => S.none < .005 ? 'For every home we plan to repair, the data show the risk in similar homes without mould. <b class="ok">The answer can be estimated.</b>' : `For ${pct(S.none)} of the homes, the data don\u2019t show what the risk would be without mould. It could be anywhere from 0% to the 70% seen now. So the inequality could fall <b class="bad">to anything between ${num(K.nowLo)} and ${num(K.nowHi)} points.</b> A ${term('regr', 'regression')} model would still give a single number, but only by extrapolating.`,
+    chk: () => `Cross-tabulate the target factor with the confounders. Look for ${term('strat', 'strata')} where everyone, or no one, has the factor.`, fix: () => 'Restrict the question to the strata where you can compare, or combine strata, and report that you did. A larger sample from the same population won\u2019t help.' },
+  3: { name: 'Consistency', title: 'The intervention is well defined', tag: () => term('consist', 'A well-defined intervention'),
+    sub: () => 'The estimate compares homes with mould to homes <i>without</i> mould. So it applies to a repair that leaves homes free of mould.',
+    sw: ['Will the inequality really fall to 10 points?', 'Assumption holds', 'Assumption violated', 'The repair fixes the leak, and the home stays free of mould.', 'The repair is only a coat of paint. Mould returns in half of the homes.', 'violate the assumption'], off: { back: 0 }, on: { back: .5 },
+    ctl: [R('back', 'Homes where mould returns', 0, 1, .1, v => num(v * 10) + ' in 10')], ask: 'How severe is the violation?',
+    why: K => S.back < .005 ? 'Repaired homes are the same as the homes without mould that we compared them with. <b class="ok">No bias.</b>' : `The estimate assumes 40 fewer homes with mould in every 100. Mould returns in ${pct(S.back)} of them, so there are only ${num(40 * (1 - S.back))} fewer, and the inequality falls by ${num(K.fall)} points, not 20. <b class="bad">The estimate was for a different intervention.</b>`,
+    chk: 'Can you write down what would be done, to whom, and when? If two people would picture different interventions, it isn\u2019t well defined.', fix: () => 'Define the intervention before the analysis. Use evidence from a trial of that same intervention if you can: see the <a href="dec-story.html#mould-trial">home repair trial in Learn it</a>.' },
+  4: { name: 'No interference', title: 'Repairing one home doesn\u2019t affect other children', tag: () => term('interf', 'No spillover'),
+    sub: () => 'The estimate assumes that nothing changes in high-income homes while low-income homes are repaired.',
+    sw: ['Will the inequality really fall to 10 points?', 'Assumption holds', 'Assumption violated', 'There are enough repair crews. Nothing changes in high-income homes.', 'Repair crews are limited. While they work in low-income homes, leaks elsewhere wait and mould spreads in high-income homes.', 'violate the assumption'], off: { spill: 0 }, on: { spill: .1 },
+    ctl: [R('spill', 'High-income homes that develop mould', 0, .2, .05, v => num(v * 20) + ' in 20')], ask: 'How severe is the violation?',
+    why: K => S.spill < .005 ? 'The risk falls in low-income children and stays the same in high-income children. <b class="ok">No bias.</b>' : `The risk in low-income children falls to 30%, as estimated. But in high-income children it rises from 20% to ${num(K.high)}%. The inequality is ${num(K.now)} points, smaller than the estimate of 10, <b class="bad">but partly because one group became worse off.</b> This is ${term('level', 'levelling down')}.`,
+    chk: 'Ask whether the intervention uses a limited resource, or whether its effects could spread from one group to the other.', fix: () => 'Report the risk in <i>each</i> group, not only the difference between them.' },
+  5: { name: 'Reference group', title: 'The components can depend on whose risks you use', tag: 'A choice, not an assumption',
+    sub: () => `The composition component is the difference in prevalence (40 points) times the risk difference for mould. But the risk difference <i>in which group</i>? That is the ${term('refg', 'reference group')}.`,
+    sw: ['Does the choice of reference group matter?', 'Same risk difference', 'Different risk differences', 'With mould, the risk is 50 points higher in both groups.', `With mould, the risk is 50 points higher in low-income homes but only 30 points higher in high-income homes. This is ${term('inter', 'effect measure modification')}.`, 'add effect measure modification'], off: { hi: .5 }, on: { hi: .3 },
+    ctl: [R('hi', 'Risk difference for mould, high-income homes', .1, .5, .05, v => num(v * 100))], ask: 'How different are the groups?',
+    why: K => Math.abs(K.a - K.b) < .4 ? 'With either group, the composition component is 40% \u00d7 50 = 20 points. <b class="ok">The choice doesn\u2019t matter.</b>' : `The composition component is ${num(K.a)} points with low-income risks and ${num(K.b)} with high-income risks. ${term('kitagawa', 'Kitagawa')} uses the average, ${num(K.c)}. <b>All three are valid descriptions.</b> For a causal question about repairing low-income homes, use the low-income risks: <b>${num(K.a)}</b>.`,
+    chk: 'Compare the risk difference for the factor in the two groups.', fix: () => 'State which reference group you used and why. For a causal question, use the group that would receive the intervention.' },
+};
+
+/* ---------- chart ---------- */
+const svg = $('chart'), GT = 'light-dark(#8a6a00,#f0c93a)', EXT = 'light-dark(#346fb3,#6fa8ec)';
+const tx = (x, y, s, f = 'var(--ink)', a = 'start', fs = 14, fw = 500, h = 1) => `<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" style="font-size:${fs}px;font-weight:${fw}"${h ? ' class="halo"' : ''}>${s}</text>`;
+const line = (x1, y1, x2, y2, c, w = 1, d = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''} stroke-linecap="round"/>`;
+const MA = 'var(--maroon)', MU = 'var(--mute)', BL = 'var(--blue)', OU = 'var(--outc)', NA = 'var(--navy)', CF = 'var(--cf)', OK = 'var(--okc)';
+/* ---------- houses: two rows to compare. Blue = mould, outline = no mould, maroon = the problem ---------- */
+const house = (x, y, d, f, c, w = 2, da = '') => { const a = d * .13, m = d / 2; return `<path d="M${(x + m).toFixed(1)} ${(y + a).toFixed(1)}L${(x + d - a).toFixed(1)} ${(y + d * .46).toFixed(1)}V${(y + d - a).toFixed(1)}H${(x + a).toFixed(1)}V${(y + d * .46).toFixed(1)}Z" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${da ? ` stroke-dasharray="${da}"` : ''}/>`; };
+function houses(W, nar) {
+  const d = nar ? Math.min(34, (W - 4) / 10) : 46, pw = d * 10, x0 = (W - pw) / 2, xe = x0 + pw, fs = nar ? 13.5 : 15, X = i => x0 + d * i; let g = '', y, say, cap, cc;
+  const title = t => { g += tx(W / 2, 18, t, 'var(--ink)', 'middle', nar ? 14 : 15.5, 700); }, row = (yy, l, v, c) => { g += tx(x0 + 2, yy, l, 'var(--ink)', 'start', fs, 700) + (v ? tx(xe - 2, yy, v, c, 'end', fs, 700) : ''); };
+  const tint = (a, b, yy, h) => `<rect x="${X(a)}" y="${yy}" width="${d * (b - a)}" height="${h}" rx="7" fill="color-mix(in srgb,var(--maroon) 14%,var(--card))"/>`;
+  const end = (t, c, h) => { g += tx(W / 2, h, t, c, 'middle', W < 300 ? 11.5 : fs, 700); return h + 12; };
+  if (tab === 1) { /* are the two groups alike? */
+    const n = Math.round(S.near * 10), bad = n > 1, c = bad ? MA : MU; const adj = bad && S.adj; title(adj ? 'Adjusted: compare like with like' : nar ? 'Are the two groups alike?' : 'Are homes with and without mould alike?');
+    [['With mould', n, BL, BL], ['Without mould', 1, 'none', CF]].forEach(([l, k, f, st], z) => { const yy = 48 + z * (d + 40); row(yy, l, `${k} of 10 near a busy road`, z ? MU : c); g += tint(0, k, yy + 7, d + 8) + (adj ? `<rect x="${X(k) + 3}" y="${yy + 7}" width="${d * (10 - k) - 3}" height="${d + 8}" rx="7" fill="color-mix(in srgb,var(--okc) 15%,var(--card))"/>` : ''); for (let i = 0; i < 10; i++) g += house(X(i), yy + 7, d, f, st); g += line(X(0) + 5, yy + d + 11, X(k) - 5, yy + d + 11, MA, 4); });
+    y = 48 + 2 * (d + 40) + 8; cap = !bad ? 'Alike. The 50 points are all from mould.' : S.adj ? nar ? `Near a road: +${num(50 - S.conf * 100)}. Elsewhere: +${num(50 - S.conf * 100)}.` : `Risk with mould, near a busy road: +${num(50 - S.conf * 100)} points. Elsewhere: +${num(50 - S.conf * 100)} points.` : `Not alike. 50 = ${num(50 - S.conf * 100)} from mould + ${num(S.conf * 100)} from traffic.`; cc = bad && !S.adj ? MA : OK;
+    say = `Of 10 homes with mould, ${n} are near a busy road. Of 10 homes without mould, 1 is.`; }
+  if (tab === 2) { /* does every home to repair have a match? */
+    const k = Math.round(S.none * 10), n = 10 - k, y1 = 48, y2 = y1 + d + 48; title(nar ? 'Does every home have a match?' : 'Does every home to repair have a similar home without mould?');
+    if (k) g += tint(n, 10, y1 + 5, y2 + d + 6 - y1); row(y1, 'To repair (mould)', k ? 'old buildings' : '', MA); row(y2, 'Match without mould', '', MU);
+    for (let i = 0; i < 10; i++) { const u = i >= n; g += house(X(i), y1 + 7, d, BL, BL) + (u ? house(X(i), y2 + 7, d, 'var(--card)', MA, 2, '3 4') + tx(X(i) + d / 2, y2 + 7 + d * .8, '?', MA, 'middle', nar ? 13 : 16, 700, 0) : house(X(i), y2 + 7, d, 'none', CF)); }
+    y = y2 + d + 38; cap = k ? (n ? `${n} have a match. ${k} don\u2019t.` : 'None of them has a match.') : 'Every home has a match.'; cc = k ? MA : OK; say = `Of 10 homes to repair, ${n} have a similar home without mould to compare with.`; }
+  if (tab === 3) { /* is it the intervention we estimated? */
+    const k = Math.round(S.back * 10), y2 = 48 + d + 40; title('10 homes after the repair'); row(48, 'What the estimate assumes', nar ? 'no mould' : 'all free of mould', MU); row(y2, 'What the repair does', k ? (nar ? `mould in ${k}` : `mould is back in ${k}`) : nar ? 'no mould' : 'all free of mould', k ? MA : MU);
+    if (k) g += tint(10 - k, 10, y2 + 6, d + 4); for (let i = 0; i < 10; i++) { const u = i >= 10 - k; g += house(X(i), 55, d, 'none', CF) + house(X(i), y2 + 7, d, u ? BL : 'none', u ? BL : CF); }
+    y = y2 + d + 38; cap = k ? 'Not the same intervention.' : 'The same intervention.'; cc = k ? MA : OK; say = `The estimate assumes that 10 of 10 repaired homes are free of mould. In fact mould returns in ${k}.`; }
+  if (tab === 4) { /* what happens in the other group? */
+    const k = Math.round(S.spill * 20), y2 = 48 + d + 40; title(nar ? '20 high-income homes' : 'What happens in 20 high-income homes?');
+    const cols = nar ? 10 : 20, e = nar ? d : Math.min(34, W / 21), xx = (W - e * cols) / 2, rows = 20 / cols, blk = rows * e; const R2 = (yy, l, v, c, m) => { g += tx(xx + 2, yy, l, 'var(--ink)', 'start', fs, 700) + tx(xx + e * cols - 2, yy, v, c, 'end', fs, 700); for (let i = 0; i < 20; i++) { const a = xx + e * (i % cols), b = yy + 7 + e * Math.floor(i / cols), nw = i >= 4 && i < 4 + m; if (nw) g += `<rect x="${a}" y="${b - 1}" width="${e}" height="${e + 2}" rx="5" fill="color-mix(in srgb,var(--maroon) 18%,var(--card))"/>`; g += house(a, b, e, i < 4 + m ? BL : 'none', i < 4 + m ? BL : CF); } };
+    R2(48, 'Now', 'mould in 4', MU, 0); const yb = 48 + blk + 36; R2(yb, nar ? 'During the repairs' : 'While low-income homes are repaired', k ? `mould in ${4 + k}` : 'mould in 4', k ? MA : MU, k);
+    y = yb + blk + 32; cap = k ? `${nar ? 'Affected' : 'The repairs affect them'}: ${k} more ${k === 1 ? 'home has' : 'homes have'} mould.` : 'The repairs don\u2019t affect them.'; cc = k ? MA : OK; say = `Of 20 high-income homes, 4 have mould now and ${4 + k} during the repairs.`; }
+  const H = end(cap, cc, y); return [g, H, say];
+}
+/* the inequality on a line: bias is the distance between the estimate and the truth */
+function gapline(W, nar, T, K, bad, c) {
+  const A = nar ? 22 : 60, B = W - (nar ? 30 : 60), x = v => A + v / 32 * (B - A), y = T + 72, rng = tab === 2 && S.none > .005, t = K.now, e = K.says, tight = x(30) - x(e) < 62, up = tight ? 32 : 0; let g = tx(W / 2, T, nar ? 'Inequality, in points' : 'Size of the inequality, in points', 'var(--ink)', 'middle', nar ? 14 : 15.5, 700);
+  g += line(x(0), y, x(32), y, 'var(--line)', 6); [0, 10, 20, 30].forEach(v => g += line(x(v), y - 7, x(v), y + 7, MU, 1.4)); if (!rng || x(K.nowLo) - x(0) > 60) g += tx(x(0), y + 26, '0', MU, 'middle', 13, 600);
+  if (rng) g += line(x(K.nowLo), y, x(K.nowHi), y, 'color-mix(in srgb,var(--maroon) 45%,var(--card))', 16) + line(x(K.nowLo), y - 13, x(K.nowLo), y + 13, MA, 3.5) + line(x(K.nowHi), y - 13, x(K.nowHi), y + 13, MA, 3.5);
+  else if (bad) g += line(x(e), y, x(t), y, MA, 7);
+  g += `<circle cx="${x(30)}" cy="${y}" r="9" fill="${CF}"/>` + (tight ? line(x(30), y - 44, x(30), y - 12, MU, 1.4) : '') + tx(x(30), y - 36 - up, 'Now', 'var(--ink)', 'middle', 14, 700) + tx(x(30), y - 18 - up, '30', MU, 'middle', 15, 700);
+  if (!rng) g += `<circle cx="${x(t)}" cy="${y}" r="9" fill="${c}"/>`;
+  g += `<circle cx="${x(e)}" cy="${y}" r="${bad ? 9 : 13}" fill="${bad ? 'var(--card)' : 'none'}" stroke="${NA}" stroke-width="3.5"/>` + tx(x(e), y - 36, 'Estimate', NA, 'middle', 14, 700) + tx(x(e), y - 18, num(e), NA, 'middle', 15, 700);
+  if (rng) { const p = Math.max(x(0) + (nar ? 74 : 90), (x(K.nowLo) + x(K.nowHi)) / 2); g += tx(p, y + 36, `Truth: ${num(K.nowLo)} to ${num(K.nowHi)}?`, MA, 'middle', 15, 700) + tx(p, y + 55, 'the data can\u2019t tell', MA, 'middle', 13, 600); }
+  else { g += tx(x(t), y + 32, 'Truth', c, 'middle', 14, 700) + tx(x(t), y + 50, num(t) + (bad ? '' : ' \u2713'), c, 'middle', 15, 700);
+    if (bad) { const b = Math.abs(t - e), yb = y + 66; g += `<path d="M${x(e)} ${y + 18}V${yb}H${x(t)}V${yb - 8}" fill="none" stroke="${MA}" stroke-width="1.6"/>` + tx((x(e) + x(t)) / 2, yb + 18, `bias: ${pt(b)}`, MA, 'middle', 14, 700); } }
+  return [g, y + (bad && !rng ? 96 : 66)];
+}
+/* before and after, in both groups */
+function slope(W, nar, T, K, bad, c) {
+  const xa = nar ? 92 : W / 2 - 150, xb = nar ? W - 104 : W / 2 + 150, y0 = T + 254, y = v => y0 - (v - 10) * 5, lo = K.low, hi = K.high; let g = tx(W / 2, T, 'Risk of an asthma attack', 'var(--ink)', 'middle', nar ? 14 : 15.5, 700);
+  g += line(xa, y(55), xa, y0, 'var(--line)', 2) + line(xb, y(55), xb, y0, 'var(--line)', 2) + tx(xa, y0 + 20, 'Now', 'var(--ink)', 'middle', 14, 700) + tx(xb, y0 + 20, 'After repairs', 'var(--ink)', 'middle', 14, 700);
+  if (bad) g += line(xa, y(20), xb, y(20), MU, 2, '5 6');
+  const hc = bad ? MA : MU; g += line(xa, y(50), xb, y(lo), NA, 4) + line(xa, y(20), xb, y(hi), hc, 4);
+  [[xa, 50, NA], [xb, lo, NA], [xa, 20, hc], [xb, hi, hc]].forEach(([a, v, q]) => g += `<circle cx="${a}" cy="${y(v)}" r="7" fill="${q}"/>`);
+  /* labels: keep the two on the right apart when the risks meet */
+  const gapPx = y(hi) - y(lo), nud = Math.max(0, (20 - gapPx) / 2), L = (v, s, q) => tx(xa - 14, y(v) - 2, s, q, 'end', 13.5, 700) + tx(xa - 14, y(v) + 16, v + '%', q, 'end', 15, 700);
+  g += L(50, 'Low-income', NA) + L(20, 'High-income', MU) + tx(xb + 14, y(lo) + 5 - nud, num(lo) + '%', NA, 'start', 15, 700) + tx(xb + 14, y(hi) + 5 + nud, num(hi) + '%', hc, 'start', 15, 700);
+  const bx = xb + (nar ? 56 : 62); if (K.now > 1) g += `<path d="M${bx - 5} ${y(lo) - 1}H${bx}V${y(hi) + 1}H${bx - 5}" fill="none" stroke="${c}" stroke-width="2"/>`; g += tx(bx + 8, (y(lo) + y(hi)) / 2 + 5, nar ? num(K.now) : pt(K.now) + ' apart', c, 'start', 15, 700);
+  if (bad) g += tx((xa + xb) / 2, y(20) + 20, W < 300 ? 'expected' : 'expected: no change', MU, 'middle', 12.5, 600);
+  return [g, y0 + 34];
+}
+/* the children: blue = mould, filled = had an attack */
+function dots() {
+  const e = $('dots'), W = e.clientWidth; if (!W || !(tab in { 0: 1, 3: 1, 4: 1 })) return; const nar = W < 560, cols = nar ? 10 : 20, gap = nar ? 24 : 56, d = Math.min((W - gap) / 2 / cols, nar ? 14.5 : 21), pw = d * cols, x0 = (W - gap - 2 * pw) / 2, rad = Math.min(7, d * .35); let g = '', y = 0;
+  const pl = tab === 0 ? S.fix : tab === 3 ? .2 + .4 * S.back : .2, ph = tab === 4 ? .2 + S.spill : .2; const say = [];
+  [['Low-income', pl, .7, .2], ['High-income', ph, .6, .1]].forEach(([t, p, a, b], z) => { const m = Math.round(p * 100), am = Math.round(m * a), ad = Math.round((100 - m) * b), px = x0 + z * (pw + gap), py = nar ? 42 : 28;
+    g += tx(px + 2, 16, t, 'var(--ink)', 'start', nar ? 14 : 16, 700) + (nar ? tx(px + 2, 34, `${m} mould \u00b7 ${am + ad} attacks`, MU, 'start', 13, 600) : tx(px + pw, 16, `${m} with mould \u00b7 ${am + ad} had an attack`, 'var(--ink)', 'end', 14, 600));
+    for (let i = 0; i < 100; i++) { const mo = i < m, f = mo ? i < am : i - m < ad, c = mo ? BL : CF; g += `<circle cx="${(px + d * (i % cols + .5)).toFixed(1)}" cy="${(py + d * (Math.floor(i / cols) + .5)).toFixed(1)}" r="${rad.toFixed(1)}" fill="${f ? c : 'none'}" stroke="${c}" stroke-width="1.8"/>`; }
+    y = py + d * 100 / cols; say.push(`100 ${t.toLowerCase()} children: ${m} with mould, ${am + ad} had an attack`); });
+  e.style.height = y + 4 + 'px'; e.innerHTML = g; e.setAttribute('aria-label', say.join('. ') + '.');
+}
+const setH = h => { const f = svg.parentNode, v = Math.round(h) + 'px'; if (f.style.height !== v) f.style.height = v; return Math.round(h); };
+function draw() {
+  const W = svg.clientWidth; if (!W) return;
+  const nar = W < 560, K = compute(); let g = '', y = 0, dsay = '', D, label, H;
+  if (tab > 0 && tab < 5) { [D, y, dsay] = houses(W, nar); g += D; }
+  const bad = tab > 0 && tab < 5 && (tab === 2 ? S.none > .005 : Math.abs(K.err) > .4), bc = bad ? MA : OK, m = t => `<tspan style="font-weight:700" fill="${bc}">${t}</tspan>`;
+  /* the sum, live */
+  const eq = { 0: () => `(${pct(S.fix)} \u2212 20%) \u00d7 50 = <tspan style="font-weight:700" fill="${EXT}">${pt(K.mix)}</tspan>${nar ? '' : ' composition component'}`, 1: () => `40% \u00d7 ${S.conf > .005 ? `(50 \u2212 ${m(num(S.conf * 100) + (nar ? '' : ' from traffic'))})` : '50'} = ${m(pt(K.fall))}${nar ? ' less' : ' less inequality'}`,
+    2: () => S.none < .005 ? `40% \u00d7 50 = ${m('20 points')}${nar ? ' less' : ' less inequality'}` : `${num(K.known)}${nar ? '' : ' known'} + ${m(`0 to ${num(K.maxU)}`)}${nar ? '' : ' unknown'} = ${m(`${num(K.loFall)} to ${num(K.hiFall)}${nar ? ' less' : ' points less'}`)}`, 3: () => `${S.back > .005 ? m(num(40 * (1 - S.back)) + '%') : '40%'} \u00d7 50 = ${m(pt(K.fall))}${nar ? ' less' : ' less inequality'}`,
+    4: () => `30% \u2212 ${S.spill > .005 ? m(num(K.high) + '%') : '20%'} = ${m(pt(K.now))}${nar ? '' : ' of inequality'}`, 5: () => `40% \u00d7 50 = <b>20</b>${nar ? ' or ' : ' &#160; or &#160; '}40% \u00d7 ${num(S.hi * 100)} = <tspan style="font-weight:700" fill="${EXT}">${num(K.b)}</tspan>` }[tab]().replace(/<\/?b>/g, '');
+  y += tab === 0 || tab === 5 ? 2 : 12; g += `<rect x="0.5" y="${y}" width="${W - 1}" height="${nar ? 40 : 46}" rx="10" fill="var(--panel)"/><text x="${W / 2}" y="${y + (nar ? 26 : 30)}" text-anchor="middle" style="font-size:${nar ? 15 : 19}px;font-weight:600" fill="var(--ink)">${eq}</text>`;
+  y += nar ? 40 : 46;
+  if (tab === 4) { [D, H] = slope(W, nar, y + 34, K, bad, bc); g += D; }
+  else if (tab > 0 && tab < 5) { [D, H] = gapline(W, nar, y + 32, K, bad, bc); g += D; }
+  else {
+  /* bars: components that add up to the total */
+  const A = nar ? 104 : 190, B = W - (nar ? 44 : 60), x = v => A + v / (tab === 5 ? 40 : 32) * (B - A), bh = nar ? 30 : 36, gap = nar ? 20 : 22, rows = { 0: [['Observed', ''], ['With', pct(S.fix) + ' mould']], 5: [['Low-income', 'risks'], ['High-income', 'risks'], ['Average', 'Kitagawa']] }[tab];
+  const T = y + 34; g += tx(A, T - 14, nar ? 'Inequality, in points' : 'Inequality, in points per 100 children', 'var(--ink)', 'start', 13.5, 600);
+  const lab = (i, yy) => { const [a, b] = rows[i]; g += tx(A - 12, yy + bh / 2 + (b ? -2 : 5), a, 'var(--ink)', 'end', nar ? 14 : 16, 700) + (b ? tx(A - 12, yy + bh / 2 + 14, b, MU, 'end', 12.5) : ''); };
+  const bar = (yy, a, b, c, o = 1) => { if (b - a > .05) g += `<rect x="${x(a)}" y="${yy}" width="${Math.max(0, x(b) - x(a) - 1)}" height="${bh}" rx="3" fill="${c}" opacity="${o}"/>`; }, val = (yy, v, s, c = 'var(--ink)') => { g += tx(x(v) + 9, yy + bh / 2 + 6, s, c, 'start', 18, 700); };
+  const inn = (yy, a, b, s) => { if (x(b) - x(a) > 28) g += tx((x(a) + x(b)) / 2, yy + bh / 2 + 6, s, 'var(--card)', 'middle', 15, 700, 0); };
+  rows.forEach((_, i) => { const yy = T + i * (bh + gap); lab(i, yy);
+    if (tab === 0) { const mx = i ? K.mix : 20; bar(yy, 0, 10, CF); bar(yy, 10, 10 + mx, BL); inn(yy, 0, 10, '10'); inn(yy, 10, 10 + mx, num(mx)); val(yy, 10 + mx, num(10 + mx)); }
+    else { const a = [K.a, K.b, K.c][i]; bar(yy, 0, a, BL); bar(yy, a, K.total, CF); inn(yy, 0, a, num(a)); inn(yy, a, K.total, num(K.total - a)); val(yy, K.total, num(K.total)); } });
+  H = T + rows.length * (bh + gap);
+  g += `<rect x="${A}" y="${H - 6}" width="12" height="12" rx="2" fill="${BL}"/>` + tx(A + 18, H + 5, nar ? 'composition' : 'composition component', MU, 'start', 13, 600) + `<rect x="${A + (W < 300 ? 98 : nar ? 112 : 190)}" y="${H - 6}" width="12" height="12" rx="2" fill="${CF}"/>` + tx(A + (W < 300 ? 114 : nar ? 130 : 208), H + 5, nar ? 'rates' : 'rate component', MU, 'start', 13, 600); H += 14;
+  if (tab === 0) g += line(A, T - 5, A, H - 32, MU, 1.4);
+  }
+  setH(H);
+  label = tab === 0 ? `The inequality is ${num(K.now)} points: composition ${num(K.mix)}, rates 10` : tab === 5 ? `The composition component is ${num(K.a)} with low-income risks, ${num(K.b)} with high-income risks and ${num(K.c)} with the average` : tab === 4 ? `Risk in low-income children falls from 50% to ${num(K.low)}%; risk in high-income children goes from 20% to ${num(K.high)}%. The inequality is ${num(K.now)} points, against an estimate of 10` : tab === 2 && S.none > .005 ? `The estimate is that the inequality falls to 10 points; it could be anything from ${num(K.nowLo)} to ${num(K.nowHi)}` : `Estimated inequality after the repairs: ${num(K.says)} points; true inequality: ${num(K.now)}`;
+  if (dsay) label = dsay + ' ' + label; dots(); svg.innerHTML = g; svg.setAttribute('aria-label', 'Chart. ' + label); K.label = label; texts(K); return K;
+}
+
+/* ---------- controls: built once per tab, so sliders keep focus while they move ---------- */
+let sync = [];
+function build() {
+  const T = TABS[tab], cb = $('cbar'); cb.innerHTML = ''; sync = [];
+  const grid = document.createElement('div'); grid.className = 'sls';
+  if (on || T.keep) { if (T.ask) { const h = document.createElement('p'); h.className = 'ask'; h.textContent = T.ask; cb.appendChild(h); } }
+  cb.appendChild(grid); if (on || T.keep) T.ctl.forEach(c => { const l = document.createElement('label'); l.className = 'sli'; l.innerHTML = `<span>${c.label}<output></output></span><input type="range" min="${c.list ? 0 : c.min}" max="${c.list ? c.list.length - 1 : c.max}" step="${c.list ? 1 : c.step}">`;
+    const i = l.querySelector('input'), o = l.querySelector('output'); i.dataset.k = c.k;
+    i.addEventListener('input', () => { stop(); S[c.k] = c.list ? c.list[+i.value] : +i.value; update(); }); i.addEventListener('change', () => say());
+    sync.push(() => { const v = S[c.k], f = c.fmt(v); i.value = c.list ? c.list.reduce((b, x, k) => Math.abs(x - v) < Math.abs(c.list[b] - v) ? k : b, 0) : v; o.textContent = f; i.setAttribute('aria-valuetext', f); i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'); });
+    grid.appendChild(l); });
+  if (T.seg && on) { const [k, name, opts] = T.seg, s = document.createElement('div'); s.className = 'sli'; s.innerHTML = `<span>${name}</span><span class="seg2" role="group" aria-label="${name}"></span>`; opts.forEach(([t, v]) => { const b = document.createElement('button'); b.type = 'button'; b.className = v ? 'good' : 'neu'; b.textContent = t; b.onclick = () => { stop(); S[k] = v; update(); say(); }; sync.push(() => b.setAttribute('aria-pressed', S[k] === v)); s.lastChild.appendChild(b); }); grid.appendChild(s); }
+}
+let KK; const update = () => { sync.forEach(f => f()); KK = draw(); };
+const say = () => { $('live').textContent = KK ? KK.label : ''; };
+
+/* ---------- the switch ---------- */
+let anim = 0; const stop = () => cancelAnimationFrame(anim);
+function demo(to) {
+  stop(); const from = { ...S }, t0 = performance.now(), keys = Object.keys(to), lists = Object.fromEntries(TABS[tab].ctl.filter(c => c.list).map(c => [c.k, c.list]));
+  const step = now => { const p = reduce ? 1 : Math.min(1, (now - t0) / 1100), q = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
+    keys.forEach(k => { const l = lists[k]; S[k] = l ? l[Math.round(l.indexOf(from[k]) + (l.indexOf(to[k]) - l.indexOf(from[k])) * q)] : from[k] + (to[k] - from[k]) * q; }); if (p === 1) Object.assign(S, to); update(); if (p < 1) anim = requestAnimationFrame(step); else say(); };
+  anim = requestAnimationFrame(step);
+}
+let on = false;
+function paint() {
+  const [ask, off, brk, offT, onT, act] = TABS[tab].sw, b = $('sw'); setHTML($('swAsk'), ask); setHTML($('swOff'), offT); setHTML($('swOn'), onT);
+  $('rowOff').hidden = on; $('rowOn').hidden = !on; b.setAttribute('aria-describedby', on ? 'rowOn' : 'rowOff'); $('swDo').textContent = on ? 'Turn it off to go back' : 'Turn it on to ' + act;
+  b.setAttribute('aria-checked', on); $('swTxt').textContent = on ? brk : off; $('swBox').classList.toggle('on', on); $('swBox').classList.toggle('plain', tab === 0 || tab === 5);
+  $('swHint').textContent = on && TABS[tab].ask ? TABS[tab].hint || 'Move the slider to see how much it matters.' : ''; $('swHint').hidden = !(on && TABS[tab].ask);
+}
+$('sw').onclick = () => { stop(); on = !on; const T = TABS[tab], start = { ...S }; paint(); Object.assign(S, start); build(); demo(on ? T.on : T.off); };
+
+/* ---------- text: only rewritten when it changes, so an open definition survives ---------- */
+const setHTML = (el, h) => { if (el.dataset.src !== h) { el.innerHTML = h; el.dataset.src = h; } }, val = v => typeof v === 'function' ? v() : v;
+function texts(K) {
+  const T = TABS[tab]; $('defLbl').textContent = tab === 0 ? 'Start here \u00b7 The basics' : tab === 5 ? 'A choice to make \u00b7 Reference group' : `Assumption ${tab} \u00b7 ${T.name}`;
+  const bad = tab === 2 ? S.none > .005 : tab > 0 && tab < 5 && Math.abs(K.err) > .4;
+  $('aTitle').textContent = T.title; setHTML($('aSub'), val(T.sub)); setHTML($('aTag'), val(T.tag)); $('aTag').parentNode.hidden = !T.tag; setHTML($('whyTxt'), T.why(K)); $('whyBox').className = 'ex why ' + (bad ? 'isbad' : 'isok'); setHTML($('chkTxt'), val(T.chk)); setHTML($('fixTxt'), val(T.fix));
+  $('ppl').hidden = !(tab in { 0: 1, 3: 1, 4: 1 });
+}
+
+const ORDER = [0, 1, 2, 3, 4, 5];
+let tab = 0;
+function go(n, focus) {
+  stop(); tab = n; on = false; Object.assign(S, DEF, TABS[n].off); document.querySelectorAll('#atabs button[data-step]').forEach(b => { const on = +b.dataset.step === n; b.setAttribute('aria-pressed', on); if (on && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' }); });
+  $('ppl').open = n === 0 && innerWidth > 760; const i = ORDER.indexOf(n), nx = ORDER[i + 1], a = $('nxt'); a.textContent = nx === undefined ? 'Next: run it in R \u2192' : `Next: ${TABS[nx].name} \u2192`; a.href = nx === undefined ? 'dec-code.html' : '#t' + nx;
+  build(); paint(); update();
+}
+const bar = $('atabs'), add = (n, c) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.step = n; if (c) b.className = c; b.innerHTML = c ? TABS[n].name : `<span class="tn">${n}</span>${TABS[n].name}`; b.onclick = () => go(n); bar.appendChild(b); }, sep = () => bar.insertAdjacentHTML('beforeend', '<span class="atsep"></span>');
+add(0, 'extra'); sep(); bar.insertAdjacentHTML('beforeend', '<span class="atl">Violate an assumption</span>'); [1, 2, 3, 4].forEach(n => add(n)); sep(); add(5, 'extra');
+new ResizeObserver(() => draw()).observe(svg); $('ppl').addEventListener('toggle', dots);
+$('nxt').addEventListener('click', e => { const nx = ORDER[ORDER.indexOf(tab) + 1]; if (nx === undefined) return; e.preventDefault(); go(nx); history.replaceState(null, '', '#t' + nx); $('atabs').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); $('aTitle').focus({ preventScroll: true }); });
+const fromHash = () => { const h = /^#t([0-5])$/.exec(location.hash); return h ? +h[1] : 0; };
+window.addEventListener('hashchange', () => go(fromHash())); go(fromHash());
+}
+
+</script>
+<script id="gloss-js">
+(function () {
+  /* Key terms. Dotted terms in the text open these definitions in place. */
+  var G = [["ineq", "Inequality", "A difference in health between population groups. Also called a disparity. Here, the difference in the risk of an asthma attack between children in low- and high-income neighbourhoods."], ["pp", "Percentage points", "The unit for the difference between two percentages. Going from 20% to 50% is an increase of 30 percentage points. We shorten this to “points”."], ["rd", "Risk difference", "The risk in one group minus the risk in another. If 50% of one group and 20% of the other have the outcome, the risk difference is 30 percentage points."], ["decomp", "Decomposition", "Splitting a difference between two groups into components that add up to the total difference."], ["comp", "Composition", "How a population is distributed across the categories of a factor. Here, the prevalence of mould. The composition component is the part of the inequality that comes from this distribution differing between the groups."], ["rates", "Stratum-specific risks", "The risk of the outcome within each category (stratum) of a factor. Here, the risk of an attack among children with mould, and among children without it."], ["ratec", "Rate component", "The part of the inequality that comes from differences in the outcome within the same stratum. The name comes from Kitagawa, who worked with rates. In our example they are risks."], ["strat", "Stratum (plural: strata)", "A category of a factor. Here there are two strata of mould: children with mould at home and children without it."], ["kitagawa", "Kitagawa decomposition", "Splits a difference between two overall rates (or risks) into a composition component and a rate component. Each difference is weighted by the average of the two groups. Published by Evelyn Kitagawa in 1955."], ["wavg", "Weighted average", "An average in which some values count for more. A group’s overall risk is the average of its stratum-specific risks, weighted by the proportion of the group in each stratum."], ["std", "Standardization", "Calculating what a group’s overall risk would be if it had a different composition but kept its own stratum-specific risks. Age-standardized mortality rates are the best-known example."], ["desc", "Descriptive decomposition", "Shows how much of an inequality is accounted for by the difference in a factor. It is arithmetic. It doesn’t say what would happen if the factor were changed."], ["cdec", "Causal decomposition", "Estimates how much an inequality would shrink if an intervention changed the distribution of a factor. It needs the factor’s causal effect, and assumptions."], ["target", "Target factor", "The factor we imagine intervening on. Here, mould at home."], ["reduct", "Inequality reduction", "How much the inequality would shrink under the intervention. Jackson & VanderWeele (2018) call it the disparity reduction."], ["remain", "Inequality remaining", "The inequality that would still exist after the intervention. Jackson & VanderWeele (2018) call it the residual disparity."], ["effect", "Causal effect", "How much the risk of the outcome would change if we changed the factor. It equals the crude risk difference only when there is no confounding or other bias."], ["confounding", "Confounding", "Bias from a common cause of the factor and the outcome. Here, living near a busy road leads to both mould and asthma attacks, so the crude risk difference for mould is too large."], ["crude", "Crude", "Before adjusting for anything else."], ["bias", "Bias", "The difference between what a study estimates and the truth that is not due to chance. A larger sample doesn’t remove it."], ["adjust", "Adjusting", "Removing confounding by comparing people with the same value of the confounder, for example by stratifying or with a regression model."], ["exch", "Exchangeability", "After adjusting, people with and without the factor are comparable: they would have had the same risk if they had had the same exposure. Also called no unmeasured confounding."], ["positivity", "Positivity", "In every stratum we adjust for, there are people with the factor and people without it. If every home near a busy road had mould, we couldn’t estimate the risk without it there. Also called overlap."], ["consist", "Consistency", "The intervention is well defined, and the exposure we observed corresponds to it. “Removing mould” has to mean the same thing in every home."], ["interf", "No interference", "One person’s exposure doesn’t affect another person’s outcome. When it does, this is also called spillover."], ["dag", "Causal diagram (DAG)", "A directed acyclic graph: arrows show which variables cause which. Used to identify confounders and decide what to adjust for."], ["regr", "Regression", "A model that estimates how an outcome changes with one variable while holding the others constant."], ["coef", "Coefficient", "In a regression, the change in the outcome for a one-unit increase in a variable. For mould (yes or no) in a linear model, it is the risk difference."], ["gcomp", "Regression standardization (g-computation)", "Fit a model for the outcome, use it to predict each person’s risk under the intervention, and average the predictions."], ["ob", "Oaxaca–Blinder decomposition", "A decomposition based on regression. The explained part is the difference in the mean of each factor times its coefficient. The unexplained part is the rest. Published by Ronald Oaxaca and Alan Blinder, separately, in 1973."], ["expl", "Explained part", "In Oaxaca–Blinder, the part of the inequality accounted for by differences in the factors in the model. It corresponds to the composition component. “Explained” is meant statistically, not causally."], ["unexpl", "Unexplained part", "In Oaxaca–Blinder, the part left over. It corresponds to the rate component. It can reflect unmeasured factors, associations that differ between groups, or bias. It doesn’t measure discrimination by itself."], ["refg", "Reference group", "The group whose stratum-specific risks (or coefficients) are used to weight the difference in composition. The answer changes with this choice when the risk difference for the factor differs between the groups."], ["inter", "Effect measure modification", "When the risk difference for a factor is not the same in both groups. For example, 50 points in one group and 30 in the other. Also called heterogeneity, or a statistical interaction."], ["within", "Between and within places", "A decomposition in which the strata are places, such as hospitals or regions. The between component reflects which places each group uses (composition). The within component reflects different outcomes in the same place."], ["three", "Three-component decomposition", "Reports the overlap between the composition and rate components separately, as an interaction component."], ["boot", "Bootstrap", "A way to get a confidence interval: resample the data many times, repeat the whole analysis each time, and see how much the estimate varies."], ["ci", "95% confidence interval (CI)", "The range of values reasonably compatible with the data. A wide interval means an imprecise estimate. It reflects random error, not bias."], ["sens", "Sensitivity analysis", "Repeating an analysis under different assumptions, such as an unmeasured confounder of a given strength, to see how much the conclusion changes."], ["allow", "Allowable covariate", "A characteristic, such as age, whose contribution to a difference we do not consider unfair. We compare people of the same age before measuring the inequality. This is a value judgement, so it should be stated."], ["mediation", "Mediation analysis", "Estimates how much of the effect of an exposure on an outcome operates through an intermediate variable (the mediator)."], ["pscore", "Weighting", "Giving some people more weight and others less, so that the groups have the same distribution of measured characteristics. It is another way to standardize."], ["hr", "Hazard ratio", "Compares how quickly an event occurs in two groups. A hazard ratio of 2 means it occurs at twice the rate; 1 means no difference."], ["itt", "Intention-to-treat", "Comparing people by the group they were randomized to, whether or not they received the intervention."], ["level", "Levelling down", "Reducing an inequality by making the better-off group worse off, instead of making the worse-off group better off."]];
+  var M = {}; G.forEach(function (g) { M[g[0]] = g; });
+
+  /* Full list wherever a page asks for it */
+  document.querySelectorAll('[data-gloss]').forEach(function (dl) {
+    var keys = dl.getAttribute('data-gloss'); keys = keys ? keys.split(/\s+/) : G.map(function (g) { return g[0]; });
+    dl.innerHTML = keys.filter(function (k) { return M[k]; }).map(function (k) { return '<dt>' + M[k][1] + '</dt><dd>' + M[k][2] + '</dd>'; }).join('');
+  });
+
+  /* Click a dotted term: open or close its definition just below, in place */
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest('.tmx');
+    if (x) { var d0 = x.parentNode, b0 = d0.previousTermBtn; if (b0) { b0.setAttribute('aria-expanded', 'false'); b0.focus(); } d0.remove(); return; }
+    var b = e.target.closest('.tm'); if (!b) return;
+    var k = b.getAttribute('data-t'), g = M[k]; if (!g) return;
+    var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+    var open = host.querySelector(':scope > .tmdef[data-t="' + k + '"]');
+    if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var d = document.createElement('span');
+    d.className = 'tmdef'; d.setAttribute('data-t', k); d.setAttribute('role', 'note');
+    d.innerHTML = '<b>' + g[1] + ':</b> ' + g[2] + ' <button type="button" class="tmx" aria-label="Close definition">\u00d7</button>';
+    d.previousTermBtn = b;
+    host.appendChild(d); b.setAttribute('aria-expanded', 'true');
+    say(g[1] + ': ' + g[2]);
+  });
+
+  /* Screen readers: announce a definition when it opens. Esc closes the one you're in. */
+  var live = document.createElement('div');
+  live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+  document.body.appendChild(live);
+  function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 60); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var a = document.activeElement, d = a && a.closest && a.closest('.tmdef'), b = d && d.previousTermBtn;
+    if (!d && a && a.classList && a.classList.contains('tm') && a.getAttribute('aria-expanded') === 'true') {
+      b = a; var host = b.closest('li, p, dd, td, .icr > span:last-child') || b.parentNode;
+      d = host.querySelector(':scope > .tmdef[data-t="' + b.getAttribute('data-t') + '"]');
+    }
+    if (!d) return;
+    d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    e.preventDefault();
+  });
+})();
+</script>
+<style id="a11y-fixes">
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* contrast */
+.question .ql{color:#f1e6ff}
+.tmhint{opacity:1}
+.tc{color:light-dark(#697180,#8d98ab)}
+.copy{color:light-dark(#6d7481,#9aa6b8);opacity:1}
+.step .c0{color:light-dark(#6a45b0,var(--c0))}
+.step .cfw{color:light-dark(#666d7c,var(--cf))}
+.step .qc,.step .qcn,.dt td.qc,.dd td.qc{color:light-dark(#a7590f,#f0a55a)}
+.step .ex,.dt td.ex,.dd td.ex{color:light-dark(#6a45b0,#b49ced)}
+.seg2 button.bad[aria-pressed=true],.seg2 button.good[aria-pressed=true]{color:light-dark(#fff,#13101c)}
+/* a step you tab into is shown at full strength */
+.step:focus-within .card{opacity:1}
+/* keyboard-scrollable boxes */
+pre[tabindex]:focus-visible,dl[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<style>
+.lab3 .ex p{font-size:.95rem}.def #aSub{color:var(--mute)}.def #aSub b,.def #aSub .tm{color:var(--ink)}
+.atagp{margin-top:6px!important}.atagp .tmdef{text-transform:none}.atag .tm{text-transform:uppercase;letter-spacing:inherit}.atagp .tmdef *{letter-spacing:normal}.lab3 .nxt{order:9;grid-column:1/-1;grid-row:4;text-align:center;margin:8px 0 0}.nxt a{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:10px 20px}
+.swb{border:2px solid var(--navy);scroll-margin-top:8px}.swq{font-weight:600;margin:0 0 9px!important}
+.ivsw{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-weight:700;color:var(--okc);background:none;border:0;padding:4px 0;min-height:44px;cursor:pointer;text-align:left}
+.ivsw i{flex:none;width:62px;height:34px;border-radius:999px;background:var(--okc);position:relative;transition:background .25s}.ivsw i::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .25s}
+.ivsw[aria-checked=true]{color:var(--maroon)}.ivsw[aria-checked=true] i{background:var(--maroon)}.ivsw[aria-checked=true] i::after{transform:translateX(28px)}
+.ivsw:focus-visible,.again:focus-visible,.sli input:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
+.swt{display:flex;flex-direction:column;line-height:1.3}.swt small{font-size:.92rem;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.sww{display:grid;gap:6px;margin:10px 0 0}.lab3 .sww p{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:start;margin:0;padding:8px 10px;border-radius:10px;border:1px solid transparent;color:var(--mute)}.sww b{font-size:.8rem;text-align:center;line-height:1.5;border:1.5px solid currentColor;border-radius:999px;margin-top:1px}
+.lab3 .sww p[hidden]{display:none}.lab3 .sww p.now{color:var(--ink);background:var(--panel)}.lab3 .sww #rowOff.now{border-color:var(--okc)}.lab3 .sww #rowOn.now{border-color:var(--maroon)}#rowOff.now b{background:var(--okc);border-color:var(--okc);color:var(--card)}#rowOn.now b{background:var(--maroon);border-color:var(--maroon);color:var(--card)}.plain .ivsw[aria-checked=true]{color:var(--accent)}.plain .ivsw[aria-checked=true] i{background:var(--navy)}.lab3 .plain .sww #rowOn.now{border-color:var(--navy)}.plain #rowOn.now b{background:var(--navy);border-color:var(--navy);color:#fff}.swh{margin:6px 0 0!important;color:var(--mute);font-size:.88rem!important}
+#aTitle:focus{outline:none}#atabs{scroll-margin-top:8px}
+.lab3 .card3 .fig{flex:none;min-height:0!important;height:380px;margin:0}#dots{display:block;width:100%;height:160px}#ppl{margin:10px 0 4px;border-top:1px solid var(--line);padding-top:10px}#ppl summary{font-weight:600;font-size:.92rem;color:var(--accent);cursor:pointer;min-height:28px}#ppl .legend{margin-top:8px}#ppl.first{order:-1;border-top:0;padding-top:0;margin-top:0}
+.real .rg{padding-top:8px}.real .cfk{display:block;font-size:.9rem}.real p{margin:0 0 8px}.real p:last-child{margin:0}
+.swb .cbar{border-top:1px solid var(--line);margin:12px 0 0;padding:10px 0 0;background:none}.swb .sls{grid-template-columns:1fr;gap:12px}
+.why{border-left:5px solid var(--okc)}.why.isbad{border-left-color:var(--maroon)}
+.lab3 .rds{display:flex;flex-wrap:wrap;gap:8px 24px;padding:4px 0 10px;margin:0 0 8px;border-bottom:1px solid var(--line)}.rd{display:flex;flex-direction:column}.rd small{font-size:.84rem;color:var(--mute);font-weight:500}.rd b{font-size:1.25rem;margin:0;color:var(--ink);font-variant-numeric:tabular-nums}.rd.bad b{color:var(--maroon)}.rd.ok b{color:var(--okc)}
+.ask{font-weight:700;margin:4px 0 8px}.cbar:not(:has(.sli,.again)){display:none}
+@media(prefers-reduced-motion:reduce){.ivsw i,.ivsw i::after{transition:none}}
+.lab3 b.ok{color:var(--okc)}.atabs{column-gap:6px}
+.lab3 b.bad{color:var(--maroon)}
+.sls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 28px;align-items:end}
+.sli{display:block;font-size:.92rem;font-weight:500}.sli>span:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}.sli output{flex:none;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sli input{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:none;cursor:pointer;border-radius:8px}
+.sli input::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--navy) var(--p,0%),var(--line) var(--p,0%))}.sli input::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--navy) var(--p,0%),var(--line) var(--p,0%))}
+.sli input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--card);border:4px solid var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.3)}.sli input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--navy)}
+.again{font:inherit;font-weight:600;font-size:.92rem;color:#fff;background:var(--navy);border:0;border-radius:999px;padding:8px 18px;min-height:42px;cursor:pointer}
+.legend .tmdef{display:block!important}.legend{--blue:light-dark(#8a63d2,#b49ced)}.card3 .legend{display:flex;flex-wrap:wrap;gap:3px 16px;margin:0 0 8px;font-size:.88rem;color:var(--mute);padding:0}.legend i{width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid var(--c);box-sizing:border-box}.legend i.h{background:none}
+@keyframes pop{from{opacity:0;transform:translateY(-14px)}}.pop{animation:pop .35s ease backwards}@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+@media(min-width:1101px){html,body{height:auto!important;overflow:visible!important}body{min-height:100vh}.lab3{grid-template-rows:auto auto 1fr auto!important}.lab3 .expl{grid-row:2/4!important}.lab3 .real{grid-column:2;grid-row:3;align-self:start}.real .rg{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.lab3 .nxt{grid-row:4!important}.lab3 .expl{overflow:visible}.lab3 .card3{align-self:start}}
+@media(max-width:1100px){.lab3 .swb{order:2}.lab3 .card3{order:3}.lab3 .why{order:4}.lab3 #chkBox{order:6}#glossBox{order:7}}
+@media(max-width:560px){.card3{padding:12px 12px 14px}}
+</style>
+<style id="iv-theme">
+/* Decomposition analysis: purple pages; figures keep the Epi Lab colours */
+:root{--inst:#e8b500;--outc:light-dark(#0e7c72,#5fc4b8)}
+#chart,#dots,.legend,.fl{--blue:light-dark(#3a7dc9,#6fa8ec);--accent:light-dark(#083d7a,#cfe2fb);--navy:light-dark(#0b4f9c,#6fa8ec)}
+.ivtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 4px}.ivtop .ivt{margin:0;font-size:1.08rem;font-weight:700;line-height:1.3;color:#fff}.ivtop .home{position:static!important;float:none!important;margin:0!important;white-space:nowrap}@media(max-width:420px){.ivtop{gap:8px}.ivtop .ivt{font-size:.98rem}.ivtop .home{font-size:.8rem}}
+.intro h1.hubt{font-size:clamp(24px,3vw,34px);margin:6px 0 4px;color:#fff}.intro .sub{color:#eadfff;font-size:1rem;margin:0 auto}
+header a:focus-visible{outline-color:#fff}
+.tm{text-align:left}
+header .question{background:rgba(0,0,0,.18)}header .home{color:#fff}.question .ql{color:#f1e6ff}
+.defbox{border:1.5px solid var(--navy);border-radius:10px;background:var(--bg);padding:10px 14px;margin:0 0 12px}
+.defbox p{margin:0 0 4px!important}.defbox p:last-child{margin:0!important}
+.defbox .dbk{font-weight:700;color:var(--accent)}
+.defbox .dbe{font-size:.92em}
+@media(max-width:420px){.tabs{gap:2px}.tabs a{padding:6px 8px;font-size:.8rem}}@media(max-width:385px){.tabs{gap:0}.tabs a{padding:6px 5px;font-size:.78rem}}
+</style>
+<script>
+document.querySelectorAll('details.gloss>dl.gl').forEach(function (d) {
+  var c = document.createElement('p'); c.className = 'glmore'; c.setAttribute('aria-hidden', 'true'); d.after(c);
+  function up() { var more = d.scrollHeight - d.clientHeight, end = d.scrollTop >= more - 4; c.hidden = more < 8; c.classList.toggle('end', end); c.textContent = end ? 'End of list' : 'Scroll for more \u2193'; }
+  d.addEventListener('scroll', up, { passive: true }); d.parentNode.addEventListener('toggle', up); addEventListener('resize', up); up();
+});
+</script>
+</body>
+</html>
