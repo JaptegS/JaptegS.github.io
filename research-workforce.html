@@ -324,6 +324,9 @@ div.hdr { padding-top: 26px; }
 .topbar { view-transition-name: site-top; }
 div.hdr > .measure > .band { animation: none; }
 .tabbar { view-transition-name: site-tabs; }
+/* tabs share the full width of the page column */
+.tabs2 a { flex: 1 1 0; text-align: center; }
+@media (max-width: 640px) { .tabs2 a { flex: 1 0 auto; } }
 ::view-transition-group(site-band), ::view-transition-group(site-top) { animation: none; }
 ::view-transition-old(site-band), ::view-transition-old(site-top) { display: none; }
 ::view-transition-new(site-band), ::view-transition-new(site-top) { animation: none; }
