@@ -19,4 +19,4 @@ You may share and adapt them for any purpose, including teaching, as long as you
 - The headshot photo and the CV: all rights reserved.
 - Published articles and other works by other authors that the site links to or cites, including any figures from them reproduced in the slides: these belong to their authors and publishers.
 
-© 2026 Japteg Singh
+© 2026–2027 Japteg Singh
