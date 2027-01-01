@@ -131,16 +131,37 @@ section > h2 {
 .pub .actions .chip { order: 0; }
 .altmetric-embed img { width: 36px !important; height: 36px !important; }
 .stats { text-align: center; color: var(--soft); font-size: .88rem; margin: 0 auto 26px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
-.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 52px; max-width: 640px; }
-.filter {
-  font: inherit; font-size: .78rem; font-weight: 500; letter-spacing: .02em; cursor: pointer;
-  background: transparent; color: var(--soft); border: 1px solid var(--hair); border-radius: 999px; padding: 3px 12px;
-  transition: color .15s ease, border-color .15s ease, background .15s ease;
+/* Subject picker: one line per paper or talk, from year to subject */
+.flow-pick { position: relative; margin: 0 0 12px; background: #1f3d2f; border-radius: 16px; overflow: hidden; }
+.flow-pick svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flow-pick path { fill: none; stroke: #e9c77b; }
+.flow-pick .ln { stroke-width: 1.3; opacity: .55; stroke-dasharray: 1; transition: opacity .3s ease; }
+.flow-pick .ln.peek { opacity: 1; }
+.flow-pick.on .ln { opacity: .15; }
+.flow-pick.on .ln.peek { opacity: .6; }
+.flow-pick .hot { stroke-width: 2.6; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.flow-pick .hot.lit { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .8s cubic-bezier(.3,.7,.2,1); }
+.flow-pick button { position: absolute; display: flex; align-items: center; margin: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; border-radius: 6px; transition: color .25s ease; -webkit-tap-highlight-color: transparent; }
+.flow-pick.on button { color: #cfdcd4; }
+.flow-pick button:hover, .flow-pick button[aria-pressed="true"] { color: #f6dca3; }
+.flow-pick button:focus-visible { outline: 2px solid #f6dca3; outline-offset: -2px; }
+.flow-pick .yr { left: 6px; height: 34px; padding: 0 8px; font: 500 .84rem/1 var(--font-body); font-variant-numeric: tabular-nums; }
+.flow-pick .su { height: 48px; padding: 0 8px; font: 400 1.12rem/1.15 var(--font-display); }
+.pick-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin: 0 0 48px; font-size: .88rem; color: var(--soft); min-height: 32px; }
+.pick-row p { margin: 0; }
+.pick-row button { font: inherit; color: var(--accent); background: none; border: 0; padding: 4px 0; margin-left: 10px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.pick-row label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); cursor: pointer; padding: 4px 0; }
+.pick-row input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.pick-row button:focus-visible, .pick-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .flow-pick { background: #1f3d2f; } }
+:root[data-theme="dark"] .flow-pick { background: #1f3d2f; }
+@media (max-width: 640px) { .flow-pick .su { font-size: 1rem; padding-right: 4px; } .pick-row { margin-bottom: 36px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .flow-pick .ln { animation: flow-draw 1.3s cubic-bezier(.4,.1,.2,1) both; }
+  @keyframes flow-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .picked .pub:not(.is-hidden), .picked .talks li:not(.is-hidden) { animation: rise .4s ease both; }
 }
-.filter:hover { color: var(--accent); border-color: var(--accent); }
-.filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
-.filter:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.first-tag { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-left: 8px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .flow-pick *, .flow-pick .hot.lit { transition: none; } }
 .is-hidden { display: none !important; }
 .filter-empty { color: var(--soft); font-size: .92rem; text-align: center; }
 
@@ -307,14 +328,10 @@ div.hdr > .measure > .band { animation: none; }
       <h1 class="page-title">Publications</h1>
       <p class="page-intro">A full list is on <a href="https://scholar.google.com/citations?user=2znlkowAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>.</p>
       <p class="stats" id="stats"></p>
-      <div class="filters" role="group" aria-label="Filter publications">
-        <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="filter" data-filter="first" aria-pressed="false">First author</button>
-        <button type="button" class="filter" data-filter="workforce" aria-pressed="false">Burnout &amp; workforce</button>
-        <button type="button" class="filter" data-filter="serious" aria-pressed="false">Serious illness care</button>
-        <button type="button" class="filter" data-filter="chronic" aria-pressed="false">Chronic disease care</button>
-        <button type="button" class="filter" data-filter="screening" aria-pressed="false">Screening &amp; immigration</button>
-        <button type="button" class="filter" data-filter="teaching" aria-pressed="false">Teaching &amp; EDI</button>
+      <div class="flow-pick" id="flow-pick" role="group" aria-label="Show papers and talks by subject or year" hidden></div>
+      <div class="pick-row" id="pick-row" hidden>
+        <p><span id="pick-note" aria-live="polite"></span><button type="button" id="pick-all" hidden>Show all</button></p>
+        <label><input type="checkbox" id="pick-first"> First author only</label>
       </div>
 
       <p class="filter-empty is-hidden" id="filter-empty">Nothing here yet.</p>
@@ -502,35 +519,91 @@ div.hdr > .measure > .band { animation: none; }
   }
   next();
 
-  /* Filters */
-  var buttons = document.querySelectorAll('.filter');
-  var sections = document.querySelectorAll('#under-review, #articles, #presentations');
-  function matches(el, f) {
-    if (f === 'all') return true;
-    if (f === 'first') return el.dataset.first === 'true';
-    return el.dataset.topic === f;
+  /* Subject picker. It reads the list below, so a new paper or talk gets its own line automatically. */
+  var SUBJECTS = [['workforce', 'Burnout & workforce'], ['serious', 'Serious illness care'], ['chronic', 'Chronic disease care'], ['screening', 'Screening & immigration'], ['teaching', 'Teaching & EDI']];
+  var panel = document.getElementById('flow-pick'), row = document.getElementById('pick-row');
+  var note = document.getElementById('pick-note'), all = document.getElementById('pick-all'), first = document.getElementById('pick-first');
+  var main = document.querySelector('main'), sections = document.querySelectorAll('#articles, #presentations');
+  var NS = 'http://www.w3.org/2000/svg', chosen = null;
+  function order(t) { for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i][0] === t) return i; return -1; }
+
+  var items = [];
+  articles.forEach(function (el) { items.push({ el: el, topic: el.dataset.topic, year: el.closest('.year-group').querySelector('.year').textContent.trim(), first: el.dataset.first === 'true' }); });
+  talks.forEach(function (el) { items.push({ el: el, topic: el.dataset.topic, year: el.querySelector('.when').textContent.trim(), talk: true }); });
+  var years = [];
+  items.forEach(function (d) { if (years.indexOf(d.year) < 0) years.push(d.year); });
+  years.sort().reverse();
+
+  var H = Math.max(336, years.length * 39 + 24), pad = 32;
+  function yearY(i) { return years.length < 2 ? H / 2 : pad + i * (H - 2 * pad) / (years.length - 1); }
+  function subjY(i) { return pad + 12 + i * (H - 2 * pad - 24) / (SUBJECTS.length - 1); }
+  panel.style.height = H + 'px';
+
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  panel.appendChild(svg);
+  function path(cls) { var p = document.createElementNS(NS, 'path'); p.setAttribute('class', cls); p.setAttribute('pathLength', '1'); svg.appendChild(p); return p; }
+  items.forEach(function (d, i) { if (order(d.topic) < 0) return; d.line = path('ln'); d.line.style.animationDelay = (i * 35) + 'ms'; });
+  items.forEach(function (d) { if (d.line) d.hot = path('hot'); });
+
+  function hit(d, key) { return !key || (key.kind === 'topic' ? d.topic === key.value : d.year === key.value); }
+  function button(cls, text, key, y, h) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = text; b.style.top = (y - h / 2) + 'px';
+    b.setAttribute('aria-pressed', 'false');
+    b.key = key;
+    b.addEventListener('click', function () { chosen = chosen === key ? null : key; apply(); });
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') items.forEach(function (d) { if (d.line) d.line.classList.toggle('peek', hit(d, key)); }); });
+    b.addEventListener('pointerleave', function () { items.forEach(function (d) { if (d.line) d.line.classList.remove('peek'); }); });
+    panel.appendChild(b);
+    return b;
   }
-  function apply(f) {
-    buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.filter === f ? 'true' : 'false'); });
-    document.querySelectorAll('.pub, .talks li').forEach(function (el) {
-      var show = matches(el, f);
-      if (f === 'first' && el.tagName === 'LI') show = false;
-      el.classList.toggle('is-hidden', !show);
+  var subjectButtons = SUBJECTS.map(function (s, i) { return button('su', s[1], { kind: 'topic', value: s[0], label: s[1] }, subjY(i), 48); });
+  years.forEach(function (y, i) { button('yr', y, { kind: 'year', value: y, label: y }, yearY(i), 34); });
+
+  function layout() {
+    var W = panel.clientWidth;
+    if (!W) return;
+    var label = Math.min(236, Math.max(134, W * .37)), x0 = 58, x1 = W - label - 8, bend = (x1 - x0) * .55;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    subjectButtons.forEach(function (b) { b.style.left = (x1 + 2) + 'px'; b.style.width = (label + 2) + 'px'; });
+    items.forEach(function (d) {
+      if (!d.line) return;
+      var sameYear = items.filter(function (o) { return o.line && o.year === d.year; }).sort(function (a, b) { return order(a.topic) - order(b.topic) || items.indexOf(a) - items.indexOf(b); });
+      var sameTopic = items.filter(function (o) { return o.topic === d.topic; }).sort(function (a, b) { return b.year - a.year || items.indexOf(a) - items.indexOf(b); });
+      var a = yearY(years.indexOf(d.year)) + (sameYear.indexOf(d) - (sameYear.length - 1) / 2) * 5;
+      var z = subjY(order(d.topic)) + (sameTopic.indexOf(d) - (sameTopic.length - 1) / 2) * 5;
+      var c = 'M' + x0 + ' ' + a + 'C' + (x0 + bend) + ' ' + a + ' ' + (x1 - bend) + ' ' + z + ' ' + x1 + ' ' + z;
+      d.line.setAttribute('d', c); d.hot.setAttribute('d', c);
     });
-    document.querySelectorAll('.year-group').forEach(function (g) {
-      g.classList.toggle('is-hidden', !g.querySelector('.pub:not(.is-hidden)'));
-    });
-    var anyShown = false;
-    sections.forEach(function (sec) {
-      var has = !!sec.querySelector('.pub:not(.is-hidden), .talks li:not(.is-hidden)');
-      sec.classList.toggle('is-hidden', !has);
-      if (has) anyShown = true;
-    });
-    document.getElementById('filter-empty').classList.toggle('is-hidden', anyShown);
   }
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () { apply(b.dataset.filter); });
-  });
+
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function apply() {
+    var active = !!chosen || first.checked, papers = 0, given = 0;
+    items.forEach(function (d) {
+      var show = hit(d, chosen) && (!first.checked || d.first);
+      d.el.classList.toggle('is-hidden', !show);
+      if (d.hot) d.hot.classList.toggle('lit', active && show);
+      if (show) { if (d.talk) given++; else papers++; }
+    });
+    panel.classList.toggle('on', active);
+    panel.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.key === chosen ? 'true' : 'false'); });
+    main.classList.toggle('picked', active);
+    document.querySelectorAll('.year-group').forEach(function (g) { g.classList.toggle('is-hidden', !g.querySelector('.pub:not(.is-hidden)')); });
+    sections.forEach(function (sec) { sec.classList.toggle('is-hidden', !sec.querySelector('.pub:not(.is-hidden), .talks li:not(.is-hidden)')); });
+    document.getElementById('filter-empty').classList.toggle('is-hidden', papers + given > 0);
+    var found = [];
+    if (papers) found.push(plural(papers, 'paper'));
+    if (given) found.push(plural(given, 'talk'));
+    note.textContent = active ? (chosen ? chosen.label + ': ' : '') + (found.join(', ') || 'none yet') : 'Each line is a paper or talk. Pick a subject or year.';
+    all.hidden = !active;
+  }
+  all.addEventListener('click', function () { chosen = null; first.checked = false; apply(); subjectButtons[0].focus({ preventScroll: true }); });
+  first.addEventListener('change', apply);
+  panel.hidden = row.hidden = false;
+  layout(); apply();
+  if ('ResizeObserver' in window) new ResizeObserver(layout).observe(panel); else window.addEventListener('resize', layout);
 })();
 </script>
 <script data-goatcounter="https://japteg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
